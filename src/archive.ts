@@ -1,0 +1,171 @@
+import { asset } from './assets'
+import legacy from './data/dec19.json'
+import p8 from './data/dec27.json'
+
+export const repo = 'https://github.com/OpenRSI-Foundation/OpenRSI-Robotics'
+export const dashboard = repo + '-Dashboard'
+export const tracks = {
+  real2sim: {
+    title: 'Real2Sim',
+    art: 'hero',
+    action: 'Watch replay',
+    blurb:
+      'Can AI agents reconstruct the physical world in simulation from a single robot demonstration?',
+    source: repo + '/tree/main/rsi-tasks/real2sim',
+  },
+  static: {
+    title: 'RUA Static',
+    art: 'static',
+    action: 'Explore tasks',
+    blurb: 'Agents solve manipulation tasks from the same starting scene, one attempt at a time.',
+    source: repo + '/tree/main/rsi-tasks/rua/static/tasks/robowild-r3',
+  },
+  dynamic: {
+    title: 'RUA Dynamic',
+    art: 'dynamic',
+    action: 'View pilot',
+    blurb: 'A shot on goal tests whether an agent can act while the world keeps moving.',
+    source: repo + '/tree/rua/dynamic-tide-p1/rsi-tasks/rua/dynamic',
+  },
+  generation: {
+    title: 'Generation',
+    art: 'generation',
+    action: 'Explore courses',
+    blurb:
+      'Agents design training environments and learn policies that must transfer to unseen terrain in a different physics engine.',
+    source: repo + '/tree/main/rsi-tasks/generation',
+  },
+}
+export type Track = keyof typeof tracks
+export const trackKeys = Object.keys(tracks) as Track[]
+
+export interface Trial {
+  score: number | null
+  physical: number | null
+  look: number | null
+  status: string
+}
+export interface Task {
+  id: string
+  name: string
+  note: string
+  response: boolean
+  rounds: Trial[]
+}
+export interface Run {
+  id: string
+  label: string
+  date: string
+  model: string
+  tasks: Task[]
+  source: string
+}
+const details: Record<string, [string, string]> = {
+  D001: [
+    'Cup nesting',
+    'The robot moved several cups. No submission completed the full nesting sequence.',
+  ],
+  D029: [
+    'Battery transfer',
+    'This task scores grasp and transfer only. Five submissions failed validation and have no score.',
+  ],
+  G518: [
+    'Pipe assembly',
+    'Contact, grasp and transport earned partial credit. No submission earned full assembly credit.',
+  ],
+  G006: [
+    'Cabinet assembly',
+    'The visual decoder failed on every submission in this snapshot. Physical logs are shown separately. No submission has a valid overall score.',
+  ],
+  N005: [
+    'Restock toiletries',
+    'The visual decoder failed on every submission in this snapshot. Physical logs are shown separately. No submission has a valid overall score.',
+  ],
+}
+export const runs: Run[] = [
+  {
+    id: 'dec19',
+    label: 'Ladder2',
+    date: 'Dec 19, 2026',
+    model: 'GPT-6.3 Astra · High',
+    source: dashboard + '/blob/main/src/data/dec19.json',
+    tasks: legacy.tasks.map((t) => ({
+      ...t,
+      name: t.id === 'fr3-duo-01' ? 'Dual-arm handoff' : t.name,
+      response: t.scope === 'response-only',
+      rounds: t.scores.map((score) => ({ score, physical: score, look: null, status: 'completed' })),
+    })),
+  },
+  {
+    id: 'dec27',
+    label: 'P8 · Physics + Look',
+    date: 'Dec 27, 2026',
+    model: 'GPT-6.3 Astra · Max',
+    source: dashboard + '/blob/main/src/data/dec27.json',
+    tasks: p8.tasks.map((t) => ({
+      ...t,
+      name: details[t.id][0],
+      note: details[t.id][1],
+      response: false,
+    })),
+  },
+]
+export const pairs = [
+  {
+    id: 'fr3-duo-01',
+    name: 'Dual-arm handoff',
+    caption: 'Two arms pass a cube between grippers. Watch the change of grasp around 10 seconds.',
+    frames: 680,
+  },
+  {
+    id: 'G004',
+    name: 'Ball maze',
+    caption:
+      'Two arms tilt a shared board to steer a ball. Compare where the ball moves as the board changes angle.',
+    frames: 992,
+  },
+]
+export const media = (id: string, ext = 'jpg') => asset('./media/' + id + '.' + ext)
+export const present = (x: number | null): x is number => x !== null && Number.isFinite(x)
+export const bestOf = (values: (number | null)[]) => {
+  const valid = values.filter(present)
+  return valid.length ? Math.max(...valid) : null
+}
+export const fmt = (x: number | null) => (present(x) ? x.toFixed(3) : '—')
+export function downloadCSV(run: Run) {
+  const header = [
+    'archive',
+    'model',
+    'task_id',
+    'task',
+    'measurement',
+    'submission',
+    'status',
+    'score',
+    'physical_log',
+    'look',
+  ]
+  const rows = run.tasks.flatMap((t) =>
+    t.rounds.map((r, i) => [
+      run.id,
+      run.model,
+      t.id,
+      t.name,
+      t.response ? 'response-only' : 'task',
+      i + 1,
+      r.status,
+      r.score,
+      t.response ? null : r.physical,
+      r.look,
+    ]),
+  )
+  const csv = [header, ...rows]
+    .map((row) => row.map((cell) => '"' + String(cell ?? '').replaceAll('"', '""') + '"').join(','))
+    .join('\r\n')
+  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
+  const a = document.createElement('a')
+  a.href = url
+  a.download = 'openrsi-real2sim-' + run.id + '.csv'
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(url), 2000)
+}

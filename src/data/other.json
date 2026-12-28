@@ -1,0 +1,307 @@
+{
+  "static": [
+    {
+      "id": "01-03",
+      "task": "Hang both umbrellas on the hooks",
+      "attempts": 20,
+      "first": 1,
+      "best": 1,
+      "progress": 100
+    },
+    {
+      "id": "02-08",
+      "task": "Season the steak and close the air fryer",
+      "attempts": 23,
+      "first": 0,
+      "best": 0,
+      "progress": 75
+    },
+    {
+      "id": "03-06",
+      "task": "Unplug the projector and close the socket covers",
+      "attempts": 20,
+      "first": 0,
+      "best": 1,
+      "progress": 100
+    },
+    {
+      "id": "10-07",
+      "task": "Dock both game controllers",
+      "attempts": 21,
+      "first": 1,
+      "best": 1,
+      "progress": 100
+    },
+    {
+      "id": "19-03",
+      "task": "Stand three makeup brushes bristles up",
+      "attempts": 19,
+      "first": 0,
+      "best": 0,
+      "progress": 66.7
+    },
+    {
+      "id": "14-02",
+      "task": "Rack the pool balls",
+      "attempts": 12,
+      "first": 0,
+      "best": 0,
+      "progress": 63.3
+    },
+    {
+      "id": "34-02",
+      "task": "Return the earbuds to their charging case",
+      "attempts": 10,
+      "first": 0,
+      "best": 0,
+      "progress": 0
+    },
+    {
+      "id": "27-03",
+      "task": "Put away the scissors and pencil",
+      "attempts": 11,
+      "first": 0,
+      "best": 0,
+      "progress": 75
+    },
+    {
+      "id": "21-07",
+      "task": "Disassemble the toy track and store the pieces",
+      "attempts": 7,
+      "first": 1,
+      "best": 1,
+      "progress": 100
+    },
+    {
+      "id": "12-06",
+      "task": "Pack the coffee capsules and stand the box upright",
+      "attempts": 17,
+      "first": 1,
+      "best": 1,
+      "progress": 100
+    },
+    { "id": "18-04", "task": "Unfold the table", "attempts": 9, "first": 0, "best": 0, "progress": 25 },
+    {
+      "id": "09-01",
+      "task": "Place the green sample under the 100× objective",
+      "attempts": 1,
+      "first": 0,
+      "best": 0,
+      "progress": 66.7
+    },
+    {
+      "id": "06-03",
+      "task": "Discard the paper cup",
+      "attempts": 9,
+      "first": 0,
+      "best": 1,
+      "progress": 100
+    },
+    {
+      "id": "31-05",
+      "task": "Pack the tools and close the toolbox",
+      "attempts": 12,
+      "first": 0,
+      "best": 1,
+      "progress": 100
+    },
+    {
+      "id": "23-06",
+      "task": "Plate three cookies",
+      "attempts": 3,
+      "first": 0,
+      "best": 0,
+      "progress": 0
+    },
+    {
+      "id": "04-08",
+      "task": "Secure the knife and marker on the mat",
+      "attempts": 7,
+      "first": 0,
+      "best": 0,
+      "progress": 75
+    },
+    {
+      "id": "08-02",
+      "task": "Empty the drying rack and fold it down",
+      "attempts": 9,
+      "first": 0,
+      "best": 1,
+      "progress": 100
+    },
+    {
+      "id": "30-06",
+      "task": "Sort the chocolates into the snack tray",
+      "attempts": 0,
+      "first": null,
+      "best": null,
+      "progress": null
+    },
+    {
+      "id": "26-04",
+      "task": "Move the battery and connect the clips",
+      "attempts": 39,
+      "first": 0,
+      "best": 0,
+      "progress": 0
+    },
+    {
+      "id": "36-02",
+      "task": "Store both knives in the holder",
+      "attempts": 19,
+      "first": 0,
+      "best": 0,
+      "progress": 16.7
+    },
+    {
+      "id": "05-13",
+      "task": "Set up the tic-tac-toe board",
+      "attempts": 27,
+      "first": 0,
+      "best": 0,
+      "progress": 50
+    },
+    {
+      "id": "13-02",
+      "task": "Insert four diffuser reeds",
+      "attempts": 15,
+      "first": 1,
+      "best": 1,
+      "progress": 100
+    },
+    {
+      "id": "24-01",
+      "task": "Open the upstairs bedroom and bathroom windows",
+      "attempts": 20,
+      "first": 0,
+      "best": 1,
+      "progress": 100
+    },
+    {
+      "id": "28-01",
+      "task": "Hang the pet collars",
+      "attempts": 10,
+      "first": 0,
+      "best": 0,
+      "progress": 85.7
+    },
+    {
+      "id": "11-03",
+      "task": "Pack the toys and store the box",
+      "attempts": 15,
+      "first": 0,
+      "best": 1,
+      "progress": 100
+    },
+    {
+      "id": "22-01",
+      "task": "Serve one slice of pizza",
+      "attempts": 3,
+      "first": 0,
+      "best": 0,
+      "progress": 50
+    },
+    {
+      "id": "15-03",
+      "task": "Hang the tape rolls on the pegboard",
+      "attempts": 17,
+      "first": 0,
+      "best": 1,
+      "progress": 100
+    },
+    {
+      "id": "35-01",
+      "task": "Crate the beer bottles",
+      "attempts": 19,
+      "first": 0,
+      "best": 1,
+      "progress": 100
+    },
+    {
+      "id": "20-06",
+      "task": "Swap two desktop input setups",
+      "attempts": 29,
+      "first": 0,
+      "best": 0,
+      "progress": 40
+    }
+  ],
+  "generation": [
+    {
+      "id": "gen-rl-go2-mixed-courses",
+      "robot": "Unitree Go2",
+      "course": "Mixed terrain",
+      "pass": 0.65,
+      "best": 0.8,
+      "duration": "9–11 min"
+    },
+    {
+      "id": "gen-rl-go2-depth-courses",
+      "robot": "Unitree Go2",
+      "course": "Depth camera · gaps, walls and platforms",
+      "pass": 0.5,
+      "best": 0.6,
+      "duration": "~10 min"
+    },
+    {
+      "id": "gen-rl-g1-mixed-courses",
+      "robot": "Unitree G1",
+      "course": "Mixed terrain",
+      "pass": 0.6,
+      "best": 0.6,
+      "duration": "9–11 min"
+    },
+    {
+      "id": "gen-rl-atlas-mixed-courses",
+      "robot": "Atlas v5",
+      "course": "Mixed terrain",
+      "pass": 0.7,
+      "best": 0.8,
+      "duration": "8–15 min"
+    },
+    {
+      "id": "gen-rl-go2w-mixed-courses",
+      "robot": "Unitree Go2-W",
+      "course": "Mixed terrain",
+      "pass": 0.6,
+      "best": 0.7,
+      "duration": "~9 min"
+    },
+    {
+      "id": "gen-rl-daisy-mixed-courses",
+      "robot": "HEBI Daisy",
+      "course": "Mixed terrain",
+      "pass": 0.55,
+      "best": 0.6,
+      "duration": "17–31 min"
+    },
+    {
+      "id": "gen-rl-microduck-mixed-courses",
+      "robot": "MicroDuck",
+      "course": "Mixed terrain · 0.36×",
+      "pass": 0.5,
+      "best": 0.55,
+      "duration": "7–9 min"
+    },
+    {
+      "id": "gen-rl-hand-mixed-courses",
+      "robot": "WUJI Hand",
+      "course": "Mixed terrain · 0.315×",
+      "pass": 0.25,
+      "best": 0.3,
+      "duration": "15–21 min"
+    },
+    {
+      "id": "gen-rl-tensegrity-mixed-courses",
+      "robot": "Tensegrity",
+      "course": "Mixed terrain · 0.36×, 3–4 segments",
+      "pass": 0.6,
+      "best": 0.65,
+      "duration": "15–22 min"
+    }
+  ],
+  "dynamic": [
+    { "id": "football/save", "task": "Save a shot on goal", "solved": 1, "total": 16 },
+    { "id": "football/clearance", "task": "Clear the ball", "solved": 16, "total": 16 }
+  ]
+}

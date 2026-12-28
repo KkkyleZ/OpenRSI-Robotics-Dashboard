@@ -1,0 +1,145 @@
+// Browser checks for the viewer only. No task evaluation or simulator code.
+import { chromium } from 'playwright-core'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+const browser = await chromium.launch({
+  channel: process.env.BROWSER_CHANNEL || 'chrome',
+  headless: true,
+})
+const context = await browser.newContext({
+  viewport: { width: 1440, height: 940 },
+  reducedMotion: 'reduce',
+  acceptDownloads: true,
+})
+const page = await context.newPage()
+const errors = []
+page.setDefaultTimeout(6500)
+page.on('pageerror', (e) => errors.push(e.message))
+page.on('console', (m) => {
+  if (m.type() === 'error') errors.push(m.text())
+})
+const button = (name, context = page) => context.getByRole('button', { name, exact: true })
+const text = (selector) => page.locator(selector).first().textContent()
+const visit = async (url) => {
+  await page.goto(url)
+  await page.locator('h1').waitFor()
+  await page.evaluate(() => document.fonts.ready)
+}
+const checkLayout = async () =>
+  assert(
+    await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    'Unexpected page overflow at ' + page.viewportSize().width,
+  )
+try {
+  const single = new URL('../dist/OpenRSI-Robotics.html', import.meta.url).href
+  if (!process.env.URL) {
+    await context.setOffline(true)
+    await visit(new URL('../dist/OpenRSI.html', import.meta.url).href)
+    await checkLayout()
+    await page.route('file://**/*', (route) =>
+      route.request().url() === single ? route.continue() : route.abort(),
+    )
+  }
+  await visit(process.env.URL || single)
+  assert.equal(await text('h1'), 'Real2Sim')
+  assert.equal(await text('.metric strong'), '0.800')
+  await button('Interface sounds').click()
+  await button('Watch replay').click()
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll('dialog video')].every((v) => v.currentTime > 0.2),
+  )
+  const drift = await page.evaluate(() => {
+    const [a, b] = document.querySelectorAll('dialog video')
+    return Math.abs(a.currentTime - b.currentTime)
+  })
+  assert(drift < 0.12)
+  const dlg = page.locator('dialog')
+  await button('Pause', dlg).click()
+  await button('Toggle comparison slider', dlg).click()
+  await dlg.getByLabel('Drag comparison divider').fill('31')
+  await dlg.getByLabel('Seek video').fill('10.5')
+  await button('Next frame', dlg).click()
+  assert(
+    await page.evaluate(() =>
+      [...document.querySelectorAll('dialog video')].every(
+        (v) => Math.abs(v.currentTime - 10.5333) < 0.01,
+      ),
+    ),
+  )
+  await page.keyboard.press('Escape')
+  await button('Play curve').click()
+  await page.waitForTimeout(520)
+  await button('Pause curve').click()
+  assert.equal(await page.locator('.tip').count(), 1)
+  await button('Show full curve').click()
+  const plot = page.getByLabel('Inspect score by submission')
+  await plot.focus()
+  await plot.press('End')
+  assert.equal(await text('.tip strong'), 'Submission 55')
+  await button('Best so far').click()
+  assert.equal(await page.locator('.plot .trace').count(), 1)
+  await button('Best so far').click()
+  for (let batch = 0; batch < 2; batch++) {
+    if (batch) {
+      await page.getByRole('button', { name: /Choose archive/ }).click()
+      await page.locator('.dropdown button').last().click()
+      await page.locator('.task').last().filter({ hasText: 'N005' }).waitFor()
+    }
+    const [dl] = await Promise.all([
+      page.waitForEvent('download'),
+      button('Download archive as CSV').click(),
+    ])
+    const rows = fs
+      .readFileSync(await dl.path(), 'utf8')
+      .trim()
+      .split('\n')
+    assert.equal(rows.length, batch ? 180 : 133)
+    const cards = page.locator('.task')
+    assert.equal(await cards.count(), batch ? 5 : 6)
+    for (let i = 0; i < (await cards.count()); i++) {
+      await cards.nth(i).click()
+      await page.waitForFunction((i) => document.querySelectorAll('.task')[i].ariaPressed === 'true', i)
+      assert.equal(await text('.metric strong'), await cards.nth(i).locator('.value').textContent())
+      if (batch && i >= 3) assert.equal(await text('.metric strong'), '—')
+      await button('Work video').click()
+      await page.waitForFunction(() => document.querySelector('dialog video')?.currentTime > 0.04)
+      await button('Close', dlg).click()
+    }
+  }
+  await button('Submission log').click()
+  assert.equal(await page.locator('tbody tr').count(), 62)
+  await button('Ball maze').click()
+  await button('Play footage').click()
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll('.stage video')].every((v) => v.currentTime > 0.08),
+  )
+  await button('Pause').click()
+  for (const width of [320, 390, 700, 740, 835, 1024, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 850 })
+    await checkLayout()
+    assert(await page.evaluate(() => [...document.images].every((i) => i.naturalWidth > 0)))
+  }
+  await page.setViewportSize({ width: 390, height: 844 })
+  for (const [name, n] of [
+    ['RUA Static', 29],
+    ['RUA Dynamic', 2],
+    ['Generation', 9],
+  ]) {
+    await button('Tracks').click()
+    await page.getByRole('link', { name, exact: true }).click()
+    await page.locator('h1').filter({ hasText: name }).waitFor()
+    await checkLayout()
+    assert.equal(await page.locator('tbody tr').count(), n)
+    if (n === 29) {
+      await page.getByRole('searchbox').fill('30-06')
+      assert.equal(await page.locator('tbody tr').count(), 1)
+    }
+  }
+  assert.deepEqual(errors, [])
+  console.log(
+    'Viewer OK. All four tracks, 311 submission records, video sync, seeking, Work clips, CSV, curve controls and responsive layouts. Drift',
+    drift,
+  )
+} finally {
+  await browser.close()
+}

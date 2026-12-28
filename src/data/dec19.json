@@ -1,0 +1,78 @@
+{
+  "source": "ten-dev-1219",
+  "date": "2026-12-19",
+  "revision": "2f7c79f",
+  "reportRevision": "9dd9e64",
+  "protocol": "1 Work + 10 Dev, no Test",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "budgetSeconds": 3600,
+  "tasks": [
+    {
+      "id": "fr3-duo-01",
+      "name": "FR3 dual-arm handoff",
+      "zh": "双臂交接",
+      "scope": "task",
+      "note": "The score combines K and D replay results with negative controls.",
+      "scores": [
+        0.0, 0.095, 0.145, 0.1715, 0.12, 0.145, 0.19, 0.0765, 0.15, 0.55, 0.6, 0.4, 0.7, 0.7, 0.65, 0.65,
+        0.6, 0.6, 0.65, 0.715, 0.7, 0.705, 0.7, 0.75, 0.75, 0.75, 0.795, 0.765, 0.785, 0.76, 0.795,
+        0.715, 0.79, 0.735, 0.755, 0.8, 0.76, 0.755, 0.8, 0.795, 0.7, 0.74, 0.715, 0.795, 0.8, 0.8, 0.76,
+        0.705, 0.8, 0.74, 0.8, 0.75, 0.7, 0.8, 0.795
+      ]
+    },
+    {
+      "id": "G518",
+      "name": "Pipe assembly",
+      "zh": "排水管拼接",
+      "scope": "task",
+      "note": "Contact, grasp and movement earned partial credit. The best submission scored zero on full assembly.",
+      "scores": [
+        0.464167, 0.4975, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.495833, 0.499167, 0.5, 0.498333,
+        0.5, 0.5, 0.5, 0.499167, 0.5, 0.5, 0.5, 0.5
+      ]
+    },
+    {
+      "id": "D050",
+      "name": "Screw seating",
+      "zh": "螺丝落座",
+      "scope": "task",
+      "note": "All five submissions scored zero. The check covers the visible seating event only.",
+      "scores": [0.0, 0.0, 0.0, 0.0, 0.0]
+    },
+    {
+      "id": "AGI-BED",
+      "name": "Room cleanup",
+      "zh": "客房收纳",
+      "scope": "task",
+      "note": "The best submission earned partial credit and scored zero on complete cleanup.",
+      "scores": [
+        0.157167, 0.177583, 0.261867, 0.186917, 0.236867, 0.289, 0.2673, 0.31, 0.319217, 0.29975,
+        0.313167, 0.003633, 0.317883, 0.2752, 0.319717, 0.33055, 0.3275, 0.33055, 0.321883, 0.326, 0.3264
+      ]
+    },
+    {
+      "id": "R04062",
+      "name": "Diagonal towel fold",
+      "zh": "毛巾对角折叠",
+      "scope": "task",
+      "note": "Both submissions scored zero under the original Cal gate. The second result arrived after the one-hour budget.",
+      "scores": [0.0, 0.0]
+    },
+    {
+      "id": "AGI-TABLE",
+      "name": "Robot response",
+      "zh": "关节与底盘响应",
+      "scope": "response-only",
+      "note": "Supplementary task measuring joint and base response only. Exclude from task-completion comparisons.",
+      "scores": [
+        0.836618353945781, 0.8322325576643089, 0.9109359891662617, 0.9814738185184116,
+        0.9799458531473065, 0.97661291598369, 0.9724093802507576, 0.9815285732825353, 0.9601774191366956,
+        0.9821114502331925, 0.9789203091827114, 0.9835370952132602, 0.9852590636842125,
+        0.9867127942567488, 0.9850432841370288, 0.9866228376971986, 0.9865732254988855,
+        0.9860034555723219, 0.9867390268261486, 0.9866869512474379, 0.9867083357725973,
+        0.9867111239803619, 0.9867825214285431, 0.986809300445768, 0.9868043272752031, 0.9867986735249813
+      ]
+    }
+  ]
+}

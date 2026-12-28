@@ -1,0 +1,40 @@
+# OpenRSI Robotics
+
+[Download the interactive dashboard](https://github.com/OpenRSI-Foundation/OpenRSI-Robotics-Dashboard/releases/download/v0.1.0/OpenRSI-Robotics.html) · [Research repository](https://github.com/OpenRSI-Foundation/OpenRSI-Robotics) · [Data and credits](SOURCES.md)
+
+Open the downloaded HTML in a desktop browser. The file includes the interface, video, fonts and sounds. It runs offline. This is a private preview using archived results. The final benchmark cohort is still open.
+
+[![Real2Sim dashboard showing the dual-arm handoff experiment and score progression](docs/preview.png)](https://github.com/OpenRSI-Foundation/OpenRSI-Robotics-Dashboard/releases/tag/v0.1.0)
+
+## A short tour
+
+1. Select **Watch replay** to compare the Work recording and a candidate simulation. Switch to **Wipe**, drag the divider and pause around the handoff. The two video pairs are historical examples without linked scores.
+2. Choose a task in **Run explorer**. Use **Play curve** to walk through submissions, or focus the chart and use the arrow keys. Toggle a legend entry to isolate a series. Open **Submission log** for exact round status.
+3. Use the date menu to switch from the six-task December 19 archive to the five-task December 27 P8 run. The CSV button exports all rows in the selected archive. Missing values remain empty. A physical log from a failed submission never enters the best score.
+4. Scroll to **Replay studio** to compare the handoff and ball maze. The sound control enables optional interface cues. Media playback stays muted.
+
+The other tracks contain a searchable 29-task RUA Static archive, two RUA Dynamic pilots and nine environment-generation courses. Each keeps its own protocol and scale.
+
+## Run or build
+
+Use Node.js 22.12+ and npm. The browser checks use installed Google Chrome via Playwright Core.
+
+```sh
+npm ci
+npm run dev
+npm run build
+npm run check
+```
+
+- `dist/index.html` is the static web entry. Serve it with the adjacent assets.
+- `dist/OpenRSI.html` opens locally with its adjacent media directory.
+- `dist/OpenRSI-Robotics.html` is the self-contained download. It loads embedded media on demand and includes third-party notices.
+- `URL=http://127.0.0.1:5173/ npm run check` exercises the web version while the development server is running.
+
+The frontend is read-only. It has no backend, API keys, analytics or simulator dependency. Assets load relative to the page, including under a subpath. Artwork in each header is illustrative.
+
+## Updating the preview
+
+Keep batches separate when the verifier or agent changes. Add an archive under `src/data` and register it in `src/archive.ts`. Each task has an ordered list of rounds. Only valid scores contribute to a best-so-far curve. Keep failed submissions in order with null scores. Add licensed Work posters and videos under `public/media`, with one filename stem per task ID. Pair a reconstruction only when its recording and timing have been checked. Update the documentation, browser checks and credits with the new cohort.
+
+This repository contains noncommercial and share-alike source material. Keep the preview internal pending review of the final clips and results. The dataset contains no private Dev recordings. See [SOURCES.md](SOURCES.md) for measurement boundaries and attribution.

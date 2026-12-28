@@ -1,0 +1,325 @@
+import { useRef, useState, useEffect } from 'react'
+import {
+  Columns2,
+  SplitSquareHorizontal,
+  Play,
+  Pause,
+  Maximize,
+  Minimize,
+  X,
+  SkipBack,
+  SkipForward,
+} from 'lucide-react'
+import { media, pairs, type Task } from './archive'
+import { tick } from './audio'
+
+const clock = (v: number) => Math.floor(v / 60) + ':' + String(Math.floor(v % 60)).padStart(2, '0')
+export function Player({
+  id,
+  paired = false,
+  auto = false,
+}: {
+  id: string
+  paired?: boolean
+  auto?: boolean
+}) {
+  const front = useRef<HTMLVideoElement>(null),
+    back = useRef<HTMLVideoElement>(null),
+    player = useRef<HTMLDivElement>(null)
+  const [wipe, setWipe] = useState(false),
+    [percent, setPercent] = useState(50)
+  const [time, setTime] = useState(0),
+    [duration, setDuration] = useState(0),
+    [playing, setPlaying] = useState(false)
+  const [speed, setSpeed] = useState(1),
+    [error, setError] = useState(''),
+    [full, setFull] = useState(false)
+  const videos = () => [front.current, back.current].filter((v): v is HTMLVideoElement => !!v)
+  function pause() {
+    videos().forEach((v) => v.pause())
+    setPlaying(false)
+  }
+  function seek(seconds: number) {
+    const t = Math.max(0, Math.min(seconds, duration))
+    videos().forEach((v) => (v.currentTime = t))
+    setTime(t)
+  }
+  async function play() {
+    const a = front.current
+    if (!a) return
+    if (a.ended) seek(0)
+    if (back.current) back.current.currentTime = a.currentTime
+    try {
+      await Promise.all(videos().map((v) => v.play()))
+      setPlaying(true)
+    } catch (e) {
+      pause()
+      if (e instanceof Error && e.name !== 'AbortError' && e.name !== 'NotAllowedError')
+        setError('Playback unavailable. Open the MP4 files directly.')
+    }
+  }
+  function toggle() {
+    tick()
+    if (playing) pause()
+    else void play()
+  }
+  useEffect(() => {
+    if (auto) void play()
+    const change = () => setFull(!!document.fullscreenElement)
+    document.addEventListener('fullscreenchange', change)
+    return () => document.removeEventListener('fullscreenchange', change)
+  }, [])
+  useEffect(() => {
+    if (!playing) return
+    let frame = 0
+    function sync() {
+      const a = front.current,
+        b = back.current
+      if (a) {
+        setTime(a.currentTime)
+        if (b && !b.seeking && Math.abs(a.currentTime - b.currentTime) > 0.065)
+          b.currentTime = a.currentTime
+      }
+      frame = requestAnimationFrame(sync)
+    }
+    sync()
+    return () => cancelAnimationFrame(frame)
+  }, [playing])
+  function jump(dt: number) {
+    pause()
+    seek(time + dt)
+  }
+  const missing = () => {
+    pause()
+    setError('Video unavailable. Check the local media files.')
+  }
+  const view = (sim: boolean) => (
+    <div
+      className={'view ' + (sim ? 'sim' : 'real')}
+      style={wipe && sim ? { clipPath: 'inset(0 0 0 ' + percent + '%)' } : {}}
+    >
+      <video
+        muted
+        playsInline
+        preload="metadata"
+        ref={sim ? back : front}
+        src={media(id + (sim ? '-sim' : ''), 'mp4')}
+        poster={media(id + (sim ? '-sim' : ''))}
+        onError={missing}
+        onEnded={
+          sim
+            ? undefined
+            : () => {
+                pause()
+                setTime(duration)
+              }
+        }
+        onLoadedMetadata={sim ? undefined : (e) => setDuration(e.currentTarget.duration)}
+      />
+      <span>{sim ? 'Simulation' : 'Real world'}</span>
+    </div>
+  )
+  return (
+    <div
+      ref={player}
+      className={'player panel' + (full ? ' full' : '') + (!paired ? ' single' : '')}
+      onKeyDown={(e) => {
+        if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+          e.preventDefault()
+          jump(e.key === 'ArrowLeft' ? -0.5 : 0.5)
+        }
+        if (e.key === ' ' && e.target === player.current) {
+          e.preventDefault()
+          toggle()
+        }
+      }}
+      tabIndex={0}
+    >
+      <div className={'stage' + (wipe ? ' wipe' : '')}>
+        {view(false)}
+        {paired && view(true)}
+        {wipe && (
+          <>
+            <div className="wipe-line" style={{ left: percent + '%' }}>
+              <span>‹ ›</span>
+            </div>
+            <input
+              className="compare"
+              type="range"
+              min="1"
+              max="99"
+              value={percent}
+              aria-label="Drag comparison divider"
+              onChange={(e) => setPercent(+e.target.value)}
+            />
+          </>
+        )}
+        {!wipe && (
+          <button
+            className="stage-button"
+            aria-label={playing ? 'Pause footage' : 'Play footage'}
+            onClick={toggle}
+          >
+            {!playing && (
+              <span>
+                <Play size={21} fill="currentColor" />
+              </span>
+            )}
+          </button>
+        )}
+      </div>
+      {error && (
+        <p role="alert">
+          {error} <a href={media(id, 'mp4')}>Work</a>{' '}
+          {paired && <a href={media(id + '-sim', 'mp4')}>Simulation</a>}
+        </p>
+      )}
+      <div className="player-bar">
+        <button className="icon" onClick={toggle} aria-label={playing ? 'Pause' : 'Play'}>
+          {playing ? <Pause size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" />}
+        </button>
+        {paired && (
+          <>
+            <button className="icon step" aria-label="Previous frame" onClick={() => jump(-1 / 30)}>
+              <SkipBack size={16} />
+            </button>
+            <button className="icon step" aria-label="Next frame" onClick={() => jump(1 / 30)}>
+              <SkipForward size={16} />
+            </button>
+          </>
+        )}
+        <span>
+          {clock(time)} <em>/ {clock(duration)}</em>
+        </span>
+        <input
+          type="range"
+          aria-label="Seek video"
+          min="0"
+          max={duration || 1}
+          step="any"
+          value={time}
+          style={{
+            background:
+              'linear-gradient(to right, var(--orange) ' +
+              (time / (duration || 1)) * 100 +
+              '%, #38393b 0)',
+          }}
+          onChange={(e) => seek(+e.target.value)}
+        />
+        <select
+          value={speed}
+          aria-label="Playback speed"
+          onChange={(e) => {
+            tick()
+            const v = +e.target.value
+            videos().forEach((el) => (el.playbackRate = v))
+            setSpeed(v)
+          }}
+        >
+          {[0.25, 0.5, 1, 1.5, 2].map((v) => (
+            <option key={v} value={v}>
+              {v}×
+            </option>
+          ))}
+        </select>
+        {paired && (
+          <button
+            className="mini"
+            aria-label="Toggle comparison slider"
+            aria-pressed={wipe}
+            onClick={() => {
+              tick()
+              setWipe(!wipe)
+            }}
+          >
+            {wipe ? <Columns2 size={15} /> : <SplitSquareHorizontal size={15} />}
+            <span>{wipe ? 'Side by side' : 'Wipe'}</span>
+          </button>
+        )}
+        {document.fullscreenEnabled && (
+          <button
+            className="icon"
+            aria-label="Toggle fullscreen"
+            onClick={() => (full ? document.exitFullscreen() : player.current?.requestFullscreen())}
+          >
+            {full ? <Minimize size={17} /> : <Maximize size={17} />}
+          </button>
+        )}
+      </div>
+    </div>
+  )
+}
+export function Replay() {
+  const [pair, setPair] = useState(pairs[0])
+  return (
+    <section className="section" id="replay">
+      <div className="heading">
+        <h2>Replay studio</h2>
+        <div className="switcher">
+          {pairs.map((p) => (
+            <button
+              key={p.id}
+              onClick={() => {
+                tick()
+                setPair(p)
+              }}
+              aria-pressed={pair === p}
+            >
+              {p.name}
+            </button>
+          ))}
+        </div>
+      </div>
+      <Player key={pair.id} id={pair.id} paired />
+      <div className="caption">
+        <p>{pair.caption}</p>
+        <span>{pair.frames} frames · 30 fps</span>
+      </div>
+      <p className="fine">
+        The Work recording and a separate Warp reconstruction share a playback clock. The reconstruction
+        is an archived example and has no linked score.
+      </p>
+    </section>
+  )
+}
+export function Modal({ task, close }: { task: Task | null; close: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    const el = ref.current!
+    el.showModal()
+    const old = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = old
+      el.close()
+    }
+  }, [])
+  return (
+    <dialog
+      ref={ref}
+      aria-label="Video player"
+      onCancel={close}
+      onClick={(e) => {
+        if (e.target === ref.current) close()
+      }}
+    >
+      <div className="dialog-body">
+        <div className="heading">
+          <h3>{task ? task.name + ' · Work video' : 'Dual-arm handoff'}</h3>
+          <button className="icon" onClick={close} aria-label="Close">
+            <X size={21} />
+          </button>
+        </div>
+        <Player id={task?.id ?? pairs[0].id} paired={!task} auto />
+        <p className="fine">
+          {task
+            ? task.id === 'AGI-TABLE'
+              ? 'The first 30 seconds of the Work recording.'
+              : 'Work demonstration from the task archive. It is separate from the submitted reconstructions.'
+            : 'Synchronized Work and Warp footage. This archived reconstruction has no linked score.'}
+        </p>
+      </div>
+    </dialog>
+  )
+}

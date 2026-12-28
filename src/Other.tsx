@@ -1,0 +1,150 @@
+import { useState } from 'react'
+import { ArrowUpRight, Search } from 'lucide-react'
+import data from './data/other.json'
+import { type Track, tracks } from './archive'
+
+const config = {
+  static: {
+    title: 'Static manipulation',
+    desc: 'RoboWild · Claude Opus 5.5 Max · 8 hours per task. Official scores are binary. Diagnostic progress was computed after the run and did not affect the reward.',
+    summary: ['29 tasks', '423 submissions', '13 solved'],
+  },
+  generation: {
+    title: 'Cross-engine transfer',
+    desc: 'Each reference policy trains in MuJoCo and faces new terrain in a second engine. Best shows the reference Dev score rounded to 0.05. Times are per judge round on eight CPUs.',
+    summary: ['9 courses', '8 robots', '9 reference passes'],
+  },
+  dynamic: {
+    title: 'Streaming control',
+    desc: 'A fixed-pose reference faces 16 private starts per task. The clock keeps running while the agent computes. These results belong to the reference program.',
+    summary: ['2 pilots', '16 starts each', 'TIDE · Streaming'],
+  },
+}
+export function Other({ track }: { track: Exclude<Track, 'real2sim'> }) {
+  const [q, setQ] = useState('')
+  const details = config[track]
+  const tests = data.static.filter((t) =>
+    (t.id + ' ' + t.task).toLowerCase().includes(q.toLowerCase().trim()),
+  )
+  return (
+    <section className="section other" id="explorer">
+      <div className="heading">
+        <h2>{details.title}</h2>
+        <a className="subtle" href={tracks[track].source} target="_blank" rel="noreferrer">
+          Task source <ArrowUpRight size={14} />
+        </a>
+      </div>
+      <p>{details.desc}</p>
+      <div className="other-stats">
+        {details.summary.map((item) => (
+          <span key={item}>{item}</span>
+        ))}
+        {track === 'static' && (
+          <label>
+            <Search size={15} />
+            <input
+              type="search"
+              aria-label="Search static tasks"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Search tasks"
+            />
+          </label>
+        )}
+      </div>
+      <div className="panel scroll">
+        {track === 'static' && (
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Goal</th>
+                <th>Submissions</th>
+                <th>First</th>
+                <th>Best</th>
+                <th>Progress</th>
+              </tr>
+            </thead>
+            <tbody>
+              {tests.map((t) => (
+                <tr key={t.id}>
+                  <td>{t.id}</td>
+                  <td>{t.task}</td>
+                  <td>{t.attempts}</td>
+                  <td>{t.first ?? '—'}</td>
+                  <td className={t.best ? 'accent' : ''}>{t.best ?? '—'}</td>
+                  <td>{t.progress === null ? '—' : t.progress + '%'}</td>
+                </tr>
+              ))}
+              {!tests.length && (
+                <tr>
+                  <td colSpan={6}>
+                    No matching tasks. <button onClick={() => setQ('')}>Clear search</button>
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        )}
+        {track === 'generation' && (
+          <table>
+            <thead>
+              <tr>
+                <th>Robot</th>
+                <th>Course</th>
+                <th>Threshold</th>
+                <th>Best</th>
+                <th>Time</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.generation.map((t) => (
+                <tr key={t.id}>
+                  <td>{t.robot}</td>
+                  <td>{t.course}</td>
+                  <td>{t.pass.toFixed(2)}</td>
+                  <td className="accent">{t.best.toFixed(2)}</td>
+                  <td>{t.duration}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+        {track === 'dynamic' && (
+          <table>
+            <thead>
+              <tr>
+                <th>Task</th>
+                <th>Goal</th>
+                <th>Starts solved</th>
+                <th>Success rate</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.dynamic.map((t) => (
+                <tr key={t.id}>
+                  <td>{t.id}</td>
+                  <td>{t.task}</td>
+                  <td>
+                    {t.solved} / {t.total}
+                  </td>
+                  <td className="accent">{(t.solved / t.total) * 100}%</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
+      {track === 'static' && (
+        <a
+          className="link"
+          href="https://rua-static-29.lemonyash128.chatgpt.site/"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Open multi-camera review <ArrowUpRight size={15} />
+        </a>
+      )}
+    </section>
+  )
+}
