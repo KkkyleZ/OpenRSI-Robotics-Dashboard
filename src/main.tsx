@@ -1,4 +1,4 @@
-import { IndexRail, Proof } from './IndexRail'
+import { IndexRail } from './IndexRail'
 import { useState, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ArrowDown, ArrowUp, ArrowUpRight, ChevronDown, Menu, Play, X } from 'lucide-react'
@@ -117,7 +117,6 @@ function Hero({ track, watch }: { track: Track; watch: () => void }) {
     real = track === 'real2sim'
   return (
     <section className={'hero ' + track}>
-      <Proof />
       <Scan art={t.art} />
       <div className="wrap">
         <div className="intro">

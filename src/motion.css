@@ -960,55 +960,12 @@ dialog[open] {
     radial-gradient(ellipse 47% 60% at 17% 0%, #000 0%, transparent 74%),
     radial-gradient(ellipse 37% 36% at 8% 103%, #0009, transparent 80%);
 }
-.proof {
-  position: absolute;
-  z-index: -1;
-  left: calc(var(--origin) + 2 * var(--unit));
-  top: 0;
-  pointer-events: none;
-  width: calc(3 * var(--unit));
-  height: var(--unit);
-}
-.proof svg {
-  width: 100%;
-  height: 100%;
-}
-.proof b {
-  position: absolute;
-  bottom: -2px;
-  background: #2a4e68;
-  width: 4px;
-  height: 4px;
-  left: -2px;
-}
-.proof b:nth-last-child(2) {
-  left: calc(66.67% - 2px);
-}
-.proof b:last-child {
-  left: calc(100% - 2px);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .proof g g {
-    animation: study 11s ease-in-out infinite alternate;
-  }
-  @keyframes study {
-    0% {
-      transform: translate(-8px, -4px);
-    }
-    100% {
-      transform: translate(6px, 5px);
-    }
-  }
-}
 @media (max-width: 1150px) {
   .hero {
     --origin: 5vw;
   }
 }
 @media (max-width: 700px) {
-  .proof {
-    display: none;
-  }
   .hero:before {
     mask-image: radial-gradient(ellipse 72% 38% at 74% 0%, #000b, transparent 85%);
   }
