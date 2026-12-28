@@ -72,13 +72,26 @@ const Scale = memo(function Scale({ duration }: { duration: number }) {
   )
 })
 
+// Ruler previews use nearest archived samples. Only the main videos seek.
+const samples = Array.from({ length: 24 }, (_, i) => i)
+const Filmstrip = memo(function Filmstrip() {
+  return (
+    <div className="time-film" aria-hidden="true">
+      {samples.map((i) => (
+        <i key={i} style={{ backgroundPosition: (i / 23) * 100 + '% 0%' }} />
+      ))}
+    </div>
+  )
+})
 function TimeRuler({
+  pair,
   time,
   duration,
   seek,
   cues,
   jump,
 }: {
+  pair?: string
   time: number
   duration: number
   seek: (seconds: number) => void
@@ -88,7 +101,17 @@ function TimeRuler({
   const preview = useRef<HTMLSpanElement>(null)
   const progress = Math.min(1, time / duration)
   return (
-    <div className="time-ruler">
+    <div
+      className={'time-ruler' + (pair ? ' paired-time' : '')}
+      style={
+        pair
+          ? ({
+              '--poster': 'url("' + new URL(media(pair + '-timeline'), document.baseURI).href + '")',
+            } as React.CSSProperties)
+          : undefined
+      }
+    >
+      {pair && <Filmstrip />}
       <Scale duration={duration} />
       <div aria-hidden="true" className="time-elapsed" style={{ transform: `scaleX(${progress})` }} />
       <div aria-hidden="true" className="time-head" style={{ left: progress * 100 + '%' }} />
@@ -105,8 +128,14 @@ function TimeRuler({
           const { left, width } = e.currentTarget.getBoundingClientRect()
           const ratio = Math.min(1, Math.max(0, (e.clientX - left) / width))
           const tag = preview.current!
-          tag.style.left = ratio * 100 + '%'
-          tag.textContent = precise(ratio * duration)
+          if (pair) {
+            const cell = Math.min(23, Math.floor(ratio * 24))
+            tag.style.setProperty('--sample', (cell / 23) * 100 + '%')
+            const sample = Math.floor(((cell + 0.5) * Math.round(duration * 30)) / 24)
+            tag.querySelector('b')!.textContent = precise(sample / 30)
+          } else tag.textContent = precise(ratio * duration)
+          const edge = Math.min(width / 2, pair ? 96 : 31)
+          tag.style.left = Math.max(edge, Math.min(width - edge, ratio * width)) + 'px'
         }}
         onKeyDown={(e) => {
           if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
@@ -117,10 +146,20 @@ function TimeRuler({
           }
         }}
       />
-      <span className="time-preview" ref={preview} aria-hidden="true" />
+      <span className="time-preview" ref={preview} aria-hidden="true">
+        {pair && (
+          <>
+            <i>Real</i>
+            <i>Sim</i>
+            <b />
+          </>
+        )}
+      </span>
       {cues?.map(([index, label]) => (
         <button
           className="time-cue"
+          data-label={label}
+          data-passed={time >= index / 30}
           key={index}
           aria-label={`Jump to ${label}, frame ${index}`}
           style={{ left: (index / 30 / duration) * 100 + '%' }}
@@ -288,6 +327,7 @@ export function Player({
     <div
       ref={player}
       className={'player panel' + (full ? ' full' : '') + (!paired ? ' single' : '')}
+      data-playing={playing}
       inert={pending && !error}
       aria-busy={pending && !error}
       onKeyDown={(e) => {
@@ -340,7 +380,14 @@ export function Player({
             </label>
           )}
           <span className="frame-counter">
-            {landmark && <b key={landmark}>{landmark}</b>}Frame {frame} · 30 fps
+            <i aria-hidden="true">
+              <i />
+              <i />
+              <i />
+              <i />
+              <i />
+            </i>
+            {landmark && <b key={landmark}>{landmark}</b>}Frame {String(frame).padStart(3, '0')} · 30 fps
           </span>
         </div>
       )}
@@ -403,6 +450,7 @@ export function Player({
           {precise(time)} <em>/ {clock(duration)}</em>
         </span>
         <TimeRuler
+          pair={paired ? id : undefined}
           time={time}
           duration={duration || count / 30 || start || 1}
           cues={paired && duration ? moments[id] : undefined}

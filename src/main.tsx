@@ -1,5 +1,4 @@
 import { TransferNumeral } from './Signature'
-import './signature.css'
 import { asset } from './assets'
 import { useState, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -15,6 +14,7 @@ import { Gallery } from './Gallery'
 import './motion.css'
 import './gallery.css'
 import './signature.css'
+import './studio.css'
 
 function Brand() {
   return (

@@ -6,9 +6,9 @@ export function Transfer() {
   return (
     <div className="transfer" aria-hidden="true">
       <svg viewBox="0 0 1500 1000" fill="none">
-        <path className="leaders" d="M465 455V358L510 313H562M1011 448V358L966 313H914" />
+        <path className="leaders" d="M465 412V358L510 313H562M1011 448V358L966 313H914" />
         <g className="pins">
-          <circle cx="465" cy="455" r="6" />
+          <circle cx="465" cy="412" r="6" />
           <circle cx="1011" cy="448" r="6" />
         </g>
         <g className="segments">

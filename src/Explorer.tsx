@@ -7,11 +7,9 @@ import {
   Play,
   Pause,
   Film,
-  Box,
   Check,
   Database,
   Info,
-  ChartNoAxesCombined,
   X,
 } from 'lucide-react'
 import { bestOf, downloadCSV, fmt, media, present, runs, type Task, type Run } from './archive'
@@ -45,6 +43,39 @@ function chartData(task: Task): Series[] {
   if (look.some(present)) series.push({ key: 'look', name: 'Look', points: look, color: '#008477' })
   return series
 }
+// Tiny submission histories use the same 0–1 scale as the plot. Gaps remain gaps.
+function History({ task }: { task: Task }) {
+  const points = task.rounds.map((r) => r.score)
+  if (!points.some(present)) return <i className="history-gap" aria-hidden="true" />
+  const x = (i: number) => (i * 74) / Math.max(1, points.length - 1)
+  return (
+    <svg className="micro-history" viewBox="0 0 74 26" aria-hidden="true" fill="none">
+      <path
+        d={points
+          .map((v, i) =>
+            v === null
+              ? ''
+              : (i === 0 || points[i - 1] === null ? 'M' : 'L') + x(i) + ',' + (24 - 22 * v),
+          )
+          .join(' ')}
+        stroke="currentColor"
+        strokeWidth="1.35"
+        strokeLinejoin="round"
+      />
+      {points.map((v, i) =>
+        v === null ? null : (
+          <circle
+            key={i}
+            fill="currentColor"
+            cx={x(i)}
+            cy={24 - 22 * v}
+            r={points.length < 10 ? 1.7 : 1}
+          />
+        ),
+      )}
+    </svg>
+  )
+}
 function Curve({ task, frame }: { task: Task; frame: number | null }) {
   const axes = useEntrance<HTMLDivElement>(0.28)
   const [hover, setHover] = useState<number | null>(null)
@@ -55,6 +86,16 @@ function Curve({ task, frame }: { task: Task; frame: number | null }) {
   )
   const shown = active.filter((s) => !hidden.includes(s.key))
   const cursor = frame ?? hover
+  const peaks = shown.find((s) => s.key === 'peak')?.points ?? []
+  const record = bestOf(peaks)
+  const recordAt = record === null ? -1 : peaks.indexOf(record)
+  const abovePeak =
+    record !== null &&
+    record > 0.25 &&
+    shown.some((series) =>
+      series.points.some((v, i) => v !== null && v > record && Math.abs(i - recordAt) <= n * 0.18),
+    )
+  const cursorHeight = cursor === null ? null : bestOf(shown.map((s) => s.points[cursor]))
   const end = frame ?? n - 1
   const x = (i: number) => i / Math.max(1, n - 1)
   const path = (s: Series) =>
@@ -152,7 +193,7 @@ function Curve({ task, frame }: { task: Task; frame: number | null }) {
             <svg viewBox="0 0 740 222" preserveAspectRatio="none" aria-hidden="true">
               <defs>
                 <linearGradient id="fill" x1="0" y1="0" x2="0" y2="1">
-                  <stop stopColor="#ff7431" stopOpacity=".2" />
+                  <stop stopColor="#ff7832" stopOpacity=".16" />
                   <stop offset="1" stopColor="#ff7431" stopOpacity=".005" />
                 </linearGradient>
               </defs>
@@ -160,7 +201,14 @@ function Curve({ task, frame }: { task: Task; frame: number | null }) {
                 <g key={s.key}>
                   {s.key === 'peak' && s.points.some(present) && (
                     <path
-                      d={path(s) + ' L740,222 L' + x(s.points.findIndex(present)) * 740 + ',222 Z'}
+                      d={
+                        path(s) +
+                        ' L' +
+                        x(end) * 740 +
+                        ',222 L' +
+                        x(s.points.findIndex(present)) * 740 +
+                        ',222 Z'
+                      }
                       fill="url(#fill)"
                       className="shade"
                     />
@@ -182,16 +230,29 @@ function Curve({ task, frame }: { task: Task; frame: number | null }) {
               s.points.map(
                 (v, i) =>
                   v !== null &&
-                  (s.key !== 'peak' || i === end) && (
+                  (s.key !== 'peak' || i === recordAt || (i === end && frame !== null)) && (
                     <i
                       key={s.key + i}
-                      className={'point ' + (i === end && s.key === 'peak' ? 'endpoint' : '')}
+                      className={'point ' + (i === recordAt && s.key === 'peak' ? 'endpoint' : '')}
                       style={{ left: percent(x(i)), top: percent(1 - v), background: s.color }}
                     />
                   ),
               ),
             )}
           </div>
+          {record !== null && recordAt >= 0 && cursor === null && record > 0 && (
+            <div
+              className={
+                'record-mark' + (abovePeak ? ' below' : '') + (x(recordAt) > 0.76 ? ' align-right' : '')
+              }
+              style={{ left: percent(x(recordAt)), top: percent(1 - record) }}
+              aria-hidden="true"
+            >
+              <span>
+                #{recordAt + 1} · {fmt(record)}
+              </span>
+            </div>
+          )}
           {cursor !== null && (
             <div className="guide" style={{ left: percent(x(cursor)) }}>
               {shown.map((s) => {
@@ -204,7 +265,13 @@ function Curve({ task, frame }: { task: Task; frame: number | null }) {
                   />
                 ) : null
               })}
-              <div className={'tip ' + (x(cursor) > 0.5 ? 'before' : '')}>
+              <div
+                className={
+                  'tip ' +
+                  (x(cursor) > 0.5 ? 'before' : '') +
+                  (cursorHeight !== null && cursorHeight > 0.52 ? ' low' : '')
+                }
+              >
                 <strong>Submission {cursor + 1}</strong>
                 {shown.map((s) => (
                   <div key={s.key}>
@@ -258,12 +325,12 @@ function Chart({ task, watch }: { task: Task; watch: () => void }) {
     <article className="chart panel">
       <div className="chart-heading">
         <div>
-          <h3>
-            <ChartNoAxesCombined size={19} />
-            Score progression
-          </h3>
+          <h3>{task.name}</h3>
           <p>
-            {task.name} <span>/</span> {task.rounds.length} submissions
+            {task.id} <span>/</span>{' '}
+            {frame === null
+              ? task.rounds.length + ' submissions'
+              : 'Round ' + (frame + 1) + ' of ' + task.rounds.length}
           </p>
         </div>
         <div className="chart-keys">
@@ -294,7 +361,13 @@ function Chart({ task, watch }: { task: Task; watch: () => void }) {
           </button>
         </div>
       </div>
-      <div className="metric">
+      <div
+        className={
+          frame !== null && frame > 0 && best !== null && peakRound === frame + 1
+            ? 'metric improved'
+            : 'metric'
+        }
+      >
         <strong key={fmt(best)}>{fmt(best)}</strong>
         <div>
           <span>
@@ -436,7 +509,6 @@ export function Explorer({
         <div className="panel task-panel" ref={taskPanel}>
           <div className="task-top">
             <h3>
-              <Box size={19} />
               Tasks <span>{run.tasks.length}</span>
             </h3>
             <small>Best score</small>
@@ -462,6 +534,7 @@ export function Explorer({
                     {t.response ? ' · Response only' : ''}
                   </small>
                 </div>
+                <History task={t} />
                 <span className="value">{fmt(bestOf(t.rounds.map((r) => r.score)))}</span>
               </button>
             ))}

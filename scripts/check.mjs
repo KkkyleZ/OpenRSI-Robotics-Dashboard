@@ -45,6 +45,8 @@ try {
   assert.equal(await page.locator('.brand .mark').count(), 2)
   assert.equal(await page.locator('.proof,.modes,.index-rail').count(), 0)
   assert.equal(await text('.metric strong'), '0.800')
+  assert.equal(await page.locator('.micro-history').count(), 6)
+  assert.equal(await text('.record-mark span'), '#36 · 0.800')
   await button('Interface sounds').click()
   await button('Watch replay').click()
   await page.waitForFunction(() =>
@@ -92,6 +94,10 @@ try {
   await page.waitForTimeout(520)
   await button('Pause curve').click()
   assert.equal(await page.locator('.tip').count(), 1)
+  assert(
+    await page.locator('.shade').evaluate((el) => el.getBBox().width < 740),
+    'Unplayed rounds were shaded',
+  )
   await button('Show full curve').click()
   const plot = page.getByLabel('Inspect score by submission')
   await plot.focus()
@@ -129,7 +135,25 @@ try {
   }
   await button('Submission log').click()
   assert.equal(await page.locator('tbody tr').count(), 62)
-  await button('Ball maze').click()
+  assert.equal(await page.locator('.history-gap').count(), 2)
+  for (const name of ['Dual-arm handoff', 'Ball maze']) {
+    if (name === 'Ball maze') await button(name).click()
+    const ruler = page.locator('#replay .time-ruler input')
+    await ruler.hover()
+    await page.locator('#replay .time-preview b').waitFor()
+    assert.equal(await page.locator('#replay .time-film i').count(), 24)
+    assert(
+      await page
+        .locator('#replay .time-preview i')
+        .first()
+        .evaluate(async (el) => {
+          const img = new Image()
+          img.src = getComputedStyle(el).backgroundImage.slice(5, -2)
+          await img.decode()
+          return img.naturalWidth === 3456 && img.naturalHeight === 288
+        }),
+    )
+  }
   await page.locator('#replay .time-cue').nth(1).click()
   assert(
     await page

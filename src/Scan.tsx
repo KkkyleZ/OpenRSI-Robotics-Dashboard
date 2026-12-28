@@ -240,7 +240,10 @@ export function Scan({ art }: { art: string }) {
     freeze(false)
     showFilm(true)
   }
-  const src = asset('./' + art + '.webp') + (window.openRSIAsset ? '' : '?daylight')
+  const src =
+    art === 'hero'
+      ? asset('./hero-studio.webp')
+      : asset('./' + art + '.webp') + (window.openRSIAsset ? '' : '?daylight')
 
   return (
     <>

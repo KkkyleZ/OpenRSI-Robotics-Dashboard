@@ -1,5 +1,12 @@
 import { SectionMark } from './Signature'
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent,
+} from 'react'
 import {
   ArrowDown,
   SlidersHorizontal,
@@ -130,6 +137,28 @@ function Wheel({
   const region = useEntrance<HTMLDivElement>(0.16)
   const stage = useRef<HTMLDivElement>(null)
   const rotor = useRef<HTMLDivElement>(null)
+  const indexRef = useRef<HTMLDivElement>(null)
+  const lastPositions = useRef(new Map<string, number>())
+  // Move the existing rows from their former positions as the selected preview opens.
+  useLayoutEffect(() => {
+    const index = indexRef.current!
+    if (!index.offsetWidth) return
+    const next = new Map<string, number>()
+    const canMove = !matchMedia(reduced).matches
+    index.querySelectorAll<HTMLElement>('.orbit-choice').forEach((row) => {
+      const id = row.dataset.row!
+      const top = row.offsetTop
+      const old = lastPositions.current.get(id)
+      next.set(id, top)
+      if (old === undefined || old === top || !canMove) return
+      row.getAnimations().forEach((a) => a.cancel())
+      row.animate([{ transform: 'translateY(' + (old - top) + 'px)' }, { transform: 'translateY(0)' }], {
+        duration: 450,
+        easing: 'cubic-bezier(.2,.76,.22,1)',
+      })
+    })
+    lastPositions.current = next
+  }, [current, rows.length])
   const [turn, rotate] = useState(4)
   const front = position(turn)
   const active = rows.indexOf(current)
@@ -373,9 +402,13 @@ function Wheel({
           )
       }}
     >
-      <div className="orbit-index">
+      <div className="orbit-index" ref={indexRef}>
         {rows.map((row, i) => (
-          <div key={row.id} className={'orbit-choice' + (row === current ? ' chosen' : '')}>
+          <div
+            key={row.id}
+            data-row={row.id}
+            className={'orbit-choice' + (row === current ? ' chosen' : '')}
+          >
             <button
               type="button"
               className="orbit-layer"
@@ -387,6 +420,11 @@ function Wheel({
             >
               <span>{pad(i + 1)}</span>
               <b>{row.name}</b>
+              {row !== current && (
+                <i className="index-duration" aria-hidden="true">
+                  {stamp(row.duration)}
+                </i>
+              )}
             </button>
             {row === current && (
               <div className="orbit-detail">
@@ -415,6 +453,9 @@ function Wheel({
           onDragStart={(e) => e.preventDefault()}
         >
           <div className="orbit-guide" aria-hidden="true">
+            <div className="ring-cursor">
+              <span key={current.id}>{pad(active + 1)}</span>
+            </div>
             <i />
             <i />
           </div>
@@ -566,7 +607,14 @@ function Wheel({
             {current.id} · {current.tags.join(' · ')}
           </small>
         </div>
-        <span className="slot-count">{pad(front + 1)} / 10</span>
+        <span className="slot-count">
+          <i aria-hidden="true">
+            {slots.map((i) => (
+              <b className={i === front ? 'on' : ''} key={i} />
+            ))}
+          </i>
+          {pad(front + 1)} / 10
+        </span>
       </div>
     </div>
   )
