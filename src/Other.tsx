@@ -31,7 +31,7 @@ export function Other({ track }: { track: Exclude<Track, 'real2sim'> }) {
       <div className="heading">
         <h2>{details.title}</h2>
         <a className="subtle" href={tracks[track].source} target="_blank" rel="noreferrer">
-          Task source <ArrowUpRight size={14} />
+          Task details <ArrowUpRight size={14} />
         </a>
       </div>
       <p>{details.desc}</p>

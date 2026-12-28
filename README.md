@@ -1,10 +1,10 @@
 # OpenRSI Robotics
 
-[Download the interactive dashboard](https://github.com/OpenRSI-Foundation/OpenRSI-Robotics-Dashboard/releases/download/v0.1.0/OpenRSI-Robotics.html) · [Research repository](https://github.com/OpenRSI-Foundation/OpenRSI-Robotics) · [Data and credits](SOURCES.md)
+[**Open the live dashboard**](https://openrsi.foundation/robotics/) · [Download the interactive dashboard](https://github.com/OpenRSI-Foundation/OpenRSI-Robotics-Dashboard/releases/download/v0.1.0/OpenRSI-Robotics.html) · [Task protocols](PROTOCOLS.md) · [Data and credits](SOURCES.md)
 
-Open the downloaded HTML in a desktop browser. The file includes the interface, video, fonts and sounds. It runs offline. This is a private preview using archived results. The final benchmark cohort is still open.
+Open the downloaded HTML in a desktop browser. The file includes the interface, video, fonts and sounds. It runs offline. This is a research preview using archived results. The final benchmark cohort is still open.
 
-[![Real2Sim dashboard showing the dual-arm handoff experiment and score progression](docs/preview.png)](https://github.com/OpenRSI-Foundation/OpenRSI-Robotics-Dashboard/releases/tag/v0.1.0)
+[![Real2Sim dashboard showing the dual-arm handoff experiment and score progression](docs/preview.png)](https://openrsi.foundation/robotics/)
 
 ## A short tour
 
@@ -37,4 +37,10 @@ The frontend is read-only. It has no backend, API keys, analytics or simulator d
 
 Keep batches separate when the verifier or agent changes. Add an archive under `src/data` and register it in `src/archive.ts`. Each task has an ordered list of rounds. Only valid scores contribute to a best-so-far curve. Keep failed submissions in order with null scores. Add licensed Work posters and videos under `public/media`, with one filename stem per task ID. Pair a reconstruction only when its recording and timing have been checked. Update the documentation, browser checks and credits with the new cohort.
 
-This repository contains noncommercial and share-alike source material. Keep the preview internal pending review of the final clips and results. The dataset contains no private Dev recordings. See [SOURCES.md](SOURCES.md) for measurement boundaries and attribution.
+This repository contains noncommercial and share-alike source material. Check the terms for each asset before reuse. The dataset contains no private Dev recordings. See [SOURCES.md](SOURCES.md) for measurement boundaries and attribution.
+
+## Publishing
+
+The public site lives at [openrsi.foundation/robotics](https://openrsi.foundation/robotics/). Its [Pages repository](https://github.com/OpenRSI-Foundation/robotics) contains the web distribution. The source, offline build workflow and archive notes live here.
+
+After reviewing content and pushing main, a maintainer with write access to the Pages repository can run `npm run deploy:pages`. This builds and checks the viewer, then pushes an allowlisted static site to the Pages repository. The offline HTML downloads and the source checkout stay out of the web distribution. Verify the live URL after the Pages build with `URL=https://openrsi.foundation/robotics/ npm run check`.

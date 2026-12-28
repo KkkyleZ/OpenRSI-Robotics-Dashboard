@@ -1,13 +1,13 @@
 # Sources and media credits
 
-This edition is a private research preview. Source recordings and footage keep their respective terms. Check redistribution rights, including noncommercial and share-alike conditions, before any public deployment. No hidden evaluation episodes, hidden poses, intermediate frames from Dev, credentials or workstation paths belong in this project.
+This public, noncommercial research preview uses archived scores and representative Work recordings. Each video and thumbnail, including edited excerpts and transcoded copies, is distributed under the terms listed below for the original asset. AgiBot adaptations retain CC BY-NC-SA 4.0. No private Dev recordings or hidden evaluation states are distributed.
 
 ## Archived scores
 
 - [19 December 2026](src/data/dec19.json) contains 132 completed submissions from the ten-dev-1219 archive. The source records were rounds.csv, metadata.yaml and the report audits. The code revisions are 2f7c79f and 9dd9e64. The five Ladder2 tasks account for 106 submissions. AGI-TABLE contributes another 26 measurements of robot response only. The model used high reasoning effort. One hour per task, one Work demonstration, ten Dev replays and no Test split.
 - [27 December 2026](src/data/dec27.json) contains a snapshot of the five-task P8 A archive at 07:31 UTC. The model used max reasoning effort. 80 of 179 submissions have valid scores. Five battery task submissions failed verification. G006 and N005 lost their visual measurements to AV1 decoding failures in this batch. A retained physical log does not establish a valid overall score. The preview does not merge in later retries.
 - Both runs use GPT-6.3 Astra. The active archive determines which submissions appear. A best score is the maximum valid submission score in that task and archive. The delta uses the first submission, if valid. Values are rounded to three decimal places for display. Downloads retain recorded precision and preserve blanks.
-- [Other tracks](src/data/other.json) summarize [RUA Static](https://github.com/OpenRSI-Foundation/OpenRSI-Robotics/blob/b14332c14cee01d838b1ea32bd202bc91286602a/logs/runs/20261221-ruar-opus55/README.md), [RUA Dynamic](https://github.com/OpenRSI-Foundation/OpenRSI-Robotics/blob/a083c8fb14ee136ca1741d68a0846ce9c43f2a5d/rsi-tasks/rua/dynamic/README.md) and [Generation](https://github.com/OpenRSI-Foundation/OpenRSI-Robotics/blob/b14332c14cee01d838b1ea32bd202bc91286602a/rsi-tasks/generation/README.md). Static task names are condensed from the [catalog](https://github.com/OpenRSI-Foundation/OpenRSI-Robotics/tree/main/rsi-tasks/rua/static/tasks/robowild-r3). The unsubmitted 30-06 trace has no official result.
+- [Other tracks](src/data/other.json) summarize [RUA Static](PROTOCOLS.md#rua-static), [RUA Dynamic](PROTOCOLS.md#rua-dynamic) and [Generation](PROTOCOLS.md#generation). Static names are condensed from the original RoboWild task instructions. The unsubmitted 30-06 trace has no official result.
 
 ## Work video and render provenance
 

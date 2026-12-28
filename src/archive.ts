@@ -2,8 +2,8 @@ import { asset } from './assets'
 import legacy from './data/dec19.json'
 import p8 from './data/dec27.json'
 
-export const repo = 'https://github.com/OpenRSI-Foundation/OpenRSI-Robotics'
-export const dashboard = repo + '-Dashboard'
+export const dashboard = 'https://github.com/OpenRSI-Foundation/OpenRSI-Robotics-Dashboard'
+const protocols = dashboard + '/blob/main/PROTOCOLS.md#'
 export const tracks = {
   real2sim: {
     title: 'Real2Sim',
@@ -11,21 +11,21 @@ export const tracks = {
     action: 'Watch replay',
     blurb:
       'Can AI agents reconstruct the physical world in simulation from a single robot demonstration?',
-    source: repo + '/tree/main/rsi-tasks/real2sim',
+    source: protocols + 'real2sim',
   },
   static: {
     title: 'RUA Static',
     art: 'static',
     action: 'Explore tasks',
     blurb: 'Agents solve manipulation tasks from the same starting scene, one attempt at a time.',
-    source: repo + '/tree/main/rsi-tasks/rua/static/tasks/robowild-r3',
+    source: protocols + 'rua-static',
   },
   dynamic: {
     title: 'RUA Dynamic',
     art: 'dynamic',
     action: 'View pilot',
     blurb: 'A shot on goal tests whether an agent can act while the world keeps moving.',
-    source: repo + '/tree/rua/dynamic-tide-p1/rsi-tasks/rua/dynamic',
+    source: protocols + 'rua-dynamic',
   },
   generation: {
     title: 'Generation',
@@ -33,7 +33,7 @@ export const tracks = {
     action: 'Explore courses',
     blurb:
       'Agents design training environments and learn policies that must transfer to unseen terrain in a different physics engine.',
-    source: repo + '/tree/main/rsi-tasks/generation',
+    source: protocols + 'generation',
   },
 }
 export type Track = keyof typeof tracks

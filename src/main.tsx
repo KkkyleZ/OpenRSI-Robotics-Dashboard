@@ -2,7 +2,7 @@ import { asset } from './assets'
 import { useState, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ArrowDown, ArrowUp, ArrowUpRight, ChevronDown, Menu, Play, X } from 'lucide-react'
-import { dashboard, repo, runs, tracks, trackKeys, type Task, type Track } from './archive'
+import { dashboard, runs, tracks, trackKeys, type Task, type Track } from './archive'
 import { sound, tick } from './audio'
 import { Explorer } from './Explorer'
 import { Replay, Modal } from './Replay'
@@ -90,11 +90,9 @@ function Header({ track }: { track: Track }) {
   )
 }
 function jump(id: string) {
-  document
-    .getElementById(id)
-    ?.scrollIntoView({
-      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
-    })
+  document.getElementById(id)?.scrollIntoView({
+    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+  })
 }
 function Hero({ track, watch }: { track: Track; watch: () => void }) {
   const t = tracks[track],
@@ -182,7 +180,7 @@ function Method() {
       <div>
         <h2>Methodology</h2>
         <a className="link" href={tracks.real2sim.source} target="_blank" rel="noreferrer">
-          Task repository <ArrowUpRight size={15} />
+          Task protocol <ArrowUpRight size={15} />
         </a>
       </div>
       <div>
@@ -249,8 +247,8 @@ function App() {
         <div className="wrap">
           <Brand />
           <div>
-            <a href={repo} target="_blank" rel="noreferrer">
-              Research code <ArrowUpRight size={14} />
+            <a href={dashboard} target="_blank" rel="noreferrer">
+              Dashboard code <ArrowUpRight size={14} />
             </a>
             <a href={dashboard + '/blob/main/SOURCES.md'} target="_blank" rel="noreferrer">
               Sources & credits <ArrowUpRight size={14} />
