@@ -1,6 +1,6 @@
 # OpenRSI Robotics
 
-[**Open the live dashboard**](https://openrsi.foundation/robotics/) · [Watch the 27-second tour](https://github.com/OpenRSI-Foundation/OpenRSI-Robotics-Dashboard/releases/download/v0.2.0/OpenRSI-Motion.mp4) · [Download the interactive dashboard](https://github.com/OpenRSI-Foundation/OpenRSI-Robotics-Dashboard/releases/download/v0.2.0/OpenRSI-Robotics.html) · [Task protocols](PROTOCOLS.md) · [Data and credits](SOURCES.md)
+[**Open the live dashboard**](https://openrsi.foundation/robotics/) · [Watch the motion tour](https://github.com/OpenRSI-Foundation/OpenRSI-Robotics-Dashboard/releases/download/v0.3.0/OpenRSI-Daylight.mp4) · [Download the interactive dashboard](https://github.com/OpenRSI-Foundation/OpenRSI-Robotics-Dashboard/releases/download/v0.3.0/OpenRSI-Robotics.html) · [Task protocols](PROTOCOLS.md) · [Data and credits](SOURCES.md)
 
 Open the downloaded HTML in a desktop browser. The file includes the interface, video, fonts and sounds. It runs offline. This is a research preview using archived results. The final benchmark cohort is still open.
 
@@ -8,14 +8,14 @@ Open the downloaded HTML in a desktop browser. The file includes the interface, 
 
 ## Cover animation
 
-The cover scans between editorial artwork and an interactive particle illustration. Move the pointer over the particles, pause mid-scan, or choose **Studio** or **Particles**. Use the circular arrow to replay the reveal. Turn on the sound icon for interface cues. The cover uses stylized depth and contains no measured point clouds. Browser motion preferences and a non-WebGL fallback are supported.
+The cover scans between editorial artwork and an interactive particle illustration. Move the pointer over the particles, pause mid-scan, or choose **Studio** or **Particles**. Select the orange cube or **Handoff** to play a synchronized loop from 8.2 to 17.2 seconds of the real and simulated handoff. Select the same mode again to return, or use the circular arrow to replay the scan. Turn on the sound icon for interface cues. The cover uses stylized depth and contains no measured point clouds. Browser motion preferences and a non-WebGL fallback are supported.
 
 ## A short tour
 
-1. Select **Watch replay** to compare the Work recording and a candidate simulation. Switch to **Wipe**, drag the divider and pause around the handoff. The two video pairs are historical examples without linked scores.
+1. Select **Watch replay** to compare the Work recording and a candidate simulation. Jump to **Handoff** at frame 315. Drag the divider in **Wipe**, or use **Blend** to vary the opacity of the simulated view. The two video pairs are historical examples without linked scores.
 2. Choose a task in **Run explorer**. Use **Play curve** to walk through submissions, or focus the chart and use the arrow keys. Toggle a legend entry to isolate a series. Open **Submission log** for exact round status.
 3. Use the date menu to switch from the six-task December 19 archive to the five-task December 27 P8 run. The CSV button exports all rows in the selected archive. Missing values remain empty. A physical log from a failed submission never enters the best score.
-4. Scroll to **Replay studio** to compare the handoff and ball maze. The sound control enables optional interface cues. Media playback stays muted.
+4. Scroll to **Replay studio** to compare the handoff and ball maze. The jump buttons use zero-based frame indices. Image overlays are visual aids only. The sound control enables optional interface cues. Media playback stays muted.
 
 The other tracks contain a searchable 29-task RUA Static archive, two RUA Dynamic pilots and nine environment-generation courses. Each keeps its own protocol and scale.
 

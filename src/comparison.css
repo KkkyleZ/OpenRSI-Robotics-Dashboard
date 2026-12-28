@@ -1,0 +1,269 @@
+.player:not(.single) {
+  container-type: inline-size;
+  --square: min(62dvh, 650px);
+}
+.dialog-body .player:not(.single) {
+  --square: clamp(120px, 96dvh - 308px, 540px);
+}
+.player.full:not(.single) {
+  --square: max(120px, 100dvh - 205px);
+  overflow: auto;
+}
+.player.full .recording {
+  margin-block: auto;
+}
+.compare-bar,
+.compare-modes,
+.compare-modes button,
+.blend-control,
+.moments,
+.moments button {
+  display: flex;
+  align-items: center;
+}
+.compare-bar,
+.moments {
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 18px;
+  font-size: 13px;
+}
+.compare-bar {
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+}
+.compare-modes {
+  gap: 2px;
+  padding: 3px;
+  background: #f2f4f6;
+  border-radius: 9px;
+}
+.compare-modes button,
+.moments button {
+  gap: 8px;
+  font-weight: 520;
+  justify-content: center;
+  padding: 0 14px;
+  min-height: 34px;
+  border-radius: 6px;
+  color: var(--muted);
+}
+.compare-modes button[aria-pressed='true'] {
+  background: white;
+  color: var(--ink);
+  box-shadow: 0 1px 4px #17213120;
+}
+.compare-modes button[aria-pressed='true'] svg {
+  color: var(--rust);
+}
+.frame-counter,
+.moments button span,
+.blend-control b {
+  font: 12px var(--mono);
+  color: var(--dim);
+}
+.blend-control {
+  gap: 8px;
+  color: var(--muted);
+}
+.blend-control b {
+  width: 4ch;
+  color: var(--rust);
+}
+.blend-control input {
+  accent-color: var(--rust);
+  min-width: 40px;
+  height: 26px;
+  margin: 0;
+  flex: 1;
+}
+
+/* Constrain the stage itself, so slider travel never includes letterboxing. */
+.player:not(.single) .recording {
+  background: radial-gradient(#1d273512 1px, transparent 1px) center / 10px 10px #f6f7f8;
+}
+.player:not(.single) .stage {
+  margin-inline: auto;
+  width: min(100%, var(--square));
+  overflow: hidden;
+}
+.player:not(.single) .stage.side {
+  width: min(100%, var(--square) * 2 + 2px);
+  background: #fff;
+}
+.player:not(.single) .view {
+  aspect-ratio: 1;
+}
+.player:not(.single) .view video {
+  height: 100%;
+  max-height: none;
+}
+.player .stage.blend .sim {
+  position: absolute;
+  inset: 0;
+}
+.player .stage.blend .view {
+  animation: none;
+}
+.player .compare {
+  appearance: none;
+  touch-action: pan-y;
+}
+.player .compare::-webkit-slider-thumb {
+  appearance: none;
+  width: 1px;
+  height: 100%;
+}
+.player .compare::-moz-range-thumb {
+  width: 1px;
+  border: 0;
+}
+.player .wipe-line span {
+  background: white;
+  box-shadow: 0 2px 8px #1114;
+  color: var(--ink);
+  width: 34px;
+  height: 34px;
+}
+.player .stage-button:focus-visible {
+  outline-offset: -3px;
+}
+.moments {
+  border-top: 1px solid var(--line);
+  color: var(--dim);
+}
+.moments > span {
+  margin-right: 6px;
+}
+.moments button {
+  border: 1px solid var(--line);
+}
+.moments button:enabled:hover,
+.moments button[aria-current],
+.compare-modes button:hover {
+  border-color: #ffb897;
+  color: var(--rust);
+  background: #fff5ef;
+}
+.moments button[aria-current] span {
+  color: var(--rust);
+}
+.moments button:disabled {
+  opacity: 0.6;
+}
+@container (max-width: 780px) {
+  .compare-bar,
+  .moments {
+    gap: 6px;
+    padding: 7px;
+  }
+  .compare-bar .blend-control {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+  }
+  .moments > span {
+    display: none;
+  }
+  .moments button {
+    flex: 1;
+    padding: 4px;
+  }
+  .player .player-bar {
+    padding: 4px;
+    gap: 4px;
+    min-height: 46px;
+  }
+  .player .player-bar .icon {
+    display: flex;
+    width: 30px;
+  }
+}
+@container (max-width: 498px) {
+  .compare-modes {
+    width: 100%;
+  }
+  .compare-modes button {
+    font-size: 12px;
+    flex: 1 0 auto;
+    gap: 4px;
+    padding: 0 3px;
+  }
+  .frame-counter,
+  .player .player-bar em {
+    display: none;
+  }
+  .moments button {
+    gap: 1px;
+    flex-direction: column;
+  }
+  .moments button span {
+    font-size: 11px;
+  }
+  .player .player-bar input {
+    margin: 0 3px;
+  }
+}
+@container (min-width: 499px) and (max-width: 780px) {
+  .compare-bar:has(.blend-control) .compare-modes button {
+    padding-inline: 6px;
+  }
+  .compare-bar .blend-control {
+    gap: 4px;
+    font-size: 12px;
+    flex: 1;
+    width: auto;
+  }
+  .compare-bar:has(.blend-control) .frame-counter {
+    display: none;
+  }
+}
+@container (min-width: 499px) and (max-width: 560px) {
+  .compare-bar:has(.blend-control) svg {
+    display: none;
+  }
+}
+@media (max-height: 520px) {
+  .dialog-body .player:not(.single) {
+    --square: max(100px, 96dvh - 208px);
+  }
+  .dialog-body .compare-bar,
+  .dialog-body .moments,
+  .dialog-body .player-bar,
+  dialog .dialog-body .heading,
+  dialog .dialog-body .fine {
+    padding: 3px 8px;
+    min-height: 0;
+    font-size: 12px;
+  }
+  .dialog-body .player.single .view video {
+    max-height: 55dvh;
+  }
+}
+
+@media (max-height: 520px) and (max-width: 535px) {
+  .dialog-body .player:not(.single) {
+    --square: max(100px, 96dvh - 268px);
+  }
+}
+.player:not(.single) .stage {
+  container-type: inline-size;
+}
+@container (max-width: 335px) {
+  .stage.wipe .view span {
+    font-size: 9px;
+    top: 6px;
+    left: 6px;
+    gap: 3px;
+    padding: 3px 5px;
+  }
+  .stage.wipe .sim span {
+    left: auto;
+    right: 6px;
+  }
+}
+@container (max-width: 205px) {
+  .stage.wipe .view span {
+    display: none;
+  }
+}

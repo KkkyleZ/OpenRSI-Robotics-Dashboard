@@ -1,6 +1,8 @@
 import { useRef, useState, useEffect } from 'react'
 import {
   Columns2,
+  Blend,
+  ChevronsLeftRight,
   SplitSquareHorizontal,
   Play,
   Pause,
@@ -13,6 +15,27 @@ import {
 import { media, pairs, type Task } from './archive'
 import { useEntrance } from './entrance'
 import { sweep, tick } from './audio'
+import './comparison.css'
+
+// Visual bookmarks in the two archived 30 fps recordings, indexed from zero.
+const moments: Record<string, [number, string][]> = {
+  'fr3-duo-01': [
+    [246, 'Lift'],
+    [315, 'Handoff'],
+    [480, 'Place'],
+  ],
+  G004: [
+    [180, 'Slide'],
+    [420, 'Approach'],
+    [750, 'Tilt'],
+  ],
+}
+const modes = [
+  { id: 'side', label: 'Side by side', Icon: Columns2 },
+  { id: 'wipe', label: 'Wipe', Icon: SplitSquareHorizontal },
+  { id: 'blend', label: 'Blend', Icon: Blend },
+] as const
+type Mode = (typeof modes)[number]['id']
 
 const clock = (v: number) => Math.floor(v / 60) + ':' + String(Math.floor(v % 60)).padStart(2, '0')
 export function Player({
@@ -28,7 +51,8 @@ export function Player({
   const front = useRef<HTMLVideoElement>(null),
     back = useRef<HTMLVideoElement>(null),
     player = useRef<HTMLDivElement>(null)
-  const [wipe, setWipe] = useState(false),
+  const [mode, setMode] = useState<Mode>('side'),
+    [opacity, setOpacity] = useState(50),
     [percent, setPercent] = useState(50)
   const [time, setTime] = useState(0),
     [duration, setDuration] = useState(0),
@@ -36,6 +60,10 @@ export function Player({
   const [speed, setSpeed] = useState(1),
     [error, setError] = useState(''),
     [full, setFull] = useState(false)
+  const wipe = mode === 'wipe'
+  const blend = mode === 'blend'
+  const count = paired ? (pairs.find((p) => p.id === id)?.frames ?? 0) : 0
+  const frame = Math.min(count - 1, Math.floor(time * 30 + 0.0001))
   const videos = () => [front.current, back.current].filter((v): v is HTMLVideoElement => !!v)
   function pause() {
     videos().forEach((v) => v.pause())
@@ -67,7 +95,7 @@ export function Player({
   }
   useEffect(() => {
     if (auto) void play()
-    const change = () => setFull(!!document.fullscreenElement)
+    const change = () => setFull(document.fullscreenElement === player.current)
     document.addEventListener('fullscreenchange', change)
     return () => document.removeEventListener('fullscreenchange', change)
   }, [])
@@ -91,6 +119,10 @@ export function Player({
     pause()
     seek(time + dt)
   }
+  function showFrame(index: number) {
+    pause()
+    seek(Math.max(0, Math.min(index, count - 1)) / 30)
+  }
   const missing = () => {
     pause()
     setError('Video unavailable. Check the local media files.')
@@ -98,7 +130,13 @@ export function Player({
   const view = (sim: boolean) => (
     <div
       className={'view ' + (sim ? 'sim' : 'real')}
-      style={wipe && sim ? { clipPath: 'inset(0 0 0 calc(' + percent + '% + var(--offset)))' } : {}}
+      style={
+        blend && sim
+          ? { opacity: opacity / 100 }
+          : wipe && sim
+            ? { clipPath: 'inset(0 0 0 calc(' + percent + '% + var(--offset)))' }
+            : {}
+      }
     >
       <video
         muted
@@ -118,7 +156,9 @@ export function Player({
         }
         onLoadedMetadata={sim ? undefined : (e) => setDuration(e.currentTarget.duration)}
       />
-      <span>{sim ? 'Simulation' : 'Real world'}</span>
+      {!blend && (!wipe || (sim ? percent < 69 : percent > 31)) && (
+        <span>{sim ? 'Simulation' : 'Real world'}</span>
+      )}
     </div>
   )
   return (
@@ -138,41 +178,83 @@ export function Player({
       }}
       tabIndex={0}
     >
-      <div ref={stage} className={'stage' + (wipe ? ' wipe' : '')}>
-        {view(false)}
-        {paired && view(true)}
-        {wipe && (
-          <>
-            <div className="wipe-line" style={{ left: 'calc(' + percent + '% + var(--offset))' }}>
-              <span>‹ ›</span>
-            </div>
-            <input
-              className="compare"
-              type="range"
-              min="1"
-              max="99"
-              value={percent}
-              aria-label="Drag comparison divider"
-              onChange={(e) => {
-                stage.current?.classList.add('dragging')
-                setPercent(+e.target.value)
-              }}
-            />
-          </>
-        )}
-        {!wipe && (
-          <button
-            className="stage-button"
-            aria-label={playing ? 'Pause footage' : 'Play footage'}
-            onClick={toggle}
-          >
-            {!playing && (
-              <span>
-                <Play size={21} fill="currentColor" />
-              </span>
-            )}
-          </button>
-        )}
+      {paired && (
+        <div className="compare-bar">
+          <div className="compare-modes" role="group" aria-label="Comparison view">
+            {modes.map(({ id, label, Icon }) => (
+              <button
+                key={id}
+                aria-label={id === 'wipe' ? 'Toggle comparison slider' : label}
+                aria-pressed={mode === id}
+                onClick={() => {
+                  sweep()
+                  stage.current?.classList.remove('dragging')
+                  setMode(mode === id ? 'side' : id)
+                }}
+              >
+                <Icon size={15} />
+                {label}
+              </button>
+            ))}
+          </div>
+          {blend && (
+            <label className="blend-control">
+              Real world
+              <input
+                type="range"
+                min="0"
+                max="100"
+                value={opacity}
+                aria-label="Simulation opacity"
+                aria-valuetext={opacity + '% simulation'}
+                onChange={(e) => setOpacity(+e.target.value)}
+              />
+              Simulation <b>{opacity}%</b>
+            </label>
+          )}
+          <span className="frame-counter">Frame {frame} · 30 fps</span>
+        </div>
+      )}
+      <div className="recording">
+        <div ref={stage} className={'stage ' + mode}>
+          {view(false)}
+          {paired && view(true)}
+          {wipe && (
+            <>
+              <div className="wipe-line" style={{ left: 'calc(' + percent + '% + var(--offset))' }}>
+                <span>
+                  <ChevronsLeftRight size={20} />
+                </span>
+              </div>
+              <input
+                className="compare"
+                type="range"
+                min="0"
+                max="100"
+                value={percent}
+                aria-label="Drag comparison divider"
+                aria-valuetext={percent + '% real world'}
+                onChange={(e) => {
+                  stage.current?.classList.add('dragging')
+                  setPercent(+e.target.value)
+                }}
+              />
+            </>
+          )}
+          {!wipe && (
+            <button
+              className="stage-button"
+              aria-label={playing ? 'Pause footage' : 'Play footage'}
+              onClick={toggle}
+            >
+              {!playing && !blend && (!paired || !time) && (
+                <span>
+                  <Play size={21} fill="currentColor" />
+                </span>
+              )}
+            </button>
+          )}
+        </div>
       </div>
       {error && (
         <p role="alert">
@@ -186,10 +268,14 @@ export function Player({
         </button>
         {paired && (
           <>
-            <button className="icon step" aria-label="Previous frame" onClick={() => jump(-1 / 30)}>
+            <button
+              className="icon step"
+              aria-label="Previous frame"
+              onClick={() => showFrame(frame - 1)}
+            >
               <SkipBack size={16} />
             </button>
-            <button className="icon step" aria-label="Next frame" onClick={() => jump(1 / 30)}>
+            <button className="icon step" aria-label="Next frame" onClick={() => showFrame(frame + 1)}>
               <SkipForward size={16} />
             </button>
           </>
@@ -208,7 +294,7 @@ export function Player({
             background:
               'linear-gradient(to right, var(--orange) ' +
               (time / (duration || 1)) * 100 +
-              '%, #38393b 0)',
+              '%, #ccd1d7 0)',
           }}
           onChange={(e) => seek(+e.target.value)}
         />
@@ -228,21 +314,6 @@ export function Player({
             </option>
           ))}
         </select>
-        {paired && (
-          <button
-            className="mini"
-            aria-label="Toggle comparison slider"
-            aria-pressed={wipe}
-            onClick={() => {
-              sweep()
-              stage.current?.classList.remove('dragging')
-              setWipe(!wipe)
-            }}
-          >
-            {wipe ? <Columns2 size={15} /> : <SplitSquareHorizontal size={15} />}
-            <span>{wipe ? 'Side by side' : 'Wipe'}</span>
-          </button>
-        )}
         {document.fullscreenEnabled && (
           <button
             className="icon"
@@ -253,6 +324,26 @@ export function Player({
           </button>
         )}
       </div>
+      {paired && (
+        <div className="moments" role="group" aria-label="Jump to a moment">
+          <span>Jump to</span>
+          {moments[id].map(([index, name]) => (
+            <button
+              key={index}
+              disabled={!duration}
+              aria-current={frame === index ? 'true' : undefined}
+              title={`${name} · ${index / 30}s`}
+              onClick={() => {
+                tick()
+                showFrame(index)
+              }}
+            >
+              {name}
+              <span>Frame {index}</span>
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   )
 }
@@ -283,8 +374,8 @@ export function Replay() {
         <span>{pair.frames} frames · 30 fps</span>
       </div>
       <p className="fine">
-        The Work recording and a separate Warp reconstruction share a playback clock. The reconstruction
-        is an archived example and has no linked score.
+        The Work recording and Warp reconstruction share a playback clock. The bookmarks highlight
+        visible movements. No score is linked to this replay.
       </p>
     </section>
   )
@@ -323,7 +414,7 @@ export function Modal({ task, close }: { task: Task | null; close: () => void })
             ? task.id === 'AGI-TABLE'
               ? 'The first 30 seconds of the Work recording.'
               : 'Work demonstration from the task archive. It is separate from the submitted reconstructions.'
-            : 'Synchronized Work and Warp footage. This archived reconstruction has no linked score.'}
+            : 'Visual comparison of Work and Warp footage. No linked score.'}
         </p>
       </div>
     </dialog>

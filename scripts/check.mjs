@@ -66,6 +66,17 @@ try {
       ),
     ),
   )
+  await button('Blend', dlg).click()
+  await dlg.getByLabel('Simulation opacity').fill('63')
+  assert.equal(await dlg.locator('.sim').evaluate((el) => getComputedStyle(el).opacity), '0.63')
+  await dlg.locator('.moments button').nth(1).click()
+  assert(
+    await dlg
+      .locator('video')
+      .evaluateAll(
+        (list) => list.length === 2 && list.every((v) => Math.abs(v.currentTime - 10.5) < 0.001),
+      ),
+  )
   await page.keyboard.press('Escape')
   await button('Play curve').click()
   await page.waitForTimeout(520)
@@ -109,9 +120,17 @@ try {
   await button('Submission log').click()
   assert.equal(await page.locator('tbody tr').count(), 62)
   await button('Ball maze').click()
+  await page.locator('#replay .moments button').nth(1).click()
+  assert(
+    await page
+      .locator('#replay video')
+      .evaluateAll(
+        (list) => list.length === 2 && list.every((v) => Math.abs(v.currentTime - 14) < 0.001),
+      ),
+  )
   await button('Play footage').click()
   await page.waitForFunction(() =>
-    [...document.querySelectorAll('.stage video')].every((v) => v.currentTime > 0.08),
+    [...document.querySelectorAll('.stage video')].every((v) => v.currentTime > 14.08),
   )
   await button('Pause').click()
   for (const width of [320, 390, 700, 740, 835, 1024, 1440, 1920]) {

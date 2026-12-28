@@ -19,15 +19,15 @@ void main() {
   vec3 seed=hash(cell);
   vec2 uv=(cell+.5+(seed.xy-.5)*.36)/grid;
   vec3 rgb=textureLod(photo,uv,.9).rgb;
-  float light=luma(rgb);
+  float light=1.-luma(rgb);
   float d=uv.x-cut;
-  if(light<.032||d<-.088) {
+  if(light<.043||d<-.088) {
     gl_Position=vec4(3.,3.,0.,1.);
     gl_PointSize=1.;
     tint=vec4(0.);
     return;
   }
-  float edge=abs(light-luma(textureLod(photo,uv+vec2(1.6,-1.2)/grid,.8).rgb));
+  float edge=abs(1.-light-luma(textureLod(photo,uv+vec2(1.6,-1.2)/grid,.8).rgb));
   float warm=smoothstep(.13,.55,rgb.r-rgb.b);
   float band=1.-smoothstep(.0,.13,abs(d));
   float line=exp(-abs(d)*160.);
@@ -48,13 +48,13 @@ void main() {
   float perspective=2.9/(2.9-p.z);
   gl_Position=vec4(p.xy*vec2(1.33333,2.)*perspective,0.,1.);
   float intensity=pow(light,.68)+edge*.74;
-  vec3 silver=mix(vec3(.57,.68,.86),vec3(1.,.98,.92),min(1.,intensity*1.65));
-  vec3 amber=vec3(1.,.36,.073);
+  vec3 silver=mix(vec3(.35,.43,.51),vec3(.045,.06,.09),min(1.,intensity*1.65));
+  vec3 amber=vec3(1.,.285,.025);
   float shimmer=.88+.12*sin(clock*1.9+seed.x*5.+wave);
   vec3 color=mix(silver,amber,max(warm,band*.92));
-  color=mix(color,vec3(1.,.76,.47),line);
+  color=mix(color,vec3(1.,.46,.055),line);
   float alpha=smoothstep(-.086,-.008,d)*(.72+seed.z*.43);
-  tint=vec4(color*(intensity*1.72+.04+band*.54+line*.52)*shimmer,alpha);
+  tint=vec4(color,alpha*min(1.,intensity*1.85+.09+band*.38+line*.63)*shimmer);
   gl_PointSize=max(1.,spacing*perspective*(.57+intensity*.5+seed.x*.32+band*.46));
 }`
 const fragment = `#version 300 es
@@ -97,7 +97,7 @@ export function createField(canvas: HTMLCanvasElement, image: HTMLImageElement) 
   gl.generateMipmap(gl.TEXTURE_2D)
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
   gl.enable(gl.BLEND)
-  gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE, gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
+  gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
   const uniform = (key: string) => gl.getUniformLocation(program, key)
   const time = uniform('clock'),
     cut = uniform('cut'),

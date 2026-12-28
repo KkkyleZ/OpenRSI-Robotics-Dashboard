@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Pause, Play, RotateCcw } from 'lucide-react'
+import { Pause, Play, RotateCcw, Film } from 'lucide-react'
+import { Handoff, Transfer } from './Handoff'
 import { asset } from './assets'
 import { sweep, tick } from './audio'
 import { createField } from './field'
@@ -19,6 +20,8 @@ export function Scan({ art }: { art: string }) {
     frame = useRef<HTMLDivElement>(null),
     canvas = useRef<HTMLCanvasElement>(null)
   const [mode, update] = useState<Mode>(() => (matchMedia(mediaQuery).matches ? 'studio' : 'auto'))
+  const [film, showFilm] = useState(false)
+  const [paused, freeze] = useState(false)
   const control = useRef<(action: Mode | 'restart') => void>(() => {})
   useEffect(() => {
     const container = frame.current!,
@@ -143,6 +146,7 @@ export function Scan({ art }: { art: string }) {
     modal.observe(section.closest('#top')!, { childList: true })
     function reduce() {
       reduced = preference.matches
+      showFilm(false)
       change(reduced ? 'studio' : 'auto')
     }
     function fallback() {
@@ -191,14 +195,37 @@ export function Scan({ art }: { art: string }) {
     }
   }, [])
   function change(action: Mode | 'restart') {
+    showFilm(false)
     if (action === 'paused') tick()
     else sweep()
     control.current(action)
   }
-  const src = asset('./' + art + '.webp')
+  const running = film ? !paused : mode === 'auto'
+  const label = film
+    ? running
+      ? 'Pause handoff'
+      : 'Play handoff'
+    : running
+      ? 'Pause scan'
+      : 'Play scan'
+  function toggle() {
+    if (film) {
+      tick()
+      freeze(!paused)
+    } else change(running ? 'paused' : 'auto')
+  }
+  function toggleFilm() {
+    if (film) return change(matchMedia(mediaQuery).matches ? 'studio' : 'auto')
+    sweep()
+    control.current('paused')
+    freeze(false)
+    showFilm(true)
+  }
+  const src = asset('./' + art + '.webp') + (window.openRSIAsset ? '' : '?daylight')
+
   return (
     <>
-      <div className="art" aria-hidden="true">
+      <div className={film ? 'art showing' : 'art'}>
         <div className="plate" ref={frame} data-mode={mode}>
           <img className="still" ref={img} src={src} alt="" fetchPriority="high" />
           <div className="survey" />
@@ -207,25 +234,29 @@ export function Scan({ art }: { art: string }) {
           <div className="beam">
             <i />
           </div>
-          <div className="target">
+          {art === 'hero' && <Transfer />}
+          <div className="target" aria-hidden="true">
             <i />
             <i />
             <i />
             <i />
           </div>
+          {art === 'hero' && !film && (
+            <button
+              className="cube-trigger"
+              aria-label="Preview the dual-arm handoff"
+              title="Preview the dual-arm handoff"
+              onClick={toggleFilm}
+            >
+              <Play size={20} fill="currentColor" />
+            </button>
+          )}
         </div>
+        {film && <Handoff paused={paused} />}
       </div>
       <div className="modes" role="group" aria-label="Cover illustration effects">
-        <button
-          aria-label={mode === 'auto' ? 'Pause scan' : 'Play scan'}
-          title={mode === 'auto' ? 'Pause scan' : 'Play scan'}
-          onClick={() => change(mode === 'auto' ? 'paused' : 'auto')}
-        >
-          {mode === 'auto' ? (
-            <Pause fill="currentColor" size={12} />
-          ) : (
-            <Play fill="currentColor" size={12} />
-          )}
+        <button aria-label={label} title={label} onClick={toggle}>
+          {running ? <Pause fill="currentColor" size={12} /> : <Play fill="currentColor" size={12} />}
         </button>
         <button aria-pressed={mode === 'studio'} onClick={() => change('studio')}>
           Studio
@@ -233,6 +264,17 @@ export function Scan({ art }: { art: string }) {
         <button aria-pressed={mode === 'points'} onClick={() => change('points')}>
           Particles
         </button>
+        {art === 'hero' && (
+          <button
+            className="film-button"
+            aria-pressed={film}
+            title="Compare the recorded and simulated handoff"
+            onClick={toggleFilm}
+          >
+            <Film size={13} />
+            Handoff
+          </button>
+        )}
         <button aria-label="Replay scan" title="Replay scan" onClick={() => change('restart')}>
           <RotateCcw size={14} />
         </button>

@@ -33,15 +33,15 @@ function chartData(task: Task): Series[] {
         key: 'log',
         name: 'Physical log only',
         points: task.rounds.map((r) => r.physical),
-        color: '#bdb3fc',
+        color: '#7256b2',
       },
     ]
   const series: Series[] = [
-    { key: 'score', name: 'Submission', points: raw, color: '#acb5c4' },
-    { key: 'peak', name: 'Best so far', points: peak, color: '#ff783e' },
+    { key: 'score', name: 'Submission', points: raw, color: '#5b6b7e' },
+    { key: 'peak', name: 'Best so far', points: peak, color: '#e64a08' },
   ]
   const look = task.rounds.map((r) => r.look)
-  if (look.some(present)) series.push({ key: 'look', name: 'Look', points: look, color: '#6dd9c2' })
+  if (look.some(present)) series.push({ key: 'look', name: 'Look', points: look, color: '#008477' })
   return series
 }
 function Curve({ task, frame }: { task: Task; frame: number | null }) {
@@ -151,8 +151,8 @@ function Curve({ task, frame }: { task: Task; frame: number | null }) {
             <svg viewBox="0 0 740 222" preserveAspectRatio="none" aria-hidden="true">
               <defs>
                 <linearGradient id="fill" x1="0" y1="0" x2="0" y2="1">
-                  <stop stopColor="#ff6d2d" stopOpacity=".2" />
-                  <stop offset="1" stopColor="#ff6d2d" stopOpacity=".005" />
+                  <stop stopColor="#ff7431" stopOpacity=".2" />
+                  <stop offset="1" stopColor="#ff7431" stopOpacity=".005" />
                 </linearGradient>
               </defs>
               {shown.map((s) => (
@@ -207,7 +207,14 @@ function Curve({ task, frame }: { task: Task; frame: number | null }) {
                 <strong>Submission {cursor + 1}</strong>
                 {shown.map((s) => (
                   <div key={s.key}>
-                    {s.name} <b style={{ color: s.color }}>{fmt(s.points[cursor])}</b>
+                    {s.name}{' '}
+                    <b
+                      style={{
+                        color: s.key === 'peak' ? 'var(--rust)' : s.key === 'look' ? '#057267' : s.color,
+                      }}
+                    >
+                      {fmt(s.points[cursor])}
+                    </b>
                   </div>
                 ))}
                 {task.rounds[cursor].status !== 'completed' && <small>Verifier error</small>}

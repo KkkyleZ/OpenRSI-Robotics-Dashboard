@@ -48,6 +48,30 @@ try {
     await checkCut(
       () => parseFloat(document.querySelector('.plate').style.getPropertyValue('--cut')) >= 105,
     )
+    await click(fallback ? 'Preview the dual-arm handoff' : 'Handoff')
+    await page.waitForFunction(
+      () =>
+        document.querySelectorAll('.film video').length === 2 &&
+        Array.from(document.querySelectorAll('.film video')).every(
+          (v) => !v.paused && v.currentTime > 8.4,
+        ),
+      undefined,
+      { timeout: 12000 },
+    )
+    await click('Pause handoff')
+    const times = () =>
+      page.locator('.film video').evaluateAll((nodes) => nodes.map((v) => v.currentTime))
+    const stopped = await times()
+    assert(Math.abs(stopped[0] - stopped[1]) < 0.1)
+    await page.waitForTimeout(240)
+    assert.deepEqual(await times(), stopped)
+    await click('Play handoff')
+    await page.waitForFunction(
+      (t) => document.querySelector('.film video').currentTime > t + 0.08,
+      stopped[0],
+    )
+    await click('Studio')
+    assert.equal(await page.locator('.film').count(), 0)
     await page.locator('.plot').scrollIntoViewIfNeeded()
     await page.locator('.axes.enter').waitFor()
     await page.locator('#replay .stage').scrollIntoViewIfNeeded()
