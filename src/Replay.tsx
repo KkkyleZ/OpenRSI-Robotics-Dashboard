@@ -11,7 +11,8 @@ import {
   SkipForward,
 } from 'lucide-react'
 import { media, pairs, type Task } from './archive'
-import { tick } from './audio'
+import { useEntrance } from './entrance'
+import { sweep, tick } from './audio'
 
 const clock = (v: number) => Math.floor(v / 60) + ':' + String(Math.floor(v % 60)).padStart(2, '0')
 export function Player({
@@ -23,6 +24,7 @@ export function Player({
   paired?: boolean
   auto?: boolean
 }) {
+  const stage = useEntrance<HTMLDivElement>(0.24)
   const front = useRef<HTMLVideoElement>(null),
     back = useRef<HTMLVideoElement>(null),
     player = useRef<HTMLDivElement>(null)
@@ -96,7 +98,7 @@ export function Player({
   const view = (sim: boolean) => (
     <div
       className={'view ' + (sim ? 'sim' : 'real')}
-      style={wipe && sim ? { clipPath: 'inset(0 0 0 ' + percent + '%)' } : {}}
+      style={wipe && sim ? { clipPath: 'inset(0 0 0 calc(' + percent + '% + var(--offset)))' } : {}}
     >
       <video
         muted
@@ -136,12 +138,12 @@ export function Player({
       }}
       tabIndex={0}
     >
-      <div className={'stage' + (wipe ? ' wipe' : '')}>
+      <div ref={stage} className={'stage' + (wipe ? ' wipe' : '')}>
         {view(false)}
         {paired && view(true)}
         {wipe && (
           <>
-            <div className="wipe-line" style={{ left: percent + '%' }}>
+            <div className="wipe-line" style={{ left: 'calc(' + percent + '% + var(--offset))' }}>
               <span>‹ ›</span>
             </div>
             <input
@@ -151,7 +153,10 @@ export function Player({
               max="99"
               value={percent}
               aria-label="Drag comparison divider"
-              onChange={(e) => setPercent(+e.target.value)}
+              onChange={(e) => {
+                stage.current?.classList.add('dragging')
+                setPercent(+e.target.value)
+              }}
             />
           </>
         )}
@@ -229,7 +234,8 @@ export function Player({
             aria-label="Toggle comparison slider"
             aria-pressed={wipe}
             onClick={() => {
-              tick()
+              sweep()
+              stage.current?.classList.remove('dragging')
               setWipe(!wipe)
             }}
           >
@@ -261,7 +267,7 @@ export function Replay() {
             <button
               key={p.id}
               onClick={() => {
-                tick()
+                sweep()
                 setPair(p)
               }}
               aria-pressed={pair === p}

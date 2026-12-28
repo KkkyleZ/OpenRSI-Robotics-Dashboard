@@ -30,6 +30,7 @@ try {
     'generation.webp',
     'press.mp3',
     'select.mp3',
+    'sweep.mp3',
   ]
   for (const dir of ['assets', 'credits', 'media']) {
     for (const file of fs.readdirSync('dist/' + dir)) {

@@ -27,6 +27,6 @@ The FR3 simulation is the archived HD head-camera Warp replay from revision dfdd
 
 ## Design and sound
 
-The four headers use original AI-generated editorial illustrations. They show the research themes and are separate from the recorded evidence. Interface sounds are opt-in. Both CC0 effects are from Freesound, [Wooden Click by BenjaminNelan](https://freesound.org/people/BenjaminNelan/sounds/321083/) and [Button Click / Selection by aphom000](https://freesound.org/people/aphom000/sounds/623175/).
+The four headers use original AI-generated editorial illustrations. They show the research themes and are separate from the recorded evidence. Interface sounds are opt-in. The CC0 effects are from Freesound, [Wooden Click by BenjaminNelan](https://freesound.org/people/BenjaminNelan/sounds/321083/) [Button Click / Selection by aphom000](https://freesound.org/people/aphom000/sounds/623175/), and [whoosh_short_mid by DJT4NN3R](https://freesound.org/people/DJT4NN3R/sounds/449996/) (trimmed and level adjusted).
 
 The dashboard uses Geist, IBM Plex Mono, Lucide, and React. [Notices](public/credits/) accompany the download. Motion and sound references include [Video Shotcraft](https://github.com/vincentwei1021/video-shotcraft) and [Sound](https://github.com/vibe-motion/sound). Site references include [Momentum Real2Sim](https://www.real2sim.bot/), [OpenRSI Physics](https://openrsi.foundation/openrsi-physics/), [Physical Intelligence](https://www.pi.website/) and [Figure](https://www.figure.ai/).

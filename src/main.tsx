@@ -3,11 +3,13 @@ import { useState, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ArrowDown, ArrowUp, ArrowUpRight, ChevronDown, Menu, Play, X } from 'lucide-react'
 import { dashboard, runs, tracks, trackKeys, type Task, type Track } from './archive'
-import { sound, tick } from './audio'
+import { Scan } from './Scan'
+import { sound, tick, sweep } from './audio'
 import { Explorer } from './Explorer'
 import { Replay, Modal } from './Replay'
 import { Other } from './Other'
 import './style.css'
+import './motion.css'
 
 function Brand() {
   return (
@@ -37,7 +39,7 @@ function Header({ track }: { track: Track }) {
               href={'#' + k}
               onClick={() => {
                 setMenu(false)
-                tick()
+                sweep()
                 jump('top')
               }}
             >
@@ -99,24 +101,19 @@ function Hero({ track, watch }: { track: Track; watch: () => void }) {
     real = track === 'real2sim'
   return (
     <section className={'hero ' + track}>
-      <div className="art" aria-hidden="true">
-        <img key={t.art} src={asset('./' + t.art + '.webp')} alt="" fetchPriority="high" />
-        <div className="glow" />
-        {real && (
-          <div className="registration">
-            <i />
-            <i />
-            <i />
-            <i />
-          </div>
-        )}
-      </div>
+      <Scan art={t.art} />
       <div className="wrap">
         <div className="intro">
           <div className="eyebrow">
             <i /> Robotics benchmark <span>/</span> 0{trackKeys.indexOf(track) + 1}
           </div>
-          <h1>{t.title}</h1>
+          <h1 aria-label={t.title}>
+            {Array.from(t.title).map((letter, i) => (
+              <span aria-hidden="true" key={i} style={{ animationDelay: 70 + i * 34 + 'ms' }}>
+                {letter}
+              </span>
+            ))}
+          </h1>
           <p>{t.blurb}</p>
           <div className="actions">
             <button

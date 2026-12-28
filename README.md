@@ -1,10 +1,14 @@
 # OpenRSI Robotics
 
-[**Open the live dashboard**](https://openrsi.foundation/robotics/) · [Download the interactive dashboard](https://github.com/OpenRSI-Foundation/OpenRSI-Robotics-Dashboard/releases/download/v0.1.0/OpenRSI-Robotics.html) · [Task protocols](PROTOCOLS.md) · [Data and credits](SOURCES.md)
+[**Open the live dashboard**](https://openrsi.foundation/robotics/) · [Watch the 27-second tour](https://github.com/OpenRSI-Foundation/OpenRSI-Robotics-Dashboard/releases/download/v0.2.0/OpenRSI-Motion.mp4) · [Download the interactive dashboard](https://github.com/OpenRSI-Foundation/OpenRSI-Robotics-Dashboard/releases/download/v0.2.0/OpenRSI-Robotics.html) · [Task protocols](PROTOCOLS.md) · [Data and credits](SOURCES.md)
 
 Open the downloaded HTML in a desktop browser. The file includes the interface, video, fonts and sounds. It runs offline. This is a research preview using archived results. The final benchmark cohort is still open.
 
 [![Real2Sim dashboard showing the dual-arm handoff experiment and score progression](docs/preview.png)](https://openrsi.foundation/robotics/)
+
+## Cover animation
+
+The cover scans between editorial artwork and an interactive particle illustration. Move the pointer over the particles, pause mid-scan, or choose **Studio** or **Particles**. Use the circular arrow to replay the reveal. Turn on the sound icon for interface cues. The cover uses stylized depth and contains no measured point clouds. Browser motion preferences and a non-WebGL fallback are supported.
 
 ## A short tour
 
@@ -24,6 +28,7 @@ npm ci
 npm run dev
 npm run build
 npm run check
+npm run check:motion
 ```
 
 - `dist/index.html` is the static web entry. Serve it with the adjacent assets.

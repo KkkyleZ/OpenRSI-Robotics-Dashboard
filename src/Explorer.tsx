@@ -14,6 +14,7 @@ import {
   X,
 } from 'lucide-react'
 import { bestOf, downloadCSV, fmt, media, present, runs, type Task, type Run } from './archive'
+import { useEntrance } from './entrance'
 import { tick } from './audio'
 
 type Key = 'score' | 'peak' | 'look' | 'log'
@@ -44,6 +45,7 @@ function chartData(task: Task): Series[] {
   return series
 }
 function Curve({ task, frame }: { task: Task; frame: number | null }) {
+  const axes = useEntrance<HTMLDivElement>(0.28)
   const [hover, setHover] = useState<number | null>(null)
   const [hidden, setHidden] = useState<Key[]>([])
   const n = task.rounds.length
@@ -95,7 +97,7 @@ function Curve({ task, frame }: { task: Task; frame: number | null }) {
           </button>
         ))}
       </div>
-      <div className="axes">
+      <div className="axes" ref={axes}>
         <div
           className={frame === null ? 'plot' : 'plot running'}
           tabIndex={0}
@@ -140,48 +142,55 @@ function Curve({ task, frame }: { task: Task; frame: number | null }) {
               {v}
             </span>
           ))}
-          <svg viewBox="0 0 740 222" preserveAspectRatio="none" aria-hidden="true">
-            <defs>
-              <linearGradient id="fill" x1="0" y1="0" x2="0" y2="1">
-                <stop stopColor="#ff6d2d" stopOpacity=".2" />
-                <stop offset="1" stopColor="#ff6d2d" stopOpacity=".005" />
-              </linearGradient>
-            </defs>
-            {shown.map((s) => (
-              <g key={s.key}>
-                {s.key === 'peak' && (
+          <div
+            className="lines"
+            onAnimationEnd={(e) => {
+              if (e.animationName === 'plotIn') axes.current?.classList.add('drawn')
+            }}
+          >
+            <svg viewBox="0 0 740 222" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="fill" x1="0" y1="0" x2="0" y2="1">
+                  <stop stopColor="#ff6d2d" stopOpacity=".2" />
+                  <stop offset="1" stopColor="#ff6d2d" stopOpacity=".005" />
+                </linearGradient>
+              </defs>
+              {shown.map((s) => (
+                <g key={s.key}>
+                  {s.key === 'peak' && s.points.some(present) && (
+                    <path
+                      d={path(s) + ' L740,222 L' + x(s.points.findIndex(present)) * 740 + ',222 Z'}
+                      fill="url(#fill)"
+                      className="shade"
+                    />
+                  )}
                   <path
-                    d={path(s) + ' L740,222 L' + x(s.points.findIndex(present)) * 740 + ',222 Z'}
-                    fill="url(#fill)"
-                    className="shade"
+                    d={path(s)}
+                    pathLength="1"
+                    className="trace"
+                    fill="none"
+                    stroke={s.color}
+                    strokeWidth={s.key === 'peak' ? 2.3 : 1.6}
+                    vectorEffect="non-scaling-stroke"
+                    strokeLinejoin="round"
                   />
-                )}
-                <path
-                  d={path(s)}
-                  pathLength="1"
-                  className="trace"
-                  fill="none"
-                  stroke={s.color}
-                  strokeWidth={s.key === 'peak' ? 2.3 : 1.6}
-                  vectorEffect="non-scaling-stroke"
-                  strokeLinejoin="round"
-                />
-              </g>
-            ))}
-          </svg>
-          {shown.map((s) =>
-            s.points.map(
-              (v, i) =>
-                v !== null &&
-                (s.key !== 'peak' || i === end) && (
-                  <i
-                    key={s.key + i}
-                    className={'point ' + (i === end && s.key === 'peak' ? 'endpoint' : '')}
-                    style={{ left: percent(x(i)), top: percent(1 - v), background: s.color }}
-                  />
-                ),
-            ),
-          )}
+                </g>
+              ))}
+            </svg>
+            {shown.map((s) =>
+              s.points.map(
+                (v, i) =>
+                  v !== null &&
+                  (s.key !== 'peak' || i === end) && (
+                    <i
+                      key={s.key + i}
+                      className={'point ' + (i === end && s.key === 'peak' ? 'endpoint' : '')}
+                      style={{ left: percent(x(i)), top: percent(1 - v), background: s.color }}
+                    />
+                  ),
+              ),
+            )}
+          </div>
           {cursor !== null && (
             <div className="guide" style={{ left: percent(x(cursor)) }}>
               {shown.map((s) => {
@@ -278,7 +287,7 @@ function Chart({ task, watch }: { task: Task; watch: () => void }) {
         </div>
       </div>
       <div className="metric">
-        <strong>{fmt(best)}</strong>
+        <strong key={fmt(best)}>{fmt(best)}</strong>
         <div>
           <span>
             {best === null
@@ -382,6 +391,7 @@ export function Explorer({
   choose: (id: string) => void
   watch: (task: Task) => void
 }) {
+  const taskPanel = useEntrance<HTMLDivElement>(0.15)
   const [expanded, setExpanded] = useState(false)
   const list = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -412,7 +422,7 @@ export function Explorer({
         </div>
       </div>
       <div className="workbench">
-        <div className="panel task-panel">
+        <div className="panel task-panel" ref={taskPanel}>
           <div className="task-top">
             <h3>
               <Box size={19} />
@@ -421,10 +431,11 @@ export function Explorer({
             <small>Best score</small>
           </div>
           <div className="task-list" ref={list}>
-            {run.tasks.map((t) => (
+            {run.tasks.map((t, i) => (
               <button
                 key={t.id}
                 className="task"
+                style={{ animationDelay: i * 52 + 'ms' }}
                 aria-pressed={task.id === t.id}
                 onClick={() => {
                   tick()
