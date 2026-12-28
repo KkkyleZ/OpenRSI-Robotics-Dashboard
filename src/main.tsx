@@ -12,6 +12,8 @@ import './style.css'
 import { Gallery } from './Gallery'
 import './motion.css'
 import './gallery.css'
+import { Snapshot } from './Snapshot'
+import './folio.css'
 
 function Brand() {
   return (
@@ -114,7 +116,7 @@ function Hero({ track, watch }: { track: Track; watch: () => void }) {
       <div className="wrap">
         <div className="intro">
           <div className="eyebrow">
-            <i /> Robotics benchmark <span>/</span> 0{trackKeys.indexOf(track) + 1}
+            <i /> Robotics benchmark <span>/</span> No. 0{trackKeys.indexOf(track) + 1}
           </div>
           <h1 aria-label={t.title}>
             {Array.from(t.title).map((letter, i) => (
@@ -124,6 +126,12 @@ function Hero({ track, watch }: { track: Track; watch: () => void }) {
             ))}
           </h1>
           <p>{t.blurb}</p>
+          {real && (
+            <div className="deck">
+              An agent builds a simulation from one demonstration. Ten unseen recordings put it to the
+              test.
+            </div>
+          )}
           <div className="actions">
             <button
               className="primary"
@@ -242,6 +250,13 @@ function App() {
         <div className="wrap">
           {track === 'real2sim' ? (
             <>
+              <Snapshot
+                run={run}
+                choose={(id) => {
+                  pick(id)
+                  jump('explorer')
+                }}
+              />
               <Gallery task={task} pick={pick} watch={(task, seconds) => setModal({ task, seconds })} />
               <Explorer
                 run={run}

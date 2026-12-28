@@ -51,6 +51,7 @@ void main() {
   gl_Position=vec4(p.xy*vec2(1.33333,2.)*perspective,0.,1.);
   float intensity=pow(light,.68)+edge*.74;
   vec3 silver=mix(vec3(.35,.43,.51),vec3(.045,.06,.09),min(1.,intensity*1.65));
+  silver=mix(silver,vec3(.08,.31,.51),.8*smoothstep(.03,.22,rgb.b-rgb.r));
   vec3 amber=vec3(1.,.285,.025);
   float shimmer=.88+.12*sin(clock*1.9+seed.x*5.+wave);
   vec3 color=mix(silver,amber,max(warm,band*.92));

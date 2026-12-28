@@ -45,6 +45,14 @@ try {
   assert.equal(await page.locator('.brand .mark').count(), 2)
   assert.equal(await page.locator('.proof,.modes,.index-rail').count(), 0)
   assert.equal(await text('.metric strong'), '0.800')
+  const snapshotRows = page.locator('.snapshot .fig-data')
+  assert.equal(await snapshotRows.count(), 6)
+  assert.equal(await page.locator('.history rect').count(), 132)
+  await snapshotRows.nth(1).click()
+  await page.waitForFunction(() => document.querySelector('.metric strong').textContent === '0.500')
+  assert(Math.abs(await page.locator('#explorer').evaluate((el) => el.getBoundingClientRect().top)) < 14)
+  await snapshotRows.first().click()
+  await page.waitForFunction(() => document.querySelector('.metric strong').textContent === '0.800')
   await button('Interface sounds').click()
   await button('Watch replay').click()
   await page.waitForFunction(() =>
@@ -105,6 +113,9 @@ try {
       await page.getByRole('button', { name: /Choose archive/ }).click()
       await page.locator('.dropdown button').last().click()
       await page.locator('.task').last().filter({ hasText: 'N005' }).waitFor()
+      assert.equal(await snapshotRows.count(), 5)
+      assert.equal(await page.locator('.history rect').count(), 179)
+      assert.equal(await page.locator('.score-bar.unscored').count(), 2)
     }
     const [dl] = await Promise.all([
       page.waitForEvent('download'),
