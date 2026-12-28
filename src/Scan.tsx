@@ -137,6 +137,8 @@ export function Scan({ art }: { art: string }) {
     control.current = change
     const resize = new ResizeObserver(([entry]) => {
       field?.resize(entry.contentRect.width)
+      // Resizing a canvas clears the drawing, including a paused illustration.
+      last = 0
       kick()
     })
     const observer = new IntersectionObserver(([entry]) => {

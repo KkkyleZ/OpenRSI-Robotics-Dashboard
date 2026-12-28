@@ -55,6 +55,8 @@ try {
   assert(drift < 0.12)
   const dlg = page.locator('dialog')
   await button('Pause', dlg).click()
+  await dlg.locator('.time-cue').first().click()
+  assert.match(await dlg.getByLabel('Seek video').getAttribute('aria-valuetext'), /^0:08\.20 /)
   await button('Toggle comparison slider', dlg).click()
   await dlg.getByLabel('Drag comparison divider').fill('31')
   await dlg.getByLabel('Seek video').fill('10.5')

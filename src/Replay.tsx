@@ -38,8 +38,10 @@ const modes = [
 type Mode = (typeof modes)[number]['id']
 
 const clock = (v: number) => Math.floor(v / 60) + ':' + String(Math.floor(v % 60)).padStart(2, '0')
-const precise = (seconds: number) =>
-  clock(seconds) + '.' + String(Math.floor((seconds * 100) % 100)).padStart(2, '0')
+function precise(seconds: number) {
+  const centiseconds = Math.round(seconds * 100)
+  return clock(centiseconds / 100) + '.' + String(centiseconds % 100).padStart(2, '0')
+}
 
 // Only rebuild the graduations when the recording or available space changes.
 const Scale = memo(function Scale({ duration }: { duration: number }) {
