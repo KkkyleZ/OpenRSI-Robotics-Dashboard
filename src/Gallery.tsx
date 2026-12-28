@@ -26,6 +26,9 @@ type GalleryProps = {
   watch: (t: Task, seconds: number) => void
 }
 
+// CSS variables resolve url() against the consuming stylesheet, which lives under assets/ on Pages.
+const strip = (row: Entry) => 'url("' + new URL(media(row.id + '-strip'), document.baseURI).href + '")'
+
 function Preview({ row, index }: { row: Entry; index: number }) {
   const ref = useRef<HTMLVideoElement>(null)
   useEffect(() => {
@@ -315,7 +318,7 @@ function Wheel({
               <div
                 className="orbit-inside"
                 aria-hidden="true"
-                style={vars({ '--strip': 'url("' + media(rows[0].id + '-strip') + '")' })}
+                style={vars({ '--strip': strip(rows[0]) })}
               >
                 {slots.map((i) => (
                   <div key={i} style={vars({ '--a': 36 * i + 'deg' })}>
@@ -342,7 +345,7 @@ function Wheel({
                     style={vars({
                       '--index': r,
                       '--after': Number(r > active),
-                      '--strip': 'url("' + media(row.id + '-strip') + '")',
+                      '--strip': strip(row),
                     })}
                   >
                     {slots.map((i) => {

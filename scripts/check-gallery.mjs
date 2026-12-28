@@ -25,6 +25,23 @@ try {
     const ids = await $('.orbit-layer').evaluateAll((list) => list.map((el) => el.dataset.id))
     assert.equal(new Set(ids).size, 10)
     assert.equal(await $('.orbit-card').count(), 100)
+    // Decode the resolved CSS URLs too. A working MP4 does not imply its poster loaded.
+    const decoded = await p
+      .locator('.orbit-row .orbit-card:first-child i:first-child')
+      .evaluateAll(async (panels) => {
+        const urls = new Set(panels.map((el) => getComputedStyle(el).backgroundImage.slice(5, -2)))
+        await Promise.all(
+          [...urls].map(async (url) => {
+            const img = new Image()
+            img.src = url
+            await img.decode()
+            if (img.naturalWidth !== 3200 || img.naturalHeight !== 200)
+              throw new Error('Unexpected gallery thumbnail strip ' + url)
+          }),
+        )
+        return urls.size
+      })
+    assert.equal(decoded, ids.length)
     for (const [tag, n] of [
       ['Single arm', 2],
       ['Dual arm', 8],
