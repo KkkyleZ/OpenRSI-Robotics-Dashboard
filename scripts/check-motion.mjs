@@ -24,7 +24,7 @@ try {
     await page.locator('.plate.ready').waitFor()
     const cut = () =>
       page.locator('.plate').evaluate((el) => parseFloat(el.style.getPropertyValue('--cut')))
-    const checkCut = async (op) => page.waitForFunction(op, undefined, { timeout: 14500 })
+    const checkCut = async (op) => page.waitForFunction(op, undefined, { timeout: 7500 })
     const click = async (name) => page.getByRole('button', { name, exact: true }).click()
     assert.equal(await page.locator('.plate.raster').count(), fallback ? 1 : 0)
     assert.equal(await page.locator('.transport button').count(), 1)
@@ -37,9 +37,6 @@ try {
     await page.waitForTimeout(220)
     assert.equal(await cut(), frozen)
     await click('Play scan')
-    await checkCut(
-      () => parseFloat(document.querySelector('.plate').style.getPropertyValue('--cut')) < 7,
-    )
     await checkCut(
       () => parseFloat(document.querySelector('.plate').style.getPropertyValue('--cut')) >= 105,
     )

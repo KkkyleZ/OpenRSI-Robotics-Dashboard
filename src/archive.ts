@@ -9,7 +9,8 @@ export const tracks = {
     title: 'Real2Sim',
     art: 'hero',
     action: 'Watch replay',
-    blurb: 'Can an AI agent reconstruct the physical world?',
+    blurb:
+      'Can AI agents reconstruct the physical world in simulation from a single robot demonstration?',
     source: protocols + 'real2sim',
   },
   static: {

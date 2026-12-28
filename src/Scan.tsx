@@ -8,13 +8,16 @@ import { createField } from './field'
 const ease = (v: number) => 0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, Math.max(0, v)))
 const mediaQuery = '(prefers-reduced-motion: reduce)'
 type Mode = 'auto' | 'studio' | 'paused'
-const duration = 21
+const duration = 18.6
 function timeline(t: number) {
   const cycle = t % duration
-  return 1 - ease((cycle - 3) / 2.1) + ease((cycle - 5.5) / 2.2)
+  if (cycle < 0.4) return 0
+  if (cycle < 2.9) return ease((cycle - 0.4) / 2.5)
+  if (cycle < 14.6) return 1
+  return 1 - ease((cycle - 14.6) / 3.05)
 }
-const inkAt = (phase: number) => ease((phase - 8.6) / 1.8) * (1 - ease((phase - 13.3) / 0.5))
-const typeAt = (phase: number) => ease((phase - 11.1) / 2.1) * (1 - ease((phase - 14.4) / 2.1))
+const inkAt = (phase: number) => ease((phase - 4.8) / 2.2) * (1 - ease((phase - 10.5) / 0.5))
+const typeAt = (phase: number) => ease((phase - 8.1) / 2.3) * (1 - ease((phase - 12) / 2.15))
 export function Scan({ art }: { art: string }) {
   const img = useRef<HTMLImageElement>(null),
     frame = useRef<HTMLDivElement>(null),
@@ -34,7 +37,7 @@ export function Scan({ art }: { art: string }) {
     let current: Mode = reduced ? 'studio' : 'auto'
 
     let t = 0,
-      part = 1,
+      part = reduced ? 1 : 0,
       clock = 0,
       last = 0,
       request = 0
@@ -232,10 +235,7 @@ export function Scan({ art }: { art: string }) {
     freeze(false)
     showFilm(true)
   }
-  const src =
-    art === 'hero'
-      ? asset('./handoff-print.webp')
-      : asset('./' + art + '.webp') + (window.openRSIAsset ? '' : '?daylight')
+  const src = asset('./' + art + '.webp') + (window.openRSIAsset ? '' : '?daylight')
 
   return (
     <>

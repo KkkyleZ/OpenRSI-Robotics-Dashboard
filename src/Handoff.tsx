@@ -1,34 +1,26 @@
 import { useEffect, useRef, useState } from 'react'
 import { media, pairs } from './archive'
 
-// The registration marks are part of the cover, never the recordings.
+// The leader lines describe the cover artwork. They never overlay the recordings.
 export function Transfer() {
   return (
     <div className="transfer" aria-hidden="true">
-      <svg viewBox="0 0 1536 1024">
-        {[
-          [333, 131, 1],
-          [1236, 232, 0.75],
-          [899, 770, 0.55],
-          [1057, 500, 0.45],
-        ].map(([x, y, r], i) => (
-          <g transform={`translate(${x} ${y}) scale(${r})`} key={x}>
-            <path
-              className="glint"
-              style={{ animationDelay: -1.7 * i + 's' }}
-              fill="#ed521f"
-              d="M0 -44 Q2 -2 32 0 Q2 2 0 44 Q-2 2 -32 0 Q-2 -2 0 -44Z"
-            />
-          </g>
-        ))}
-        <path
-          className="cube-outline"
-          fill="none"
-          stroke="#ffdfad"
-          strokeWidth="3"
-          d="M714 510L764 491L816 511L816 573L765 597L714 574ZM714 510L765 534L816 511M765 534V597"
-        />
+      <svg viewBox="0 0 1500 1000" fill="none">
+        <path className="leaders" d="M465 455V358L510 313H562M1011 448V358L966 313H914" />
+        <g className="pins">
+          <circle cx="465" cy="455" r="6" />
+          <circle cx="1011" cy="448" r="6" />
+        </g>
+        <g className="segments">
+          <path d="M636 545L680 505L840 509L801 548L636 545L634 709L797 715L801 548M840 509L837 674L797 715" />
+          <path strokeDasharray="4 7" d="M680 505L677 667L837 674M677 667L634 709" />
+        </g>
       </svg>
+      <div className="relay">
+        <span>Real</span>
+        <b />
+        <span>Sim</span>
+      </div>
     </div>
   )
 }

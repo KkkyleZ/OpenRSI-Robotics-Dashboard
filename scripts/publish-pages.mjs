@@ -51,7 +51,6 @@ try {
     'mark.svg',
     'brand-mark.svg',
     'hero.webp',
-    'handoff-print.webp',
     'static.webp',
     'dynamic.webp',
     'generation.webp',
