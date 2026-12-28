@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect, useLayoutEffect } from 'react'
+import { memo, useRef, useState, useEffect, useLayoutEffect } from 'react'
 import {
   Columns2,
   Blend,
@@ -38,6 +38,98 @@ const modes = [
 type Mode = (typeof modes)[number]['id']
 
 const clock = (v: number) => Math.floor(v / 60) + ':' + String(Math.floor(v % 60)).padStart(2, '0')
+const precise = (seconds: number) =>
+  clock(seconds) + '.' + String(Math.floor((seconds * 100) % 100)).padStart(2, '0')
+
+// Only rebuild the graduations when the recording or available space changes.
+const Scale = memo(function Scale({ duration }: { duration: number }) {
+  const ruler = useRef<HTMLDivElement>(null)
+  const [interval, setTickInterval] = useState(5)
+  useLayoutEffect(() => {
+    const resize = new ResizeObserver(([entry]) => {
+      const min = (duration * 45) / entry.contentRect.width
+      setTickInterval([1, 2, 5, 10, 15, 20, 30, 60, 120].find((step) => step >= min) ?? 180)
+    })
+    resize.observe(ruler.current!)
+    return () => resize.disconnect()
+  }, [duration])
+  const divisions = duration / interval
+  return (
+    <div className="time-scale" ref={ruler} aria-hidden="true">
+      {Array.from({ length: Math.ceil(divisions * 10) }, (_, i) => (
+        <i
+          key={i}
+          className={i % 10 === 0 ? 'major' : i % 5 === 0 ? 'half' : undefined}
+          style={{ left: (i * 10) / divisions + '%' }}
+        >
+          {i % 10 === 0 && i < divisions * 10 - 2.5 && <span>{clock((i / 10) * interval)}</span>}
+        </i>
+      ))}
+    </div>
+  )
+})
+
+function TimeRuler({
+  time,
+  duration,
+  seek,
+  cues,
+  jump,
+}: {
+  time: number
+  duration: number
+  seek: (seconds: number) => void
+  cues?: [number, string][]
+  jump: (frame: number) => void
+}) {
+  const preview = useRef<HTMLSpanElement>(null)
+  const progress = Math.min(1, time / duration)
+  return (
+    <div className="time-ruler">
+      <Scale duration={duration} />
+      <div aria-hidden="true" className="time-elapsed" style={{ transform: `scaleX(${progress})` }} />
+      <div aria-hidden="true" className="time-head" style={{ left: progress * 100 + '%' }} />
+      <input
+        type="range"
+        aria-label="Seek video"
+        aria-valuetext={precise(time) + ' of ' + precise(duration)}
+        min="0"
+        max={duration}
+        step="any"
+        value={time}
+        onChange={(e) => seek(+e.target.value)}
+        onPointerMove={(e) => {
+          const { left, width } = e.currentTarget.getBoundingClientRect()
+          const ratio = Math.min(1, Math.max(0, (e.clientX - left) / width))
+          const tag = preview.current!
+          tag.style.left = ratio * 100 + '%'
+          tag.textContent = precise(ratio * duration)
+        }}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+            e.preventDefault()
+            const step = e.shiftKey ? 1 : cues ? 1 / 30 : 0.1
+            seek(time + (e.key === 'ArrowRight' ? step : -step))
+          }
+        }}
+      />
+      <span className="time-preview" ref={preview} aria-hidden="true" />
+      {cues?.map(([index, label]) => (
+        <button
+          className="time-cue"
+          key={index}
+          aria-label={`Jump to ${label}, frame ${index}`}
+          style={{ left: (index / 30 / duration) * 100 + '%' }}
+          onClick={() => jump(index)}
+        >
+          <span>
+            {label} · {precise(index / 30)}
+          </span>
+        </button>
+      ))}
+    </div>
+  )
+}
 export function Player({
   id,
   paired = false,
@@ -310,22 +402,14 @@ export function Player({
           </>
         )}
         <span>
-          {clock(time)} <em>/ {clock(duration)}</em>
+          {precise(time)} <em>/ {clock(duration)}</em>
         </span>
-        <input
-          type="range"
-          aria-label="Seek video"
-          min="0"
-          max={duration || start || 1}
-          step="any"
-          value={time}
-          style={{
-            background:
-              'linear-gradient(to right, var(--orange) ' +
-              (time / (duration || start || 1)) * 100 +
-              '%, #ccd1d7 0)',
-          }}
-          onChange={(e) => seek(+e.target.value)}
+        <TimeRuler
+          time={time}
+          duration={duration || count / 30 || start || 1}
+          cues={paired && duration ? moments[id] : undefined}
+          seek={seek}
+          jump={showFrame}
         />
         <select
           value={speed}

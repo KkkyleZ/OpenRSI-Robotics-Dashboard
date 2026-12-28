@@ -77,7 +77,27 @@ function Wheel({
   const [preview, setPreview] = useState<number | null>(null)
   const [spin, setSpin] = useState(() => !matchMedia(reduced).matches)
   const [inView, setInView] = useState(false)
-  const [browsing, setBrowsing] = useState(false)
+  const angle = useRef(4)
+  const elapsed = useRef(4)
+  const hold = useRef(0)
+  const turnRef = useRef(4)
+  const running = useRef(0)
+  // The presentation clock is separate from Work video time.
+  function place(n: number) {
+    angle.current = n
+    rotor.current!.style.transform = 'rotateY(' + -n * 36 + 'deg)'
+    const next = Math.round(n)
+    if (next !== turnRef.current) {
+      turnRef.current = next
+      rotate(next)
+    }
+  }
+  function dock(n = turnRef.current, wait = 3700) {
+    hold.current = performance.now() + wait
+    rotor.current?.classList.remove('sailing')
+    elapsed.current = n
+    place(n)
+  }
   const [focus, setFocus] = useState(false)
   const [over, setOver] = useState('')
   const drag = useRef<{
@@ -88,22 +108,34 @@ function Wheel({
     t: number
     v: number
     shift: number
+    origin: number
     dragged: boolean
   } | null>(null)
   const swallow = useRef(false)
   useEffect(() => {
     let seen = false
+    function clearGesture() {
+      if (!drag.current) return
+      swallow.current = true
+      drag.current = null
+      stage.current?.classList.remove('held')
+      // A cancelled gesture shouldn't leave the controller between two frames.
+      dock(turnRef.current, 0)
+    }
     function sync() {
       const visible = seen && !document.hidden && !document.querySelector('dialog[open]')
       setInView(visible)
-      if (!visible) setPreview(null)
+      if (!visible) {
+        setPreview(null)
+        clearGesture()
+      }
     }
     const observer = new IntersectionObserver(
       ([e]) => {
-        seen = e.intersectionRatio > 0.12
+        seen = e.isIntersecting
         sync()
       },
-      { threshold: [0, 0.12] },
+      { threshold: 0 },
     )
     observer.observe(stage.current!)
     const modal = new MutationObserver(sync)
@@ -113,34 +145,52 @@ function Wheel({
       if (media.matches) setSpin(false)
     }
     media.addEventListener('change', calm)
+    window.addEventListener('blur', clearGesture)
     document.addEventListener('visibilitychange', sync)
     return () => {
       observer.disconnect()
       modal.disconnect()
       media.removeEventListener('change', calm)
+      window.removeEventListener('blur', clearGesture)
       document.removeEventListener('visibilitychange', sync)
     }
   }, [])
   useEffect(() => {
-    if (!spin || !inView || browsing || focus) return
-    const timer = setInterval(() => rotate((t) => t + 1), 4400)
-    return () => clearInterval(timer)
-  }, [spin, inView, browsing, focus])
+    if (!spin || !inView || focus) return
+    // A constant base with gentle acceleration midway between adjacent slots.
+    // Only the cylinder transform changes every frame. Labels update at a midpoint.
+    let last = 0
+    const orbit = (now: number) => {
+      const dt = last ? Math.min(0.08, (now - last) / 1000) : 0
+      last = now
+      if (!drag.current && now >= hold.current) {
+        if (!rotor.current!.classList.contains('sailing')) {
+          rotor.current!.classList.add('sailing')
+          setPreview(null)
+        }
+        elapsed.current += dt / 1.72
+        const t = elapsed.current
+        place(t - 0.065 * Math.sin(2 * Math.PI * t))
+      }
+      running.current = requestAnimationFrame(orbit)
+    }
+    running.current = requestAnimationFrame(orbit)
+    return () => {
+      cancelAnimationFrame(running.current)
+    }
+  }, [spin, inView, focus])
   useEffect(() => {
     setPreview(null)
     setOver('')
   }, [current, turn])
-  function stop() {
-    setPreview(null)
-    setSpin(false)
-  }
   function step(d: number) {
-    stop()
+    setPreview(null)
     tick()
-    rotate((t) => t + d)
+    dock(turnRef.current + d)
   }
   function change(row: Entry) {
-    stop()
+    setPreview(null)
+    dock()
     if (current !== row) {
       sweep()
       select(row)
@@ -148,20 +198,25 @@ function Wheel({
   }
   function choose(row: Entry, i: number) {
     if (swallow.current) return
-    stop()
+    setPreview(null)
     const jump = position(i - front + 5) - 5
+    dock(turn + jump)
     if (row === current && jump === 0) {
       tick(true)
       play(cue(current, i))
       return
     }
-    if (row !== current) change(row)
-    else tick()
-    rotate((t) => t + jump)
+    if (row !== current) {
+      sweep()
+      select(row)
+    } else tick()
   }
   function down(e: PointerEvent<HTMLDivElement>) {
     if (e.button !== 0 || !e.isPrimary) return
     swallow.current = false
+    // Keep the original tile as the target so taps still open that moment.
+    // Capture before the first move, even if it takes us outside the drum.
+    if (e.target instanceof Element) e.target.setPointerCapture(e.pointerId)
     drag.current = {
       id: e.pointerId,
       x: e.clientX,
@@ -171,6 +226,7 @@ function Wheel({
       v: 0,
       shift: 0,
       dragged: false,
+      origin: angle.current,
     }
   }
   function move(e: PointerEvent<HTMLDivElement>) {
@@ -178,13 +234,16 @@ function Wheel({
     if (!d || d.id !== e.pointerId) return
     const dx = e.clientX - d.x
     if (!d.dragged) {
-      if (Math.abs(dx) < 6) return
-      if (Math.abs(e.clientY - d.y) > Math.abs(dx)) {
+      const dy = Math.abs(e.clientY - d.y)
+      if (Math.max(Math.abs(dx), dy) < 6) return
+      if (dy > Math.abs(dx)) {
+        // A vertical scroll ending over another element is never a tile tap.
+        swallow.current = true
         drag.current = null
         return
       }
       d.dragged = true
-      stop()
+      setPreview(null)
       e.currentTarget.setPointerCapture(d.id)
       e.currentTarget.classList.add('held')
     }
@@ -193,26 +252,29 @@ function Wheel({
     d.v = 0.25 * d.v + (0.75 * (d.last - e.clientX)) / pitch / Math.max(8, e.timeStamp - d.t)
     d.last = e.clientX
     d.t = e.timeStamp
-    rotor.current!.style.transform = 'rotateY(' + -36 * (turn + d.shift) + 'deg)'
+    rotor.current!.classList.add('sailing')
+    const before = turnRef.current
+    place(d.origin + d.shift)
+    if (before !== turnRef.current) tick()
   }
   function release(e: PointerEvent<HTMLDivElement>) {
     const d = drag.current
     if (!d || d.id !== e.pointerId) return
     drag.current = null
-    if (!d.dragged) return
+    if (!d.dragged) {
+      if (e.type !== 'pointerup' || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 7)
+        swallow.current = true
+      return
+    }
     swallow.current = true
-    setTimeout(() => {
-      swallow.current = false
-    }, 0)
     const throwBy =
       e.type === 'pointerup' && e.timeStamp - d.t < 100 && !matchMedia(reduced).matches
         ? Math.min(1.2, Math.max(-1.2, d.v * 105))
         : 0
-    const target = turn + Math.round(d.shift + throwBy)
+    const target = Math.round(d.origin + d.shift + throwBy)
     e.currentTarget.classList.remove('held')
-    rotor.current!.style.transform = 'rotateY(' + -36 * target + 'deg)'
-    if (target !== turn) tick()
-    rotate(target)
+    if (target !== turnRef.current) tick()
+    dock(target)
   }
   const nav = (
     <div className="orbit-nav">
@@ -220,7 +282,7 @@ function Wheel({
         <ArrowLeft size={16} />
       </button>
       <span>
-        {pad(front + 1)} <i>/</i> 10
+        <b key={front}>{pad(front + 1)}</b> <i>/</i> 10
       </span>
       <button className="orbit-next" aria-label="Next moment" onClick={() => step(1)}>
         <ArrowRight size={16} />
@@ -234,16 +296,13 @@ function Wheel({
       role="region"
       aria-label="Task recordings"
       aria-roledescription="carousel"
-      style={vars({ '--count': rows.length })}
-      onPointerMove={(e) => {
-        if (e.pointerType === 'mouse' && !(e.target as HTMLElement).closest('.orbit-spin'))
-          setBrowsing(true)
+      style={vars({ '--count': rows.length, '--selection': active })}
+      onPointerLeave={() => setPreview(null)}
+      onFocus={(e) => {
+        const keyboard = e.target.matches(':focus-visible') && !e.target.closest('.orbit-spin')
+        if (keyboard) dock()
+        setFocus(keyboard)
       }}
-      onPointerLeave={() => {
-        setBrowsing(false)
-        setPreview(null)
-      }}
-      onFocus={(e) => setFocus(e.target.matches(':focus-visible'))}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) setFocus(false)
       }}
@@ -305,16 +364,21 @@ function Wheel({
           onPointerUp={release}
           onPointerCancel={release}
           onLostPointerCapture={(e) => {
-            if (e.target === e.currentTarget) release(e)
+            if (e.target === e.currentTarget || !drag.current?.dragged) release(e)
           }}
           onDragStart={(e) => e.preventDefault()}
         >
+          <div className="orbit-guide" aria-hidden="true">
+            <i />
+            <i />
+          </div>
           <div className="orbit-axis">
-            <div
-              className="orbit-rotor"
-              ref={rotor}
-              style={{ transform: 'rotateY(' + -36 * turn + 'deg)' }}
-            >
+            <div className="orbit-rotor" ref={rotor} style={{ transform: 'rotateY(-144deg)' }}>
+              <div className="orbit-dial" aria-hidden="true">
+                {slots.map((i) => (
+                  <i key={i} style={vars({ '--a': 36 * i + 'deg' })} />
+                ))}
+              </div>
               <div
                 className="orbit-inside"
                 aria-hidden="true"
@@ -370,12 +434,19 @@ function Wheel({
                             choose(row, i)
                           }}
                           onPointerMove={(e) => {
-                            if (e.pointerType === 'mouse' && selected && near && !drag.current)
+                            if (
+                              e.pointerType === 'mouse' &&
+                              selected &&
+                              near &&
+                              !drag.current &&
+                              (e.movementX || e.movementY)
+                            )
                               setPreview(i)
                           }}
                           onPointerLeave={() => setPreview((v) => (v === i ? null : v))}
                           onFocus={(e) => {
-                            if (selected && !drag.current) setPreview(i)
+                            if (selected && !drag.current && e.currentTarget.matches(':focus-visible'))
+                              setPreview(i)
                           }}
                           onBlur={() => setPreview(null)}
                         >
@@ -417,11 +488,15 @@ function Wheel({
               setSpin(!spin)
               setPreview(null)
               setFocus(false)
-              setBrowsing(false)
+              if (spin) {
+                rotor.current?.classList.remove('sailing')
+              } else {
+                hold.current = 0
+              }
             }}
           >
             {spin ? <Pause size={12} fill="currentColor" /> : <Play size={12} fill="currentColor" />}
-            {spin ? 'Pause' : 'Auto'}
+            {spin ? 'Pause' : 'Rotate'}
           </button>
         </div>
       </div>

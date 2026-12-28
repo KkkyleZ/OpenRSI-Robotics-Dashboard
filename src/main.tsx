@@ -1,4 +1,4 @@
-import { asset } from './assets'
+import { IndexRail, Proof } from './IndexRail'
 import { useState, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ArrowDown, ArrowUp, ArrowUpRight, ChevronDown, Menu, Play, X } from 'lucide-react'
@@ -16,7 +16,21 @@ import './gallery.css'
 function Brand() {
   return (
     <a className="brand" href="#real2sim" onClick={() => jump('top')} aria-label="OpenRSI Robotics home">
-      <img src={asset('./mark.svg')} width="34" height="34" alt="" />
+      <svg
+        className="mark"
+        width="34"
+        height="34"
+        fill="none"
+        viewBox="0 0 40 40"
+        stroke="#ff7439"
+        strokeWidth="3.6"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="m20 3 16 8.8L20 21 4 11.8Z" />
+        <path d="M4 17.5 20 27l16-9.5" />
+        <path d="M4 24l16 9.5L36 24" />
+      </svg>
       <b>OpenRSI</b>
       <span>Robotics</span>
     </a>
@@ -103,6 +117,7 @@ function Hero({ track, watch }: { track: Track; watch: () => void }) {
     real = track === 'real2sim'
   return (
     <section className={'hero ' + track}>
+      <Proof />
       <Scan art={t.art} />
       <div className="wrap">
         <div className="intro">
@@ -135,10 +150,10 @@ function Hero({ track, watch }: { track: Track; watch: () => void }) {
                 className="secondary"
                 onClick={() => {
                   tick()
-                  jump('method')
+                  jump('gallery')
                 }}
               >
-                Methodology <ArrowDown size={16} />
+                Browse tasks <ArrowDown size={16} />
               </button>
             ) : (
               <a className="secondary" href={t.source} target="_blank" rel="noreferrer">
@@ -235,6 +250,7 @@ function App() {
         <div className="wrap">
           {track === 'real2sim' ? (
             <>
+              <IndexRail jump={jump} />
               <Gallery task={task} pick={pick} watch={(task, seconds) => setModal({ task, seconds })} />
               <Explorer
                 run={run}

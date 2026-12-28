@@ -7,14 +7,15 @@ import { createField } from './field'
 
 const ease = (v: number) => 0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, Math.max(0, v)))
 const mediaQuery = '(prefers-reduced-motion: reduce)'
-type Mode = 'auto' | 'points' | 'studio' | 'paused'
+type Mode = 'auto' | 'points' | 'blueprint' | 'studio' | 'paused'
 function timeline(t: number) {
-  const cycle = t % 11
+  const cycle = t % 14.7
   if (cycle < 0.4) return 0
   if (cycle < 2.9) return ease((cycle - 0.4) / 2.5)
-  if (cycle < 7.2) return 1
-  return 1 - ease((cycle - 7.2) / 3.05)
+  if (cycle < 10.9) return 1
+  return 1 - ease((cycle - 10.9) / 3.05)
 }
+const inkAt = (t: number) => ease(((t % 14.7) - 4.8) / 2.2) * (1 - ease(((t % 14.7) - 8.35) / 2.25))
 export function Scan({ art }: { art: string }) {
   const img = useRef<HTMLImageElement>(null),
     frame = useRef<HTMLDivElement>(null),
@@ -40,6 +41,9 @@ export function Scan({ art }: { art: string }) {
     let visible = true,
       dead = false,
       ready = false
+    let sheet = 0,
+      fromSheet = 0,
+      toSheet = 0
     let start = part,
       elapsed = 10,
       target = part
@@ -48,6 +52,7 @@ export function Scan({ art }: { art: string }) {
     function paint() {
       const boundary = 0.047 + 1.055 * part
       const beam = ease((boundary - 0.055) * 7) * ease((1.03 - boundary) * 8)
+      container.style.setProperty('--sheet', String(sheet))
       container.style.setProperty('--cut', boundary * 100 + '%')
       container.style.setProperty('--beam', String(beam))
       container.style.setProperty('--amount', String(1 - part))
@@ -59,6 +64,7 @@ export function Scan({ art }: { art: string }) {
         pointer.y,
         pointer.force,
         (1 - ease(part * 2)) * (reduced ? 0 : 1),
+        sheet,
       )
     }
     function kick() {
@@ -81,6 +87,7 @@ export function Scan({ art }: { art: string }) {
       }
       const dt = last ? Math.min(0.075, (now - last) * 0.001) : 0
       last = now
+      const prevSheet = sheet
       const before = part
       const active = current !== 'paused' && !reduced
       if (active) {
@@ -88,30 +95,38 @@ export function Scan({ art }: { art: string }) {
         if (current === 'auto') {
           t += dt
           part = timeline(t)
+          sheet = inkAt(t)
         } else {
           elapsed += dt
           part = start + (target - start) * ease(elapsed / 1.25)
+          sheet = fromSheet + (toSheet - fromSheet) * ease(elapsed / 1.25)
         }
         const k = 1 - Math.exp(-dt * 9)
         pointer.force += (pointer.on - pointer.force) * k
         pointer.x += (pointer.tx - pointer.x) * k
         pointer.y += (pointer.ty - pointer.y) * k
       }
-      if (part < 1 || before !== part || dt === 0) paint()
-      if (active && (current !== 'studio' || elapsed < 1.25)) kick()
+      if (part < 1 || prevSheet !== sheet || before !== part || dt === 0) paint()
+      if (active && (current === 'points' || current === 'auto' || elapsed < 1.25)) kick()
     }
     function change(action: Mode | 'restart') {
       if (action === 'restart') {
         t = 0
         part = 0
+        sheet = 0
         action = 'auto'
       } else if (action === 'auto' && current !== 'paused') {
-        t = 0.4 + (2.5 * Math.acos(1 - 2 * part)) / Math.PI
-      } else if (action === 'studio' || action === 'points') {
+        t = current === 'blueprint' ? 7.4 : 0.4 + (2.5 * Math.acos(1 - 2 * part)) / Math.PI
+      } else if (action === 'studio' || action === 'blueprint' || action === 'points') {
+        fromSheet = sheet
+        toSheet = action === 'blueprint' ? 1 : 0
         start = part
         target = action === 'points' ? 0 : 1
         elapsed = 0
-        if (reduced) part = target
+        if (reduced) {
+          part = target
+          sheet = toSheet
+        }
       }
       if (action === 'auto') reduced = false
       current = action
@@ -260,6 +275,9 @@ export function Scan({ art }: { art: string }) {
         </button>
         <button aria-pressed={mode === 'studio'} onClick={() => change('studio')}>
           Studio
+        </button>
+        <button aria-pressed={mode === 'blueprint'} onClick={() => change('blueprint')}>
+          Blueprint
         </button>
         <button aria-pressed={mode === 'points'} onClick={() => change('points')}>
           Particles

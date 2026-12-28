@@ -34,9 +34,6 @@
   mask: radial-gradient(white 0.8px, transparent 1.5px) 0 0/3px 3px;
   filter: saturate(1.1) contrast(1.2);
 }
-.plate canvas {
-  mix-blend-mode: multiply;
-}
 .plate .survey {
   background-image:
     radial-gradient(circle, #6a6e7652 0.7px, transparent 1.1px),
@@ -880,5 +877,201 @@ dialog[open] {
   }
   .film-strip {
     margin-top: 5px;
+  }
+}
+
+/* Print and photographic modes share the same point of registration. */
+.plate.raster .still {
+  filter: grayscale(var(--sheet, 0)) sepia(calc(0.62 * var(--sheet, 0)))
+    hue-rotate(calc(158deg * var(--sheet, 0)));
+}
+.plate.raster .survey {
+  opacity: 1;
+  mask-image: linear-gradient(
+    to right,
+    rgba(0, 0, 0, var(--sheet, 0)) calc(var(--cut) - 7%),
+    #fff7 calc(var(--cut) + 3%)
+  );
+}
+.plate[data-mode='blueprint'] .relay b:before {
+  animation-play-state: paused;
+}
+@media (max-width: 360px) {
+  .modes .film-button svg {
+    display: none;
+  }
+  .modes button {
+    padding: 0 5px;
+  }
+}
+/* The stacked planes on the mark settle independently. */
+.mark {
+  overflow: visible;
+}
+.mark path {
+  transition: transform 0.4s cubic-bezier(0.21, 0.85, 0.23, 1.4);
+}
+.brand:is(:hover, :focus-visible) .mark path:first-child {
+  transform: translateY(-4px);
+}
+.brand:is(:hover, :focus-visible) .mark path:last-child {
+  transform: translateY(3px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  header .mark path {
+    animation: stack 0.74s cubic-bezier(0.15, 0.72, 0.25, 1) backwards;
+  }
+  header .mark path:first-child {
+    animation-delay: 0.17s;
+  }
+  header .mark path:nth-child(2) {
+    animation-delay: 0.08s;
+  }
+  @keyframes stack {
+    0% {
+      opacity: 0;
+      transform: translateY(-12px);
+    }
+    65% {
+      opacity: 1;
+      transform: translateY(1.4px);
+    }
+    100% {
+      transform: translateY(0);
+    }
+  }
+}
+.hero {
+  --unit: clamp(40px, 3.6vw, 64px);
+  --origin: max(6.5vw, calc(50% - 660px));
+}
+.hero:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background-image:
+    linear-gradient(90deg, #52728b20 1px, transparent 1px),
+    linear-gradient(#52728b20 1px, transparent 1px);
+  background-size: var(--unit) var(--unit);
+  background-position: var(--origin) 0;
+  mask-image:
+    radial-gradient(ellipse 47% 60% at 17% 0%, #000 0%, transparent 74%),
+    radial-gradient(ellipse 37% 36% at 8% 103%, #0009, transparent 80%);
+}
+.proof {
+  position: absolute;
+  z-index: -1;
+  left: calc(var(--origin) + 2 * var(--unit));
+  top: 0;
+  pointer-events: none;
+  width: calc(3 * var(--unit));
+  height: var(--unit);
+}
+.proof svg {
+  width: 100%;
+  height: 100%;
+}
+.proof b {
+  position: absolute;
+  bottom: -2px;
+  background: #2a4e68;
+  width: 4px;
+  height: 4px;
+  left: -2px;
+}
+.proof b:nth-last-child(2) {
+  left: calc(66.67% - 2px);
+}
+.proof b:last-child {
+  left: calc(100% - 2px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .proof g g {
+    animation: study 11s ease-in-out infinite alternate;
+  }
+  @keyframes study {
+    0% {
+      transform: translate(-8px, -4px);
+    }
+    100% {
+      transform: translate(6px, 5px);
+    }
+  }
+}
+@media (max-width: 1150px) {
+  .hero {
+    --origin: 5vw;
+  }
+}
+@media (max-width: 700px) {
+  .proof {
+    display: none;
+  }
+  .hero:before {
+    mask-image: radial-gradient(ellipse 72% 38% at 74% 0%, #000b, transparent 85%);
+  }
+}
+
+.index-rail {
+  position: fixed;
+  left: max(1.9vw, calc(50% - 730px));
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
+  display: grid;
+  align-items: center;
+  width: 34px;
+  isolation: isolate;
+}
+.index-rail button {
+  position: relative;
+  width: 34px;
+  height: 34px;
+}
+.index-rail button:before,
+.index-rail i {
+  content: '';
+  position: absolute;
+  top: 16px;
+  height: 2px;
+  left: 7px;
+  width: 12px;
+  background: #cdd4db;
+}
+.index-rail i {
+  background: var(--orange);
+  width: 23px;
+  pointer-events: none;
+  transition: transform 0.43s cubic-bezier(0.16, 0.86, 0.22, 1);
+}
+.index-rail button span {
+  position: absolute;
+  left: 34px;
+  top: 50%;
+  translate: 4px -50%;
+  pointer-events: none;
+  white-space: nowrap;
+  font: 11px var(--mono);
+  color: white;
+  background: #171a1e;
+  padding: 6px 10px;
+  border-radius: 4px;
+  opacity: 0;
+  transition:
+    opacity 0.2s,
+    translate 0.2s;
+}
+.index-rail button:is(:focus-visible, :hover) span {
+  opacity: 1;
+  translate: 0 -50%;
+}
+.index-rail button:is(:focus-visible, :hover):before {
+  background: #141619;
+}
+@media (max-width: 1210px), (max-height: 500px) {
+  .index-rail {
+    display: none;
   }
 }

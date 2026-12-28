@@ -148,7 +148,7 @@ footer a {
 .brand b {
   font-weight: 640;
 }
-.brand img {
+.brand .mark {
   margin-right: 9px;
 }
 .brand span {
@@ -1195,7 +1195,7 @@ footer .wrap > div a {
 footer .brand {
   font-size: 17px;
 }
-footer .brand img {
+footer .brand .mark {
   width: 27px;
   height: 27px;
 }
@@ -1327,7 +1327,7 @@ footer .brand img {
   .nav {
     gap: 8px;
   }
-  .brand img {
+  .brand .mark {
     width: 29px;
     height: 29px;
     margin-right: 6px;

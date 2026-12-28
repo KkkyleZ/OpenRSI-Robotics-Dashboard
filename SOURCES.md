@@ -27,6 +27,8 @@ The FR3 simulation is the archived HD head-camera Warp replay from revision dfdd
 
 ## Design and sound
 
+The transition from a studio illustration to a line drawing takes inspiration from [Visual Turing Test by Wenhao Chai](https://wenhaochai.com/blogs/visual-turing-test.html). The drawing is a screen-space treatment of our existing cover artwork. It contains no measured geometry. The Vibe Motion animation principles, Pixel2Motion and ruler progress references informed the original interface motion.
+
 The rotating task selector was inspired by the [RUA-R1 task gallery](https://rua-r1.github.io/tasks.html#rollouts-robodojo-03). It uses the Work clips listed above.
 
 The four headers use original AI-generated editorial illustrations. They show the research themes and are separate from the recorded evidence. The Real2Sim cover switches on request to the same archived handoff footage as Replay studio. The animated cube outline, leader lines and particle cloud belong to the cover artwork. Video bookmarks and opacity controls are viewing aids. Interface sounds are opt-in. The CC0 effects are from Freesound, [Wooden Click by BenjaminNelan](https://freesound.org/people/BenjaminNelan/sounds/321083/) [Button Click / Selection by aphom000](https://freesound.org/people/aphom000/sounds/623175/), and [whoosh_short_mid by DJT4NN3R](https://freesound.org/people/DJT4NN3R/sounds/449996/) (trimmed and level adjusted).

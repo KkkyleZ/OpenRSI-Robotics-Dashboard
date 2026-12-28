@@ -44,6 +44,10 @@ try {
     await checkCut(
       () => parseFloat(document.querySelector('.plate').style.getPropertyValue('--cut')) < 6,
     )
+    await click('Blueprint')
+    await checkCut(
+      () => parseFloat(document.querySelector('.plate').style.getPropertyValue('--sheet')) > 0.99,
+    )
     await click('Studio')
     await checkCut(
       () => parseFloat(document.querySelector('.plate').style.getPropertyValue('--cut')) >= 105,
@@ -72,6 +76,38 @@ try {
     )
     await click('Studio')
     assert.equal(await page.locator('.film').count(), 0)
+    await click('Browse tasks')
+    const rotor = page.locator('.orbit-rotor')
+    const heading = () => rotor.evaluate((e) => parseFloat(e.style.transform.split('(')[1]))
+    await page.locator('.orbit-rotor.sailing').waitFor({ state: 'attached', timeout: 4000 })
+    await page.waitForTimeout(1150)
+    const center = await page.locator('.orbit-open').boundingBox()
+    const x = center.x + center.width / 2
+    const y = center.y + center.height / 2
+    const start = await heading()
+    // Ordinary mouse movement over a tile must not pause autoplay.
+    for (let i = 0; i < 5; ++i) {
+      await page.mouse.move(x + i, y)
+      await page.waitForTimeout(145)
+    }
+    const mid = await heading()
+    await page.waitForTimeout(410)
+    assert(start > mid && mid > (await heading()), 'expected continuous clockwise gallery motion')
+    await click('Pause gallery rotation')
+    const stoppedAt = await heading()
+    await page.waitForTimeout(320)
+    assert.equal(await heading(), stoppedAt)
+    await click('Start gallery rotation')
+    await page.waitForTimeout(350)
+    assert((await heading()) < stoppedAt)
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    await page.mouse.move(x, 5)
+    await page.mouse.up()
+    const released = await heading()
+    await page.waitForTimeout(440)
+    assert.equal(await page.locator('dialog[open]').count(), 0)
+    assert((await heading()) < released, 'pointer release outside the stage must not stop rotation')
     await page.locator('.plot').scrollIntoViewIfNeeded()
     await page.locator('.axes.enter').waitFor()
     await page.locator('#replay .stage').scrollIntoViewIfNeeded()
@@ -80,7 +116,7 @@ try {
     await page.locator('.plate[data-mode="studio"]').waitFor({ state: 'attached' })
     assert.deepEqual(errors, [])
     console.log(
-      'Scan playback, mode selection and viewport reveals OK',
+      'Scan, blueprint, gallery rotation, pause and viewport reveals OK',
       width,
       fallback ? 'fallback' : 'WebGL',
     )

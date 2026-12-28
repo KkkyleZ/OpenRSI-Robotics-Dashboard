@@ -1,3 +1,4 @@
+import { sheetVertex, sheetFragment } from './drawing'
 // Editorial illustration only. Each particle has a perspective projection and
 // a stylized depth, never an estimated pose from a benchmark recording.
 const vertex = `#version 300 es
@@ -74,22 +75,28 @@ export function createField(canvas: HTMLCanvasElement, image: HTMLImageElement) 
     powerPreference: 'low-power',
   })
   if (!gl) return null
-  const program = gl.createProgram()!
-  for (const [type, source] of [
-    [gl.VERTEX_SHADER, vertex],
-    [gl.FRAGMENT_SHADER, fragment],
-  ] as const) {
-    const shader = gl.createShader(type)!
-    gl.shaderSource(shader, source)
-    gl.compileShader(shader)
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS))
-      throw Error(gl.getShaderInfoLog(shader) ?? 'Shader compilation failed')
-    gl.attachShader(program, shader)
-    gl.deleteShader(shader)
+  const compile = (vertex: string, fragment: string) => {
+    const program = gl.createProgram()!
+    for (const [type, source] of [
+      [gl.VERTEX_SHADER, vertex],
+      [gl.FRAGMENT_SHADER, fragment],
+    ] as const) {
+      const shader = gl.createShader(type)!
+      gl.shaderSource(shader, source)
+      gl.compileShader(shader)
+      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS))
+        throw Error(gl.getShaderInfoLog(shader) ?? 'Shader compilation failed')
+      gl.attachShader(program, shader)
+      gl.deleteShader(shader)
+    }
+    gl.linkProgram(program)
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS))
+      throw Error(gl.getProgramInfoLog(program) ?? 'Program link failed')
+    return program
   }
-  gl.linkProgram(program)
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS))
-    throw Error(gl.getProgramInfoLog(program) ?? 'Program link failed')
+  const program = compile(vertex, fragment),
+    drawing = compile(sheetVertex, sheetFragment)
+  const rule = gl.getUniformLocation(drawing, 'sheet')
   gl.useProgram(program)
   const tex = gl.createTexture()
   gl.bindTexture(gl.TEXTURE_2D, tex)
@@ -120,8 +127,22 @@ export function createField(canvas: HTMLCanvasElement, image: HTMLImageElement) 
       gl.uniform2f(grid, cols, rows)
       gl.uniform1f(spacing, width / cols)
     },
-    draw(t: number, boundary: number, x: number, y: number, intensity: number, angle: number) {
+    draw(
+      t: number,
+      boundary: number,
+      x: number,
+      y: number,
+      intensity: number,
+      angle: number,
+      sheet: number,
+    ) {
       gl.clear(gl.COLOR_BUFFER_BIT)
+      if (sheet > 0.001) {
+        gl.useProgram(drawing)
+        gl.uniform1f(rule, sheet)
+        gl.drawArrays(gl.TRIANGLES, 0, 3)
+        gl.useProgram(program)
+      }
       if (boundary > 1.09) return
       gl.uniform1f(time, t)
       gl.uniform1f(cut, boundary)
@@ -133,6 +154,7 @@ export function createField(canvas: HTMLCanvasElement, image: HTMLImageElement) 
     dispose() {
       gl.deleteTexture(tex)
       gl.deleteProgram(program)
+      gl.deleteProgram(drawing)
     },
   }
 }
