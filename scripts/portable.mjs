@@ -48,7 +48,7 @@ const loader = `<script>
 </script>`
 const single = portable
   .replace(/<link rel="preload"[^>]*>/, '')
-  .replace('./mark.svg', 'data:image/svg+xml;base64,' + store['./mark.svg'][1])
+  .replace('./mark.svg?foundation', 'data:image/svg+xml;base64,' + store['./mark.svg'][1])
   .replace('</head>', () => loader + '</head>')
 fs.writeFileSync('dist/OpenRSI-Robotics.html', single)
 

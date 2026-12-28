@@ -49,6 +49,7 @@ try {
   const staged = [
     'index.html',
     'mark.svg',
+    'brand-mark.svg',
     'hero.webp',
     'static.webp',
     'dynamic.webp',

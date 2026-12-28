@@ -1,4 +1,4 @@
-import { IndexRail } from './IndexRail'
+import { asset } from './assets'
 import { useState, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ArrowDown, ArrowUp, ArrowUpRight, ChevronDown, Menu, Play, X } from 'lucide-react'
@@ -15,23 +15,16 @@ import './gallery.css'
 
 function Brand() {
   return (
-    <a className="brand" href="#real2sim" onClick={() => jump('top')} aria-label="OpenRSI Robotics home">
-      <svg
-        className="mark"
-        width="34"
-        height="34"
-        fill="none"
-        viewBox="0 0 40 40"
-        stroke="#ff7439"
-        strokeWidth="3.6"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <path d="m20 3 16 8.8L20 21 4 11.8Z" />
-        <path d="M4 17.5 20 27l16-9.5" />
-        <path d="M4 24l16 9.5L36 24" />
-      </svg>
-      <b>OpenRSI</b>
+    <a
+      className="brand"
+      href="#real2sim"
+      onClick={() => jump('top')}
+      aria-label="OpenRSI Foundation · Robotics home"
+    >
+      <img src={asset('./brand-mark.svg')} width="40" height="40" className="mark" alt="" />
+      <b>
+        OpenRSI<small>Foundation</small>
+      </b>
       <span>Robotics</span>
     </a>
   )
@@ -249,7 +242,6 @@ function App() {
         <div className="wrap">
           {track === 'real2sim' ? (
             <>
-              <IndexRail jump={jump} />
               <Gallery task={task} pick={pick} watch={(task, seconds) => setModal({ task, seconds })} />
               <Explorer
                 run={run}
@@ -270,6 +262,9 @@ function App() {
         <div className="wrap">
           <Brand />
           <div>
+            <a href="https://openrsi.foundation/" target="_blank" rel="noreferrer">
+              OpenRSI Foundation <ArrowUpRight size={14} />
+            </a>
             <a href={dashboard} target="_blank" rel="noreferrer">
               Dashboard code <ArrowUpRight size={14} />
             </a>

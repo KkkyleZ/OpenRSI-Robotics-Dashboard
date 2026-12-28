@@ -9,8 +9,7 @@ import {
   Maximize,
   Minimize,
   X,
-  SkipBack,
-  SkipForward,
+  ChevronDown,
 } from 'lucide-react'
 import { media, pairs, type Task } from './archive'
 import { useEntrance } from './entrance'
@@ -30,6 +29,7 @@ const moments: Record<string, [number, string][]> = {
     [750, 'Tilt'],
   ],
 }
+const handoffStart = moments['fr3-duo-01'][0][0] / 30
 const modes = [
   { id: 'side', label: 'Side by side', Icon: Columns2 },
   { id: 'wipe', label: 'Wipe', Icon: SplitSquareHorizontal },
@@ -110,8 +110,9 @@ function TimeRuler({
         onKeyDown={(e) => {
           if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
             e.preventDefault()
-            const step = e.shiftKey ? 1 : cues ? 1 / 30 : 0.1
-            seek(time + (e.key === 'ArrowRight' ? step : -step))
+            const delta = e.key === 'ArrowRight' ? 1 : -1
+            if (cues) jump(Math.floor(time * 30 + 0.0001) + delta * (e.shiftKey ? 30 : 1))
+            else seek(time + delta * (e.shiftKey ? 1 : 0.1))
           }
         }}
       />
@@ -162,6 +163,10 @@ export function Player({
   const blend = mode === 'blend'
   const count = paired ? (pairs.find((p) => p.id === id)?.frames ?? 0) : 0
   const frame = Math.min(count - 1, Math.floor(time * 30 + 0.0001))
+  const ModeIcon = modes.find((m) => m.id === mode)!.Icon
+  const landmark = paired
+    ? moments[id].find(([index]) => frame >= index && frame < index + 30)?.[1]
+    : null
   const videos = () => [front.current, back.current].filter((v): v is HTMLVideoElement => !!v)
   function pause() {
     videos().forEach((v) => v.pause())
@@ -299,23 +304,25 @@ export function Player({
     >
       {paired && (
         <div className="compare-bar">
-          <div className="compare-modes" role="group" aria-label="Comparison view">
-            {modes.map(({ id, label, Icon }) => (
-              <button
-                key={id}
-                aria-label={id === 'wipe' ? 'Toggle comparison slider' : label}
-                aria-pressed={mode === id}
-                onClick={() => {
-                  sweep()
-                  stage.current?.classList.remove('dragging')
-                  setMode(mode === id ? 'side' : id)
-                }}
-              >
-                <Icon size={15} />
-                {label}
-              </button>
-            ))}
-          </div>
+          <label className="comparison-choice">
+            <ModeIcon size={15} />
+            <select
+              value={mode}
+              aria-label="Comparison view"
+              onChange={(e) => {
+                sweep()
+                stage.current?.classList.remove('dragging')
+                setMode(e.target.value as Mode)
+              }}
+            >
+              {modes.map(({ id, label }) => (
+                <option key={id} value={id}>
+                  {label}
+                </option>
+              ))}
+            </select>
+            <ChevronDown size={14} />
+          </label>
           {blend && (
             <label className="blend-control">
               Real world
@@ -331,7 +338,9 @@ export function Player({
               Simulation <b>{opacity}%</b>
             </label>
           )}
-          <span className="frame-counter">Frame {frame} · 30 fps</span>
+          <span className="frame-counter">
+            {landmark && <b key={landmark}>{landmark}</b>}Frame {frame} · 30 fps
+          </span>
         </div>
       )}
       <div className="recording">
@@ -389,20 +398,6 @@ export function Player({
         <button className="icon" onClick={toggle} aria-label={playing ? 'Pause' : 'Play'}>
           {playing ? <Pause size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" />}
         </button>
-        {paired && (
-          <>
-            <button
-              className="icon step"
-              aria-label="Previous frame"
-              onClick={() => showFrame(frame - 1)}
-            >
-              <SkipBack size={16} />
-            </button>
-            <button className="icon step" aria-label="Next frame" onClick={() => showFrame(frame + 1)}>
-              <SkipForward size={16} />
-            </button>
-          </>
-        )}
         <span>
           {precise(time)} <em>/ {clock(duration)}</em>
         </span>
@@ -439,26 +434,6 @@ export function Player({
           </button>
         )}
       </div>
-      {paired && (
-        <div className="moments" role="group" aria-label="Jump to a moment">
-          <span>Jump to</span>
-          {moments[id].map(([index, name]) => (
-            <button
-              key={index}
-              disabled={!duration}
-              aria-current={frame === index ? 'true' : undefined}
-              title={`${name} · ${index / 30}s`}
-              onClick={() => {
-                tick()
-                showFrame(index)
-              }}
-            >
-              {name}
-              <span>Frame {index}</span>
-            </button>
-          ))}
-        </div>
-      )}
     </div>
   )
 }
@@ -534,7 +509,12 @@ export function Modal({
             <X size={21} />
           </button>
         </div>
-        <Player id={task?.id ?? pairs[0].id} paired={paired} auto start={seconds} />
+        <Player
+          id={task?.id ?? pairs[0].id}
+          paired={paired}
+          auto
+          start={seconds ?? (task ? 0 : handoffStart)}
+        />
         <p className="fine">
           {!paired
             ? task.id === 'AGI-TABLE'

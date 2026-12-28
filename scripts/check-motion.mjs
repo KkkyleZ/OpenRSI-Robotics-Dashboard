@@ -27,7 +27,7 @@ try {
     const checkCut = async (op) => page.waitForFunction(op, undefined, { timeout: 7500 })
     const click = async (name) => page.getByRole('button', { name, exact: true }).click()
     assert.equal(await page.locator('.plate.raster').count(), fallback ? 1 : 0)
-    await click('Replay scan')
+    assert.equal(await page.locator('.transport button').count(), 1)
     await checkCut(
       () => parseFloat(document.querySelector('.plate').style.getPropertyValue('--cut')) > 21,
     )
@@ -40,19 +40,14 @@ try {
     await checkCut(
       () => parseFloat(document.querySelector('.plate').style.getPropertyValue('--cut')) >= 105,
     )
-    await click('Particles')
     await checkCut(
-      () => parseFloat(document.querySelector('.plate').style.getPropertyValue('--cut')) < 6,
+      () => parseFloat(document.querySelector('.plate').style.getPropertyValue('--sheet')) > 0.95,
     )
-    await click('Blueprint')
-    await checkCut(
-      () => parseFloat(document.querySelector('.plate').style.getPropertyValue('--sheet')) > 0.99,
-    )
-    await click('Studio')
-    await checkCut(
-      () => parseFloat(document.querySelector('.plate').style.getPropertyValue('--cut')) >= 105,
-    )
-    await click(fallback ? 'Preview the dual-arm handoff' : 'Handoff')
+    if (!fallback)
+      await checkCut(
+        () => parseFloat(document.querySelector('.plate').style.getPropertyValue('--type')) > 0.95,
+      )
+    await click('Preview the dual-arm handoff')
     await page.waitForFunction(
       () =>
         document.querySelectorAll('.film video').length === 2 &&
@@ -74,13 +69,15 @@ try {
       (t) => document.querySelector('.film video').currentTime > t + 0.08,
       stopped[0],
     )
-    await click('Studio')
+    await click('Close handoff')
     assert.equal(await page.locator('.film').count(), 0)
     await click('Browse tasks')
     const rotor = page.locator('.orbit-rotor')
     const heading = () => rotor.evaluate((e) => parseFloat(e.style.transform.split('(')[1]))
     await page.locator('.orbit-rotor.sailing').waitFor({ state: 'attached', timeout: 4000 })
     await page.waitForTimeout(1150)
+    if (!fallback)
+      await page.waitForFunction(() => document.querySelector('.focus-film video').currentTime > 0.02)
     const center = await page.locator('.orbit-open').boundingBox()
     const x = center.x + center.width / 2
     const y = center.y + center.height / 2

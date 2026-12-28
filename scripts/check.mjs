@@ -42,6 +42,8 @@ try {
   }
   await visit(process.env.URL || single)
   assert.equal(await text('h1'), 'Real2Sim')
+  assert.equal(await page.locator('.brand .mark').count(), 2)
+  assert.equal(await page.locator('.proof,.modes,.index-rail').count(), 0)
   assert.equal(await text('.metric strong'), '0.800')
   await button('Interface sounds').click()
   await button('Watch replay').click()
@@ -53,14 +55,20 @@ try {
     return Math.abs(a.currentTime - b.currentTime)
   })
   assert(drift < 0.12)
+  assert(
+    await page
+      .locator('dialog video')
+      .first()
+      .evaluate((v) => v.currentTime >= 8.19),
+  )
   const dlg = page.locator('dialog')
   await button('Pause', dlg).click()
   await dlg.locator('.time-cue').first().click()
   assert.match(await dlg.getByLabel('Seek video').getAttribute('aria-valuetext'), /^0:08\.20 /)
-  await button('Toggle comparison slider', dlg).click()
+  await dlg.getByLabel('Comparison view').selectOption('wipe')
   await dlg.getByLabel('Drag comparison divider').fill('31')
   await dlg.getByLabel('Seek video').fill('10.5')
-  await button('Next frame', dlg).click()
+  await dlg.getByLabel('Seek video').press('ArrowRight')
   assert(
     await page.evaluate(() =>
       [...document.querySelectorAll('dialog video')].every(
@@ -68,10 +76,10 @@ try {
       ),
     ),
   )
-  await button('Blend', dlg).click()
+  await dlg.getByLabel('Comparison view').selectOption('blend')
   await dlg.getByLabel('Simulation opacity').fill('63')
   assert.equal(await dlg.locator('.sim').evaluate((el) => getComputedStyle(el).opacity), '0.63')
-  await dlg.locator('.moments button').nth(1).click()
+  await dlg.locator('.time-cue').nth(1).click()
   assert(
     await dlg
       .locator('video')
@@ -122,7 +130,7 @@ try {
   await button('Submission log').click()
   assert.equal(await page.locator('tbody tr').count(), 62)
   await button('Ball maze').click()
-  await page.locator('#replay .moments button').nth(1).click()
+  await page.locator('#replay .time-cue').nth(1).click()
   assert(
     await page
       .locator('#replay video')

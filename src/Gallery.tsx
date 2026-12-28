@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import {
   ArrowDown,
-  ArrowLeft,
-  ArrowRight,
+  SlidersHorizontal,
   ChevronDown,
   MoveHorizontal,
   Pause,
@@ -54,6 +53,65 @@ function Preview({ row, index }: { row: Entry; index: number }) {
       aria-hidden="true"
       onPlaying={(e) => e.currentTarget.classList.add('visible')}
     />
+  )
+}
+
+// One silent preview on wide layouts. Its playback clock is independent of the turntable.
+function FocusFilm({ row, visible, play }: { row: Entry; visible: boolean; play: (s: number) => void }) {
+  const mediaRef = useRef<HTMLVideoElement>(null)
+  const host = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    const clip = mediaRef.current!
+    const full = matchMedia('(min-width:761px)')
+    let seen = false
+    function update() {
+      if (!full.matches || !seen || !visible) {
+        clip.pause()
+        return
+      }
+      if (!clip.hasAttribute('src')) clip.src = media(row.id, 'mp4')
+      void clip.play().catch(() => {})
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      seen = entry.isIntersecting
+      update()
+    })
+    observer.observe(clip)
+    full.addEventListener('change', update)
+    return () => {
+      observer.disconnect()
+      full.removeEventListener('change', update)
+      clip.pause()
+    }
+  }, [visible, row])
+  return (
+    <button
+      ref={host}
+      className="focus-film"
+      aria-label={'Open ' + row.name + ' recording'}
+      onClick={() => {
+        tick(true)
+        play(mediaRef.current!.currentTime)
+      }}
+    >
+      <video
+        ref={mediaRef}
+        muted
+        playsInline
+        loop
+        poster={media(row.id)}
+        preload="none"
+        onTimeUpdate={(e) =>
+          host.current?.style.setProperty(
+            '--playhead',
+            String(e.currentTarget.currentTime / row.duration),
+          )
+        }
+      />
+      <span>
+        <Play size={11} fill="currentColor" /> {stamp(row.duration)}
+      </span>
+    </button>
   )
 }
 
@@ -276,19 +334,6 @@ function Wheel({
     if (target !== turnRef.current) tick()
     dock(target)
   }
-  const nav = (
-    <div className="orbit-nav">
-      <button className="orbit-prev" aria-label="Previous moment" onClick={() => step(-1)}>
-        <ArrowLeft size={16} />
-      </button>
-      <span>
-        <b key={front}>{pad(front + 1)}</b> <i>/</i> 10
-      </span>
-      <button className="orbit-next" aria-label="Next moment" onClick={() => step(1)}>
-        <ArrowRight size={16} />
-      </button>
-    </div>
-  )
   return (
     <div
       className="orbit"
@@ -349,7 +394,7 @@ function Wheel({
                   <i /> {row.robot}
                 </p>
                 <div className="orbit-tags">{row.tags.join(' · ')}</div>
-                {nav}
+                <FocusFilm row={row} visible={inView && spin && !focus} play={play} />
               </div>
             )}
           </div>
@@ -478,7 +523,7 @@ function Wheel({
           </div>
         </div>
         <div className="orbit-note">
-          <MoveHorizontal size={16} /> Drag to rotate <span>·</span> 10 moments per clip
+          <MoveHorizontal size={16} /> Drag to rotate
           <button
             className="orbit-spin"
             aria-label={spin ? 'Pause gallery rotation' : 'Start gallery rotation'}
@@ -520,7 +565,7 @@ function Wheel({
             {current.id} · {current.tags.join(' · ')}
           </small>
         </div>
-        {nav}
+        <span className="slot-count">{pad(front + 1)} / 10</span>
       </div>
     </div>
   )
@@ -529,7 +574,9 @@ function Wheel({
 const any = ['', '', '']
 export function Gallery({ task, pick, watch }: GalleryProps) {
   const [filters, setFilters] = useState(any)
+  const [open, setOpen] = useState(false)
   const [query, search] = useState('')
+  const count = filters.filter(Boolean).length + Number(!!query.trim())
   const active = gallery.find((row) => row.id === task.id)!
   function matching(f: string[], q: string) {
     return gallery.filter(
@@ -569,6 +616,18 @@ export function Gallery({ task, pick, watch }: GalleryProps) {
           {rows.length} {rows.length === 1 ? 'task' : 'tasks'}
         </span>
         <button
+          className="filter-toggle"
+          aria-label="Filters"
+          aria-expanded={open}
+          aria-controls="facets"
+          onClick={() => {
+            tick()
+            setOpen(!open)
+          }}
+        >
+          <SlidersHorizontal size={15} /> Filters {count > 0 && <b>{count}</b>}
+        </button>
+        <button
           className="gallery-scores"
           onClick={() => {
             tick()
@@ -580,7 +639,7 @@ export function Gallery({ task, pick, watch }: GalleryProps) {
           View scores <ArrowDown size={14} />
         </button>
       </div>
-      <div className="gallery-controls">
+      <div className="gallery-controls" id="facets" hidden={!open}>
         {facets.map(([group, a, b], index) => (
           <div key={group} role="group" aria-label={group}>
             <span>{group}</span>

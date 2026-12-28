@@ -27,6 +27,8 @@ The FR3 simulation is the archived HD head-camera Warp replay from revision dfdd
 
 ## Design and sound
 
+The [OpenRSI Foundation](https://openrsi.foundation/) provides the [official mark](https://openrsi.foundation/brand-mark.svg) and [favicon](https://openrsi.foundation/favicon.svg). Its typographic animation inspired the moving glyphs in the cover. The task previews and synchronized comparison also draw on the presentation of [RoboDojo](https://robodojo-benchmark.com/) and [Momentum](https://www.real2sim.bot/). Only the archive recordings credited above appear in this dashboard.
+
 The transition from a studio illustration to a line drawing takes inspiration from [Visual Turing Test by Wenhao Chai](https://wenhaochai.com/blogs/visual-turing-test.html). The drawing is a screen-space treatment of our existing cover artwork. It contains no measured geometry. The Vibe Motion animation principles, Pixel2Motion and ruler progress references informed the original interface motion.
 
 The rotating task selector was inspired by the [RUA-R1 task gallery](https://rua-r1.github.io/tasks.html#rollouts-robodojo-03). It uses the Work clips listed above.

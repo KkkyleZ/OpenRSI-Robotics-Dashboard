@@ -1,3 +1,4 @@
+import { alphabet, glyphFragment } from './glyph'
 import { sheetVertex, sheetFragment } from './drawing'
 // Editorial illustration only. Each particle has a perspective projection and
 // a stylized depth, never an estimated pose from a benchmark recording.
@@ -95,8 +96,20 @@ export function createField(canvas: HTMLCanvasElement, image: HTMLImageElement) 
     return program
   }
   const program = compile(vertex, fragment),
-    drawing = compile(sheetVertex, sheetFragment)
+    drawing = compile(sheetVertex, sheetFragment),
+    type = compile(sheetVertex, glyphFragment)
   const rule = gl.getUniformLocation(drawing, 'sheet')
+  const typeGrid = gl.getUniformLocation(type, 'grid')
+  const reveal = gl.getUniformLocation(type, 'reveal')
+  const seconds = gl.getUniformLocation(type, 'seconds')
+  gl.useProgram(type)
+  gl.uniform1i(gl.getUniformLocation(type, 'letters'), 1)
+  const font = gl.createTexture()
+  gl.activeTexture(gl.TEXTURE1)
+  gl.bindTexture(gl.TEXTURE_2D, font)
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, alphabet())
+  gl.generateMipmap(gl.TEXTURE_2D)
+  gl.activeTexture(gl.TEXTURE0)
   gl.useProgram(program)
   const tex = gl.createTexture()
   gl.bindTexture(gl.TEXTURE_2D, tex)
@@ -123,6 +136,10 @@ export function createField(canvas: HTMLCanvasElement, image: HTMLImageElement) 
       gl.viewport(0, 0, width, canvas.height)
       const cols = Math.max(180, Math.min(480, Math.floor(w / 2.05)))
       const rows = Math.floor((cols * 2) / 3)
+      const count = Math.round(Math.max(102, Math.min(196, w / 5)))
+      gl.useProgram(type)
+      gl.uniform2f(typeGrid, count, Math.round(count / 2.25))
+      gl.useProgram(program)
       size = cols * rows
       gl.uniform2f(grid, cols, rows)
       gl.uniform1f(spacing, width / cols)
@@ -135,11 +152,19 @@ export function createField(canvas: HTMLCanvasElement, image: HTMLImageElement) 
       intensity: number,
       angle: number,
       sheet: number,
+      print: number,
     ) {
       gl.clear(gl.COLOR_BUFFER_BIT)
       if (sheet > 0.001) {
         gl.useProgram(drawing)
         gl.uniform1f(rule, sheet)
+        gl.drawArrays(gl.TRIANGLES, 0, 3)
+        gl.useProgram(program)
+      }
+      if (print > 0.001) {
+        gl.useProgram(type)
+        gl.uniform1f(reveal, print)
+        gl.uniform1f(seconds, t)
         gl.drawArrays(gl.TRIANGLES, 0, 3)
         gl.useProgram(program)
       }
@@ -153,6 +178,8 @@ export function createField(canvas: HTMLCanvasElement, image: HTMLImageElement) 
     },
     dispose() {
       gl.deleteTexture(tex)
+      gl.deleteTexture(font)
+      gl.deleteProgram(type)
       gl.deleteProgram(program)
       gl.deleteProgram(drawing)
     },

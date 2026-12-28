@@ -42,6 +42,8 @@ try {
         return urls.size
       })
     assert.equal(decoded, ids.length)
+    assert.equal(await p.locator('#facets').isVisible(), false)
+    await button('Filters').click()
     for (const [tag, n] of [
       ['Single arm', 2],
       ['Dual arm', 8],
@@ -69,6 +71,7 @@ try {
     await p.waitForFunction(() => document.querySelector('dialog video')?.currentTime > 15)
     await p.keyboard.press('Escape')
     await button('Clear all filters').click()
+    await button('Filters').click()
     if (mobile) {
       const s = $('.orbit-stage')
       await s.evaluate((el) => el.scrollIntoView({ block: 'center' }))
