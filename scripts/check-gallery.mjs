@@ -1,0 +1,114 @@
+// Frontend checks against archived footage only.
+import { chromium } from 'playwright-core'
+import assert from 'node:assert/strict'
+const b = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'chrome' })
+const base = process.env.URL || new URL('../dist/OpenRSI-Robotics.html', import.meta.url).href
+try {
+  for (const mobile of [false, true]) {
+    const p = await b.newPage({
+      viewport: mobile ? { width: 390, height: 844 } : { width: 1440, height: 940 },
+      isMobile: mobile,
+      hasTouch: mobile,
+      reducedMotion: 'reduce',
+    })
+    const errors = []
+    p.on('pageerror', (e) => errors.push(e.message))
+    p.setDefaultTimeout(12000)
+    if (!process.env.URL) await p.context().setOffline(true)
+    await p.goto(base.split('#')[0] + '#gallery')
+    const $ = (selector) => p.locator(selector)
+    const button = (name) => $('.gallery').getByRole('button', { name, exact: true })
+    await $('.orbit-open').waitFor()
+    await p.waitForFunction(
+      () => Math.abs(document.getElementById('gallery').getBoundingClientRect().top) < 12,
+    )
+    const ids = await $('.orbit-layer').evaluateAll((list) => list.map((el) => el.dataset.id))
+    assert.equal(new Set(ids).size, 10)
+    assert.equal(await $('.orbit-card').count(), 100)
+    for (const [tag, n] of [
+      ['Single arm', 2],
+      ['Dual arm', 8],
+      ['Gripper', 7],
+      ['Dexterous hand', 3],
+      ['Rigid', 9],
+      ['Deformable', 1],
+    ]) {
+      await button(tag).click()
+      assert.equal(await $('.orbit-layer').count(), n)
+      if (n === 1) {
+        assert.equal(await $('.orbit-open').getAttribute('data-id'), 'R04062')
+        await button('Dual arm').click()
+        await button('Show all tasks').click()
+      } else await button('Clear all filters').click()
+    }
+    await button('Dual arm').click()
+    await button('Dexterous hand').click()
+    await button('Rigid').click()
+    await p.getByRole('searchbox', { name: 'Search gallery tasks' }).fill('battery')
+    await p.waitForFunction(
+      () => document.querySelector('.task[aria-pressed=true]')?.dataset.id === 'D029',
+    )
+    await $('.orbit-open').click()
+    await p.waitForFunction(() => document.querySelector('dialog video')?.currentTime > 15)
+    await p.keyboard.press('Escape')
+    await button('Clear all filters').click()
+    if (mobile) {
+      const s = $('.orbit-stage')
+      await s.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+      const bounds = await s.boundingBox()
+      const client = await p.context().newCDPSession(p)
+      const touch = (type, x) =>
+        client.send('Input.dispatchTouchEvent', {
+          type,
+          touchPoints: type === 'touchEnd' ? [] : [{ x, y: bounds.y + bounds.height * 0.45, id: 1 }],
+        })
+      const before = await $('.orbit-open').getAttribute('data-slot')
+      await touch('touchStart', 272)
+      for (let i = 1; i <= 12; i++) await touch('touchMove', 272 - 14 * i)
+      await touch('touchEnd')
+      await client.detach()
+      assert.notEqual(await $('.orbit-open').getAttribute('data-slot'), before)
+      await $('.orbit-mobile select').selectOption('D050')
+      await p.waitForFunction(() => document.querySelector('.orbit-open')?.dataset.id === 'D050')
+      await $('.orbit-open').tap()
+      await p.waitForFunction(() => document.querySelector('dialog video')?.currentTime > 1)
+      await p.keyboard.press('Escape')
+    } else {
+      for (const id of ids) {
+        await $('.orbit-layer[data-id="' + id + '"]').click()
+        await p.waitForFunction(
+          (id) => document.querySelector('.task[aria-pressed=true]')?.dataset.id === id,
+          id,
+        )
+        assert.equal(await $('.orbit-open').getAttribute('data-id'), id)
+        const start = Number(await $('.orbit-open').getAttribute('data-seconds'))
+        await $('.orbit-open').click()
+        await p.waitForFunction(
+          () =>
+            !document.querySelector('dialog video')?.paused &&
+            document.querySelector('dialog video')?.readyState >= 2,
+        )
+        const times = await $('dialog video').evaluateAll((vs) => vs.map((v) => v.currentTime))
+        assert.equal(times.length, id === 'fr3-duo-01' ? 2 : 1)
+        assert(
+          times.every((t) => Math.abs(t - start) < 0.8),
+          id + ' expected ' + start + ' got ' + times,
+        )
+        await p.keyboard.press('Escape')
+      }
+      await $('.orbit-open').press('ArrowRight')
+      assert.equal(await $('.orbit-open').getAttribute('data-slot'), '5')
+      await $('.orbit-open').press('ArrowDown')
+      await p.waitForFunction(() => document.querySelector('.orbit-open')?.dataset.id === 'fr3-duo-01')
+    }
+    assert.deepEqual(errors, [])
+    console.log(
+      'Gallery OK',
+      mobile ? 'touch drag, tap and selector' : 'all ten video cues, keyboard and chart selection',
+      'and all filters',
+    )
+    await p.close()
+  }
+} finally {
+  await b.close()
+}

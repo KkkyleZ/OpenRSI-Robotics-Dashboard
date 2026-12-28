@@ -8,8 +8,9 @@
     "build": "tsc --noEmit && vite build && node scripts/portable.mjs",
     "preview": "vite preview",
     "check": "node scripts/check.mjs",
-    "deploy:pages": "npm run build && npm run check && npm run check:motion && node scripts/publish-pages.mjs",
-    "check:motion": "node scripts/check-motion.mjs"
+    "deploy:pages": "npm run build && npm run check && npm run check:motion && npm run check:gallery && node scripts/publish-pages.mjs",
+    "check:motion": "node scripts/check-motion.mjs",
+    "check:gallery": "node scripts/check-gallery.mjs"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^6.0.1",

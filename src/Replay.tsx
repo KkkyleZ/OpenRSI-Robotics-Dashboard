@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect } from 'react'
+import { useRef, useState, useEffect, useLayoutEffect } from 'react'
 import {
   Columns2,
   Blend,
@@ -42,10 +42,12 @@ export function Player({
   id,
   paired = false,
   auto = false,
+  start = 0,
 }: {
   id: string
   paired?: boolean
   auto?: boolean
+  start?: number
 }) {
   const stage = useEntrance<HTMLDivElement>(0.24)
   const front = useRef<HTMLVideoElement>(null),
@@ -54,7 +56,9 @@ export function Player({
   const [mode, setMode] = useState<Mode>('side'),
     [opacity, setOpacity] = useState(50),
     [percent, setPercent] = useState(50)
-  const [time, setTime] = useState(0),
+  const [pending, setPending] = useState(start > 0)
+  const prepared = useRef(new Set<HTMLVideoElement>())
+  const [time, setTime] = useState(start),
     [duration, setDuration] = useState(0),
     [playing, setPlaying] = useState(false)
   const [speed, setSpeed] = useState(1),
@@ -78,7 +82,8 @@ export function Player({
     const a = front.current
     if (!a) return
     if (a.ended) seek(0)
-    if (back.current) back.current.currentTime = a.currentTime
+    if (back.current && back.current.currentTime !== a.currentTime)
+      back.current.currentTime = a.currentTime
     try {
       await Promise.all(videos().map((v) => v.play()))
       setPlaying(true)
@@ -93,8 +98,22 @@ export function Player({
     if (playing) pause()
     else void play()
   }
+  // Keep the poster visible until both decoders have reached the selected moment.
+  function prepare(video: HTMLVideoElement) {
+    if (video === front.current) setDuration(video.duration)
+    if (!pending) return
+    const target = Math.min(start, Math.max(0, video.duration - 1 / 30))
+    if (video === front.current) setTime(target)
+    video.currentTime = target
+  }
+  function preparedFrame(video: HTMLVideoElement) {
+    prepared.current.add(video)
+    if (prepared.current.size === (paired ? 2 : 1)) setPending(false)
+  }
   useEffect(() => {
-    if (auto) void play()
+    if (auto && !pending) void play()
+  }, [pending])
+  useEffect(() => {
     const change = () => setFull(document.fullscreenElement === player.current)
     document.addEventListener('fullscreenchange', change)
     return () => document.removeEventListener('fullscreenchange', change)
@@ -131,17 +150,20 @@ export function Player({
     <div
       className={'view ' + (sim ? 'sim' : 'real')}
       style={
-        blend && sim
-          ? { opacity: opacity / 100 }
-          : wipe && sim
-            ? { clipPath: 'inset(0 0 0 calc(' + percent + '% + var(--offset)))' }
-            : {}
+        pending
+          ? { background: `white url("${media(id + (sim ? '-sim' : ''))}") center / contain no-repeat` }
+          : blend && sim
+            ? { opacity: opacity / 100 }
+            : wipe && sim
+              ? { clipPath: 'inset(0 0 0 calc(' + percent + '% + var(--offset)))' }
+              : {}
       }
     >
       <video
         muted
         playsInline
-        preload="metadata"
+        preload={start > 0 ? 'auto' : 'metadata'}
+        style={pending ? { visibility: 'hidden' } : undefined}
         ref={sim ? back : front}
         src={media(id + (sim ? '-sim' : ''), 'mp4')}
         poster={media(id + (sim ? '-sim' : ''))}
@@ -154,7 +176,8 @@ export function Player({
                 setTime(duration)
               }
         }
-        onLoadedMetadata={sim ? undefined : (e) => setDuration(e.currentTarget.duration)}
+        onLoadedMetadata={(e) => prepare(e.currentTarget)}
+        onSeeked={pending ? (e) => preparedFrame(e.currentTarget) : undefined}
       />
       {!blend && (!wipe || (sim ? percent < 69 : percent > 31)) && (
         <span>{sim ? 'Simulation' : 'Real world'}</span>
@@ -165,6 +188,8 @@ export function Player({
     <div
       ref={player}
       className={'player panel' + (full ? ' full' : '') + (!paired ? ' single' : '')}
+      inert={pending && !error}
+      aria-busy={pending && !error}
       onKeyDown={(e) => {
         if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return
         if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
@@ -216,7 +241,11 @@ export function Player({
         </div>
       )}
       <div className="recording">
-        <div ref={stage} className={'stage ' + mode}>
+        <div
+          ref={stage}
+          className={'stage ' + mode}
+          style={start > 0 ? { backgroundColor: 'var(--surface)' } : undefined}
+        >
           {view(false)}
           {paired && view(true)}
           {wipe && (
@@ -247,7 +276,7 @@ export function Player({
               aria-label={playing ? 'Pause footage' : 'Play footage'}
               onClick={toggle}
             >
-              {!playing && !blend && (!paired || !time) && (
+              {!pending && !playing && !blend && (!paired || !time) && (
                 <span>
                   <Play size={21} fill="currentColor" />
                 </span>
@@ -287,13 +316,13 @@ export function Player({
           type="range"
           aria-label="Seek video"
           min="0"
-          max={duration || 1}
+          max={duration || start || 1}
           step="any"
           value={time}
           style={{
             background:
               'linear-gradient(to right, var(--orange) ' +
-              (time / (duration || 1)) * 100 +
+              (time / (duration || start || 1)) * 100 +
               '%, #ccd1d7 0)',
           }}
           onChange={(e) => seek(+e.target.value)}
@@ -380,16 +409,27 @@ export function Replay() {
     </section>
   )
 }
-export function Modal({ task, close }: { task: Task | null; close: () => void }) {
+export function Modal({
+  task,
+  seconds,
+  close,
+}: {
+  task: Task | null
+  seconds?: number
+  close: () => void
+}) {
   const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
+  const paired = !task || (seconds !== undefined && task.id === 'fr3-duo-01')
+  useLayoutEffect(() => {
     const el = ref.current!
+    const trigger = document.activeElement
     el.showModal()
     const old = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     return () => {
       document.body.style.overflow = old
       el.close()
+      if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus({ preventScroll: true })
     }
   }, [])
   return (
@@ -403,14 +443,14 @@ export function Modal({ task, close }: { task: Task | null; close: () => void })
     >
       <div className="dialog-body">
         <div className="heading">
-          <h3>{task ? task.name + ' · Work video' : 'Dual-arm handoff'}</h3>
+          <h3>{paired ? pairs[0].name : task.name + ' · Work video'}</h3>
           <button className="icon" onClick={close} aria-label="Close">
             <X size={21} />
           </button>
         </div>
-        <Player id={task?.id ?? pairs[0].id} paired={!task} auto />
+        <Player id={task?.id ?? pairs[0].id} paired={paired} auto start={seconds} />
         <p className="fine">
-          {task
+          {!paired
             ? task.id === 'AGI-TABLE'
               ? 'The first 30 seconds of the Work recording.'
               : 'Work demonstration from the task archive. It is separate from the submitted reconstructions.'

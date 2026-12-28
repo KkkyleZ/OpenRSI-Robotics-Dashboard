@@ -11,7 +11,7 @@ This public, noncommercial research preview uses archived scores and representat
 
 ## Work video and render provenance
 
-Each task uses a representative archive Work clip. These illustrations are independent of the particular round selected on the chart. Sources are resolved from the [Work collection](https://huggingface.co/datasets/Embodied-RSI/OpenRSI-Real2Sim/tree/2c9808c7083bebbdc6d27ae260cc21d9a0d0ca40) and its task provenance records. Video is muted. MP4s were remuxed or transcoded to H.264 at up to 30 fps, without original metadata. Thumbnails are extracted frames.
+Each task uses a representative archive Work clip. These illustrations are independent of the particular round selected on the chart. Sources are resolved from the [Work collection](https://huggingface.co/datasets/Embodied-RSI/OpenRSI-Real2Sim/tree/2c9808c7083bebbdc6d27ae260cc21d9a0d0ca40) and its task provenance records. Video is muted. MP4s were remuxed or transcoded to H.264 at up to 30 fps, without original metadata. Thumbnails are extracted frames. The gallery strips show the midpoint of each tenth of the published MP4, resized and center-cropped for preview. A strip describes one recording. Its ten moments do not represent ten episodes or submissions. The full player preserves the recorded framing. Hardware and object filters describe the workstation and primary manipulated object for each demonstration.
 
 | Tasks | Upstream | Terms |
 | --- | --- | --- |
@@ -26,6 +26,8 @@ Each task uses a representative archive Work clip. These illustrations are indep
 The FR3 simulation is the archived HD head-camera Warp replay from revision dfdd18e. G004 uses the archived Module 2 candidate 17c9d31e. Their corresponding Work videos have the same frame counts and 30 fps. They are examples of reconstruction, with no mapping to any scored submission or evidence of task success. See [FR3](public/credits/NOTICE), [Apache-2.0](public/credits/LICENSE.fr3) and [G004](public/credits/G004-NOTICE) notices.
 
 ## Design and sound
+
+The rotating task selector was inspired by the [RUA-R1 task gallery](https://rua-r1.github.io/tasks.html#rollouts-robodojo-03). It uses the Work clips listed above.
 
 The four headers use original AI-generated editorial illustrations. They show the research themes and are separate from the recorded evidence. The Real2Sim cover switches on request to the same archived handoff footage as Replay studio. The animated cube outline, leader lines and particle cloud belong to the cover artwork. Video bookmarks and opacity controls are viewing aids. Interface sounds are opt-in. The CC0 effects are from Freesound, [Wooden Click by BenjaminNelan](https://freesound.org/people/BenjaminNelan/sounds/321083/) [Button Click / Selection by aphom000](https://freesound.org/people/aphom000/sounds/623175/), and [whoosh_short_mid by DJT4NN3R](https://freesound.org/people/DJT4NN3R/sounds/449996/) (trimmed and level adjusted).
 

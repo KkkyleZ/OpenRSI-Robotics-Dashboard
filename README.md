@@ -1,6 +1,6 @@
 # OpenRSI Robotics
 
-[**Open the live dashboard**](https://openrsi.foundation/robotics/) · [Watch the motion tour](https://github.com/OpenRSI-Foundation/OpenRSI-Robotics-Dashboard/releases/download/v0.3.0/OpenRSI-Daylight.mp4) · [Download the interactive dashboard](https://github.com/OpenRSI-Foundation/OpenRSI-Robotics-Dashboard/releases/download/v0.3.0/OpenRSI-Robotics.html) · [Task protocols](PROTOCOLS.md) · [Data and credits](SOURCES.md)
+[**Open the live dashboard**](https://openrsi.foundation/robotics/) · [Watch the gallery tour](https://github.com/OpenRSI-Foundation/OpenRSI-Robotics-Dashboard/releases/download/v0.4.0/OpenRSI-Gallery.mp4) · [Download the interactive dashboard](https://github.com/OpenRSI-Foundation/OpenRSI-Robotics-Dashboard/releases/download/v0.4.0/OpenRSI-Robotics.html) · [Task protocols](PROTOCOLS.md) · [Data and credits](SOURCES.md)
 
 Open the downloaded HTML in a desktop browser. The file includes the interface, video, fonts and sounds. It runs offline. This is a research preview using archived results. The final benchmark cohort is still open.
 
@@ -9,6 +9,16 @@ Open the downloaded HTML in a desktop browser. The file includes the interface, 
 ## Cover animation
 
 The cover scans between editorial artwork and an interactive particle illustration. Move the pointer over the particles, pause mid-scan, or choose **Studio** or **Particles**. Select the orange cube or **Handoff** to play a synchronized loop from 8.2 to 17.2 seconds of the real and simulated handoff. Select the same mode again to return, or use the circular arrow to replay the scan. Turn on the sound icon for interface cues. The cover uses stylized depth and contains no measured point clouds. Browser motion preferences and a non-WebGL fallback are supported.
+
+## [Task gallery](https://openrsi.foundation/robotics/?v=0.4.0#gallery)
+
+Each ring shows ten moments in one Work clip. Drag horizontally to rotate the rings. Select a row to expand it, hover to preview, or click the front tile to open the video at that time. On a keyboard, use left and right to change the moment and up and down to select a task. On a phone, tap a ring or use the task selector.
+
+Combine arm count, end effector and object type. Arm count describes the robot station. The object tag refers to what the robot manipulates. For instance, the towel is deformable, while the bed in the room cleanup scene is part of the setting. Searching also matches the robot model or task ID.
+
+[![Ten rings of recorded task footage in the Real2Sim gallery](docs/gallery.png)](https://openrsi.foundation/robotics/?v=0.4.0#gallery)
+
+**View scores** takes you to the selected task in Run explorer. G518 appears once in the gallery and has two separate runs. Use the archive menu to compare them. Table reset (AGI-TABLE) appears as Robot response in its run because only motion response was measured.
 
 ## A short tour
 
@@ -29,6 +39,7 @@ npm run dev
 npm run build
 npm run check
 npm run check:motion
+npm run check:gallery
 ```
 
 - `dist/index.html` is the static web entry. Serve it with the adjacent assets.
@@ -41,6 +52,8 @@ The frontend is read-only. It has no backend, API keys, analytics or simulator d
 ## Updating the preview
 
 Keep batches separate when the verifier or agent changes. Add an archive under `src/data` and register it in `src/archive.ts`. Each task has an ordered list of rounds. Only valid scores contribute to a best-so-far curve. Keep failed submissions in order with null scores. Add licensed Work posters and videos under `public/media`, with one filename stem per task ID. Pair a reconstruction only when its recording and timing have been checked. Update the documentation, browser checks and credits with the new cohort.
+
+For a new batch, add the archive key to `scripts/gallery-posters.mjs` and the hardware and object labels to `src/catalog.ts`. Run `node scripts/gallery-posters.mjs` with FFmpeg and ffprobe installed to extract the ten midpoint thumbnails from each public Work clip and record its duration. Review the gallery checks if the task count changes.
 
 This repository contains noncommercial and share-alike source material. Check the terms for each asset before reuse. The dataset contains no private Dev recordings. See [SOURCES.md](SOURCES.md) for measurement boundaries and attribution.
 

@@ -442,6 +442,7 @@ export function Explorer({
               <button
                 key={t.id}
                 className="task"
+                data-id={t.id}
                 style={{ animationDelay: i * 52 + 'ms' }}
                 aria-pressed={task.id === t.id}
                 onClick={() => {

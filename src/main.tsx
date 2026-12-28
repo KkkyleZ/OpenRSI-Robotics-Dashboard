@@ -9,7 +9,9 @@ import { Explorer } from './Explorer'
 import { Replay, Modal } from './Replay'
 import { Other } from './Other'
 import './style.css'
+import { Gallery } from './Gallery'
 import './motion.css'
+import './gallery.css'
 
 function Brand() {
   return (
@@ -202,11 +204,19 @@ function route() {
 }
 function App() {
   const [{ track, run, task }, setRoute] = useState(route)
-  const [modal, setModal] = useState<Task | null | false>(false)
+  const [modal, setModal] = useState<{ task: Task | null; seconds?: number } | null>(null)
   useEffect(() => {
+    const locateGallery = () => {
+      if (location.hash === '#gallery')
+        requestAnimationFrame(() =>
+          document.getElementById('gallery')?.scrollIntoView({ block: 'start', behavior: 'instant' }),
+        )
+    }
+    locateGallery()
     const onChange = () => {
+      locateGallery()
       setRoute(route())
-      setModal(false)
+      setModal(null)
     }
     window.addEventListener('hashchange', onChange)
     return () => window.removeEventListener('hashchange', onChange)
@@ -221,16 +231,17 @@ function App() {
     <div id="top">
       <Header track={track} />
       <main>
-        <Hero key={track} track={track} watch={() => setModal(null)} />
+        <Hero key={track} track={track} watch={() => setModal({ task: null })} />
         <div className="wrap">
           {track === 'real2sim' ? (
             <>
+              <Gallery task={task} pick={pick} watch={(task, seconds) => setModal({ task, seconds })} />
               <Explorer
                 run={run}
                 task={task}
                 choose={pick}
                 select={(r) => pick(r.tasks.find((t) => t.id === task.id)?.id ?? r.tasks[0].id, r.id)}
-                watch={setModal}
+                watch={(task, seconds?: number) => setModal({ task, seconds })}
               />
               <Replay />
               <Method />
@@ -256,7 +267,7 @@ function App() {
           </button>
         </div>
       </footer>
-      {modal !== false && <Modal task={modal} close={() => setModal(false)} />}
+      {modal && <Modal {...modal} close={() => setModal(null)} />}
     </div>
   )
 }
