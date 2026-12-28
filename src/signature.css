@@ -1,0 +1,114 @@
+/* Real2Sim wordmark. Keep the actual digit in the heading for copy and search. */
+.real2sim h1 {
+  letter-spacing: -0.071em;
+  font-weight: 505;
+}
+.turn {
+  position: relative;
+  color: transparent;
+  width: 0.65em;
+}
+.numeral {
+  position: absolute;
+  left: 0.056em;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0.605em;
+  height: auto;
+  color: #f0520a;
+}
+.numeral .pulse {
+  stroke-dasharray: 9 115;
+  stroke-dashoffset: var(--pulse, -104);
+  opacity: 0.65;
+}
+@media (forced-colors: active) {
+  .numeral {
+    display: none;
+  }
+  .turn {
+    color: CanvasText;
+  }
+}
+@media (max-width: 700px) {
+  .real2sim h1 {
+    font-size: min(19vw, 99px);
+  }
+  .numeral path:not(.pulse) {
+    stroke-width: 3.7;
+  }
+}
+.real2sim .intro p {
+  text-wrap: balance;
+}
+.hero .primary {
+  border-radius: 6px;
+}
+.section-mark {
+  display: inline-block;
+  width: 1.06em;
+  height: 0.91em;
+  vertical-align: -0.067em;
+  margin-right: 0.36em;
+  color: #ee570c;
+}
+.section-mark path {
+  transition: transform 0.5s cubic-bezier(0.17, 0.81, 0.21, 1);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .gallery-title:hover .gallery-mark path:nth-child(-n + 3) {
+    transform: translateX(-2px);
+  }
+  .gallery-title:hover .gallery-mark path:nth-child(n + 4) {
+    transform: translateX(2px);
+  }
+  .heading:hover .curves-mark path:nth-child(-n + 3) {
+    transform: translateY(2px);
+  }
+  .heading:hover .curves-mark path:nth-child(n + 4) {
+    transform: translateY(-2px);
+  }
+  .heading:hover .replay-mark path {
+    transform: translateX(2px);
+  }
+}
+@media (max-width: 560px) {
+  .section-mark {
+    width: 0.92em;
+    margin-right: 0.28em;
+  }
+}
+@media (max-width: 370px) {
+  .section-mark {
+    display: none;
+  }
+}
+/* The same drafting pass touches the simulated half of the wordmark. */
+@supports (background-clip: text) {
+  .real2sim h1 [data-projection] {
+    position: relative;
+    --letter-start: 0em;
+  }
+  .real2sim h1 [data-projection='i'] {
+    --letter-start: 0.61em;
+  }
+  .real2sim h1 [data-projection='m'] {
+    --letter-start: 0.81em;
+  }
+  .real2sim h1 [data-projection]:after {
+    content: attr(data-projection);
+    position: absolute;
+    inset: 0;
+    color: transparent;
+    background: repeating-linear-gradient(122deg, #e7f3fb 0 2px, #5687ac 2.3px 3.1px);
+    background-clip: text;
+    -webkit-text-stroke: 0.014em #203e58;
+    clip-path: inset(0 calc(100% + var(--letter-start) - var(--drawing, 0) * 1.72em) 0 0);
+    pointer-events: none;
+  }
+}
+@media (forced-colors: active) {
+  .real2sim h1 [data-projection]:after {
+    display: none;
+  }
+}

@@ -49,6 +49,11 @@ export function Scan({ art }: { art: string }) {
     let field: ReturnType<typeof createField> = null
     const pointer = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5, force: 0, on: 0 }
     function paint() {
+      if (art === 'hero') {
+        const position = part
+        section.style.setProperty('--pulse', String(14 - 118 * position))
+        section.style.setProperty('--drawing', String(sheet * (1 - lettering)))
+      }
       const boundary = 0.047 + 1.055 * part
       const beam = ease((boundary - 0.055) * 7) * ease((1.03 - boundary) * 8)
       container.style.setProperty('--sheet', String(sheet))

@@ -1,22 +1,22 @@
 # OpenRSI Robotics
 
-[**Open the live dashboard**](https://openrsi.foundation/robotics/?v=0.6.0) · [Watch the motion tour](https://github.com/OpenRSI-Foundation/OpenRSI-Robotics-Dashboard/releases/download/v0.6.0/OpenRSI-Robotics.mp4) · [Download the interactive dashboard](https://github.com/OpenRSI-Foundation/OpenRSI-Robotics-Dashboard/releases/download/v0.6.0/OpenRSI-Robotics.html) · [Task protocols](PROTOCOLS.md) · [Data and credits](SOURCES.md)
+[**Open the live dashboard**](https://openrsi.foundation/robotics/?v=0.8.0) · [Watch the motion tour](https://github.com/OpenRSI-Foundation/OpenRSI-Robotics-Dashboard/releases/download/v0.8.0/OpenRSI-Robotics.mp4) · [Download the interactive dashboard](https://github.com/OpenRSI-Foundation/OpenRSI-Robotics-Dashboard/releases/download/v0.8.0/OpenRSI-Robotics.html) · [Task protocols](PROTOCOLS.md) · [Data and credits](SOURCES.md)
 
 Open the downloaded HTML in a desktop browser. The file includes the interface, video, fonts and sounds. It runs offline. This is a research preview using archived results. The final benchmark cohort is still open.
 
-[![Real2Sim dashboard showing blueprint and studio illustration modes](docs/preview.png)](https://openrsi.foundation/robotics/?v=0.6.0)
+[![Real2Sim dashboard showing blueprint and studio illustration modes](docs/preview.png)](https://openrsi.foundation/robotics/?v=0.8.0)
 
 ## Cover animation
 
-The cover moves from particles to studio artwork, a technical drawing and a field of type. The small circular control pauses or resumes the sequence. Select the orange cube to see a synchronized loop of the real handoff and simulation. The cover effects are illustrative. The site respects reduced motion, with a simpler scan on devices without WebGL 2.
+The five orange lines in the numeral follow the cover scan. A drafting pass sweeps across the letters in Sim in time with the arms. The cover moves from particles to studio artwork, a technical drawing and a field of type. The small circular control pauses or resumes the sequence. Select the orange cube to see a synchronized loop of the real handoff and simulation. The cover effects are illustrative. The site respects reduced motion, with a simpler scan on devices without WebGL 2.
 
-## [Task gallery](https://openrsi.foundation/robotics/?v=0.6.0#gallery)
+## [Task gallery](https://openrsi.foundation/robotics/?v=0.8.0#gallery)
 
 Each ring shows ten moments in one Work clip. The gallery turns continuously while visible. Drag horizontally to rotate the rings. Selecting a moment holds it for a few seconds before rotation resumes. **Pause** holds the current view. With reduced motion enabled, select **Rotate** to start it. Select a row for a larger preview on desktop, hover over a moment, or click the front tile to open the video at that time. On a keyboard, use left and right to change the moment and up and down to select a task. On a phone, tap a ring or use the task selector.
 
 Open **Filters** to search or combine arm count, end effector and object type. Arm count describes the robot station. The object tag refers to what the robot manipulates. For instance, the towel is deformable, while the bed in the room cleanup scene is part of the setting. Searching also matches the robot model or task ID.
 
-[![Ten rings of recorded task footage in the Real2Sim gallery](docs/gallery.png)](https://openrsi.foundation/robotics/?v=0.6.0#gallery)
+[![Ten rings of recorded task footage in the Real2Sim gallery](docs/gallery.png)](https://openrsi.foundation/robotics/?v=0.8.0#gallery)
 
 **View scores** takes you to the selected task in Run explorer. G518 appears once in the gallery and has two separate runs. Use the archive menu to compare them. Table reset (AGI-TABLE) appears as Robot response in its run because only motion response was measured.
 
@@ -59,6 +59,6 @@ This repository contains noncommercial and share-alike source material. Check th
 
 ## Publishing
 
-The public site lives at [openrsi.foundation/robotics](https://openrsi.foundation/robotics/?v=0.6.0). Its [Pages repository](https://github.com/OpenRSI-Foundation/robotics) contains the web distribution. The source, offline build workflow and archive notes live here.
+The public site lives at [openrsi.foundation/robotics](https://openrsi.foundation/robotics/?v=0.8.0). Its [Pages repository](https://github.com/OpenRSI-Foundation/robotics) contains the web distribution. The source, offline build workflow and archive notes live here.
 
 After reviewing content and pushing main, a maintainer with write access to the Pages repository can run `npm run deploy:pages`. This builds and checks the viewer, then pushes an allowlisted static site to the Pages repository. The offline HTML downloads and the source checkout stay out of the web distribution. Verify the live URL after the Pages build with `URL=https://openrsi.foundation/robotics/ npm run check`.

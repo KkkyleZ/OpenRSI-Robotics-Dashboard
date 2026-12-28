@@ -1,3 +1,5 @@
+import { TransferNumeral } from './Signature'
+import './signature.css'
 import { asset } from './assets'
 import { useState, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -12,6 +14,7 @@ import './style.css'
 import { Gallery } from './Gallery'
 import './motion.css'
 import './gallery.css'
+import './signature.css'
 
 function Brand() {
   return (
@@ -118,8 +121,15 @@ function Hero({ track, watch }: { track: Track; watch: () => void }) {
           </div>
           <h1 aria-label={t.title}>
             {Array.from(t.title).map((letter, i) => (
-              <span aria-hidden="true" key={i} style={{ animationDelay: 70 + i * 34 + 'ms' }}>
+              <span
+                data-projection={real && i > 4 ? letter : undefined}
+                className={real && i === 4 ? 'turn' : undefined}
+                aria-hidden="true"
+                key={i}
+                style={{ animationDelay: 70 + i * 34 + 'ms' }}
+              >
                 {letter}
+                {real && i === 4 && <TransferNumeral />}
               </span>
             ))}
           </h1>

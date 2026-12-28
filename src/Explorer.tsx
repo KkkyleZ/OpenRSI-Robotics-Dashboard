@@ -1,3 +1,4 @@
+import { SectionMark } from './Signature'
 import { useEffect, useRef, useState } from 'react'
 import {
   ChevronDown,
@@ -411,7 +412,10 @@ export function Explorer({
   return (
     <section className="section" id="explorer">
       <div className="heading">
-        <h2>Run explorer</h2>
+        <h2>
+          <SectionMark kind="curves" />
+          Run explorer
+        </h2>
         <span className="archive">Archive · {run.id === 'dec19' ? 'Ladder2' : 'P8'}</span>
         <div className="controls">
           <RunMenu current={run} select={select} />

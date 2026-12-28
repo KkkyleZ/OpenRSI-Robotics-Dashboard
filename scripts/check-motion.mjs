@@ -43,6 +43,10 @@ try {
     await checkCut(
       () => parseFloat(document.querySelector('.plate').style.getPropertyValue('--sheet')) > 0.95,
     )
+    assert(
+      await page.locator('.hero').evaluate((el) => Number(el.style.getPropertyValue('--drawing')) > 0.8),
+    )
+    assert.equal(await page.locator('.numeral .pulse').count(), 5)
     if (!fallback)
       await checkCut(
         () => parseFloat(document.querySelector('.plate').style.getPropertyValue('--type')) > 0.95,

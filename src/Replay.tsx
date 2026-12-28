@@ -1,3 +1,4 @@
+import { SectionMark } from './Signature'
 import { memo, useRef, useState, useEffect, useLayoutEffect } from 'react'
 import {
   Columns2,
@@ -442,7 +443,10 @@ export function Replay() {
   return (
     <section className="section" id="replay">
       <div className="heading">
-        <h2>Replay studio</h2>
+        <h2>
+          <SectionMark kind="replay" />
+          Replay studio
+        </h2>
         <div className="switcher">
           {pairs.map((p) => (
             <button

@@ -1,3 +1,4 @@
+import { SectionMark } from './Signature'
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import {
   ArrowDown,
@@ -611,7 +612,10 @@ export function Gallery({ task, pick, watch }: GalleryProps) {
   return (
     <section className="section gallery" id="gallery">
       <div className="gallery-title">
-        <h2>Task gallery</h2>
+        <h2>
+          <SectionMark kind="gallery" />
+          Task gallery
+        </h2>
         <span className="gallery-count" role="status">
           {rows.length} {rows.length === 1 ? 'task' : 'tasks'}
         </span>
