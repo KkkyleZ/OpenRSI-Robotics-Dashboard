@@ -506,6 +506,25 @@ try {
     if (ratio > 1.3)
       assert(boxes[1].top >= boxes[0].bottom && boxes[0].width > 300, 'A wide pair does not stack')
     assert(await onScreen('#replay .switcher button, #replay .player-bar > *, #replay .time-cue'))
+    // The bookmarks left on a phone do not touch, and the one the pair opens on is among them.
+    const spots = await marks.evaluateAll((list) =>
+      list
+        .filter((el) => el.offsetParent)
+        .map((el) => {
+          const box = el.getBoundingClientRect()
+          return [el.dataset.label, box.left + box.width / 2]
+        }),
+    )
+    assert(
+      spots.every(([, x], i) => i === 0 || x - spots[i - 1][1] >= 20),
+      'Bookmarks touch on a phone on ' + d.id,
+    )
+    const opened = cues.find(([frame]) => frame === start)
+    if (opened)
+      assert(
+        spots.some(([label]) => label === opened[1]),
+        'The opening bookmark is gone',
+      )
   }
   // A pair without a picture size is still square and opens side by side on its first frame.
   const plain = replayPairs.find((d) => !d.pair.width)

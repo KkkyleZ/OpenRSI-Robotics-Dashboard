@@ -75,6 +75,16 @@ const Filmstrip = memo(function Filmstrip() {
     </div>
   )
 })
+// On a phone a bookmark closer to a kept one than this share of the clip would touch it.
+// Those are left out there, the opening bookmark first in line to stay.
+function crowd(cues: [number, string][], frames: number, keep?: number) {
+  const kept: number[] = []
+  const out = new Set<number>()
+  for (const [index] of [...cues].sort((a, b) => +(b[0] === keep) - +(a[0] === keep)))
+    if (kept.some((k) => Math.abs(k - index) < 0.065 * frames)) out.add(index)
+    else kept.push(index)
+  return out
+}
 function TimeRuler({
   paired,
   sheet,
@@ -84,6 +94,7 @@ function TimeRuler({
   duration,
   seek,
   cues,
+  keep,
   jump,
 }: {
   paired: boolean
@@ -96,10 +107,13 @@ function TimeRuler({
   duration: number
   seek: (seconds: number) => void
   cues?: [number, string][]
+  // Frame of the bookmark the pair opens on. It is never the one thinned out.
+  keep?: number
   jump: (frame: number) => void
 }) {
   const preview = useRef<HTMLSpanElement>(null)
   const progress = Math.min(1, time / duration)
+  const crowded = crowd(cues ?? [], duration * fps, keep)
   return (
     <div
       className={'time-ruler' + (paired ? ' paired-time' : '') + (paired && !sheet ? ' bare' : '')}
@@ -160,6 +174,7 @@ function TimeRuler({
           className="time-cue"
           data-label={label}
           data-passed={time >= index / fps}
+          data-tight={crowded.has(index) || undefined}
           key={index}
           aria-label={`Jump to ${label}, frame ${index}`}
           style={{ left: (index / fps / duration) * 100 + '%' }}
@@ -470,6 +485,7 @@ export function Player({
           time={time}
           duration={duration || count / fps || pair?.duration || start || 1}
           cues={count && duration ? cues : undefined}
+          keep={pair?.pair.start}
           seek={seek}
           jump={showFrame}
         />
