@@ -32,6 +32,10 @@ export interface Demo {
     cues?: [frame: number, label: string][]
     // Frame the Replay studio opens the pair on. Without it the pair opens on its first frame.
     start?: number
+    // Comparison view the pair opens in, side by side unless given, and where the wipe
+    // divider starts, in percent of the width from the left.
+    view?: 'side' | 'wipe' | 'blend'
+    divider?: number
     // Sheet of 24 matched frame pairs for the hover preview. See scripts/replay-posters.mjs.
     timeline?: string
   }

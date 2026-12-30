@@ -200,9 +200,9 @@ export function Player({
   const front = useRef<HTMLVideoElement>(null),
     back = useRef<HTMLVideoElement>(null),
     player = useRef<HTMLDivElement>(null)
-  const [mode, setMode] = useState<Mode>('side'),
+  const [mode, setMode] = useState<Mode>(pair?.pair.view ?? 'side'),
     [opacity, setOpacity] = useState(50),
-    [percent, setPercent] = useState(50)
+    [percent, setPercent] = useState(pair?.pair.divider ?? 50)
   const [pending, setPending] = useState(start > 0)
   const prepared = useRef(new Set<HTMLVideoElement>())
   const [time, setTime] = useState(start),
@@ -299,17 +299,13 @@ export function Player({
   const view = (sim: boolean) => (
     <div
       className={'view ' + (sim ? 'sim' : 'real')}
-      style={
-        pending
-          ? {
-              background: still(sim) ? `white url("${still(sim)}") center / contain no-repeat` : 'white',
-            }
-          : blend && sim
-            ? { opacity: opacity / 100 }
-            : wipe && sim
-              ? { clipPath: 'inset(0 0 0 calc(' + percent + '% + var(--offset)))' }
-              : {}
-      }
+      style={{
+        ...(pending && {
+          background: still(sim) ? `white url("${still(sim)}") center / contain no-repeat` : 'white',
+        }),
+        ...(blend && sim && { opacity: opacity / 100 }),
+        ...(wipe && sim && { clipPath: 'inset(0 0 0 calc(' + percent + '% + var(--offset)))' }),
+      }}
     >
       <video
         muted
@@ -508,10 +504,30 @@ export function Player({
 }
 export function Replay() {
   const [pair, setPair] = useState(pairs[0])
+  const section = useRef<HTMLElement>(null)
+  // The opening pair loads its videos and moves to its opening frame only once the studio
+  // comes near the screen. Until then it shows its posters.
+  const [near, setNear] = useState(false)
+  useEffect(() => {
+    const node = section.current
+    if (!node || near) return
+    if (!('IntersectionObserver' in window)) {
+      setNear(true)
+      return
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) setNear(true)
+      },
+      { rootMargin: '800px 0px' },
+    )
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [near])
   if (!pair) return null
   const { frames, fps = 30, cues, start = 0 } = pair.pair
   return (
-    <section className="section" id="replay">
+    <section className="section" id="replay" ref={section}>
       <div className="heading">
         <h2>
           <SectionMark kind="replay" />
@@ -538,7 +554,12 @@ export function Replay() {
           ))}
         </div>
       </div>
-      <Player key={pair.id} id={pair.id} pair={pair} start={start / fps} />
+      <Player
+        key={pair.id + (near ? '' : ' far')}
+        id={pair.id}
+        pair={pair}
+        start={near ? start / fps : 0}
+      />
       <div className="caption">
         <p>{pair.caption}</p>
         {pair.result && <span className="result-tag">{pair.result}</span>}

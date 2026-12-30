@@ -42,6 +42,10 @@ for (const d of demos) {
     for (const frame of [d.pair.start ?? 0, ...(d.pair.cues ?? []).map(([index]) => index)])
       assert(Number.isInteger(frame) && frame >= 0 && frame < d.pair.frames, 'Frame outside ' + d.id)
   assert.equal(!d.pair?.width, !d.pair?.height, 'Half a picture size on ' + d.id)
+  // An opening view is one the player has, and its divider lies inside the picture.
+  assert(['side', 'wipe', 'blend'].includes(d.pair?.view ?? 'side'), 'Unknown view on ' + d.id)
+  const divider = d.pair?.divider ?? 50
+  assert(Number.isInteger(divider) && divider > 0 && divider < 100, 'Divider off the picture on ' + d.id)
 }
 // The Real2Sim archives. What the page counts must follow from these files.
 const read = (name) =>
@@ -102,6 +106,27 @@ try {
     allTasks + ' tasks' + allRecords + ' rounds',
   )
   assert.equal(await page.locator('.proof,.modes,.index-rail').count(), 0)
+  // Replay studio opens on the first pair of the data file. While it is far below the screen
+  // it asks for no more than the header of each video and stays on the first frame.
+  assert.equal(await text('#replay .switcher [aria-pressed=true]'), replayPairs[0].title)
+  assert(
+    await page
+      .locator('#replay .stage video')
+      .evaluateAll(
+        (list) => list.length === 2 && list.every((v) => v.preload === 'metadata' && !v.currentTime),
+      ),
+    'The opening pair loads before the studio is near the screen',
+  )
+  // Scrolled near, the pair loads and moves both videos to its opening frame.
+  await page.locator('#replay').scrollIntoViewIfNeeded()
+  await page.waitForFunction(
+    (t) =>
+      [...document.querySelectorAll('#replay .stage video')].every(
+        (v) => !v.seeking && Math.abs(v.currentTime - t) < 0.001,
+      ),
+    (replayPairs[0].pair.start ?? 0) / (replayPairs[0].pair.fps ?? 30),
+  )
+  await page.evaluate(() => scrollTo(0, 0))
   // The explorer opens on the archive with the most tasks. The heading says whose result the chart shows.
   const menu = page.getByRole('button', { name: /Choose archive/ })
   const archive = async (date) => {
@@ -314,8 +339,12 @@ try {
     replayPairs.map((d) => d.title),
   )
   assert.equal(await page.locator('#replay .demo').count(), clipsOf('real2sim').length)
+  // The two square pairs still open side by side.
+  const choose = (title) =>
+    page.locator('#replay .switcher').getByRole('button', { name: title, exact: true }).click()
   for (const name of ['Dual-arm handoff', 'Ball maze']) {
-    if (name === 'Ball maze') await button(name).click()
+    await choose(name)
+    assert.equal(await page.locator('#replay').getByLabel('Comparison view').inputValue(), 'side')
     const ruler = page.locator('#replay .time-ruler input')
     await ruler.hover()
     await page.locator('#replay .time-preview b').waitFor()
@@ -379,9 +408,16 @@ try {
     const { width, height, frames, fps, start = 0, cues = [] } = d.pair
     const ratio = width / height
     await page.setViewportSize({ width: 1440, height: 940 })
-    await button(d.title).click()
+    await choose(d.title)
     await settled()
     if (d.label) assert.equal(await text('#replay .heading .who'), d.label)
+    // It opens in the view the data file names, with the divider where the file puts it.
+    assert.equal(await view.inputValue(), d.pair.view ?? 'side')
+    if (d.pair.view === 'wipe')
+      assert.equal(
+        await page.getByLabel('Drag comparison divider').getAttribute('aria-valuetext'),
+        (d.pair.divider ?? 50) + '% real world',
+      )
     assert.deepEqual(await stage.evaluateAll((list) => list.map((v) => [v.videoWidth, v.videoHeight])), [
       [width, height],
       [width, height],
@@ -471,13 +507,15 @@ try {
       assert(boxes[1].top >= boxes[0].bottom && boxes[0].width > 300, 'A wide pair does not stack')
     assert(await onScreen('#replay .switcher button, #replay .player-bar > *, #replay .time-cue'))
   }
-  // A pair without a picture size is still square and opens on its first frame.
+  // A pair without a picture size is still square and opens side by side on its first frame.
+  const plain = replayPairs.find((d) => !d.pair.width)
   await page.setViewportSize({ width: 1440, height: 940 })
-  await button(replayPairs[0].title).click()
+  await choose(plain.title)
   await page.waitForFunction(() => document.querySelectorAll('#replay .stage video').length === 2)
   assert((await shapes()).every((shape) => Math.abs(shape - 1) < 0.02))
   assert(await both(0))
-  assert.equal(await page.locator('#replay .heading .who').count(), replayPairs[0].label ? 1 : 0)
+  assert.equal(await view.inputValue(), 'side')
+  assert.equal(await page.locator('#replay .heading .who').count(), plain.label ? 1 : 0)
   await page.setViewportSize({ width: 390, height: 844 })
   const programs = other.dynamic.flatMap((t) => t.programs.map((p) => [t, p]))
   for (const [name, n, who, id] of [
