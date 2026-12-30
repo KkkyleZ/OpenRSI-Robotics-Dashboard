@@ -4,7 +4,7 @@
 
 Open the downloaded HTML in a desktop browser. The file includes the interface, video, fonts and sounds. It runs offline. This is a research preview using archived results. The final benchmark cohort is still open.
 
-[![Real2Sim dashboard showing blueprint and studio illustration modes](docs/preview.png)](https://openrsi.foundation/robotics/?v=0.9.0)
+[![Real2Sim dashboard with the studio cover turning into a blueprint drawing](docs/preview.png)](https://openrsi.foundation/robotics/?v=0.9.0)
 
 ## Cover animation
 
