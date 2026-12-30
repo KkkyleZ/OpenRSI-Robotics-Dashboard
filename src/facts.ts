@@ -10,7 +10,8 @@ export const facts: Record<Track, string[]> = {
     count(unique(runs.flatMap((r) => r.tasks.map((t) => t.id))), 'task'),
     count(
       runs.reduce((n, r) => n + r.tasks.reduce((m, t) => m + t.rounds.length, 0), 0),
-      'submission',
+      // One archive lists valid rounds only, so the total counts rounds, not submissions.
+      'round',
     ),
   ],
   static: [

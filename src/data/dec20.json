@@ -1,0 +1,251 @@
+{
+  "source": "ladder2-21",
+  "date": "2026-12-20",
+  "revision": "8d0e0f4",
+  "reportRevision": "c56719d4",
+  "protocol": "1 Work + 10 Dev, no Test",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "budgetSeconds": 3600,
+  "tasks": [
+    {
+      "id": "G518",
+      "name": "Pipe assembly",
+      "scope": "task",
+      "feedback": "rescored",
+      "note": "Two arms join two pipe bends into a closed loop. Both joints must stay connected after release.",
+      "scores": [
+        0.483333, 0.483333, 0.481667, 0.5, 0.495833, 0.5, 0.475, 0.5, 0.5, 0.5, 0.490833, 0.4875, 0.5,
+        0.5, 0.5, 0.5, 0.5, 0.5, 0.5
+      ]
+    },
+    {
+      "id": "AGI-BED",
+      "name": "Room cleanup",
+      "scope": "task",
+      "feedback": "rescored",
+      "note": "Trash goes into the bin, and two remotes and a pen into the organizer. Items moved out of view or left in the hand do not count.",
+      "scores": [
+        0.0, 0.104717, 0.206417, 0.246833, 0.195833, 0.255, 0.152767, 0.235967, 0.252, 0.231833,
+        0.259833, 0.248167, 0.252833, 0.26, 0.247667, 0.245833, 0.254333, 0.259833, 0.244, 0.252833,
+        0.267, 0.272833, 0.275667, 0.275667, 0.276167, 0.253167, 0.252167, 0.272233, 0.259075, 0.274333,
+        0.273167, 0.267517, 0.268667
+      ]
+    },
+    {
+      "id": "D050",
+      "name": "Screw seating",
+      "scope": "task",
+      "feedback": "rescored",
+      "note": "Scores the visible turning and tightening of the screw only, not thread engagement or final depth.",
+      "scores": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    },
+    {
+      "id": "fr3-duo-01",
+      "name": "Dual-arm handoff",
+      "scope": "task",
+      "feedback": "rescored",
+      "note": "The right gripper lifts a cube and passes it to the left, which must then hold it alone. Dropping it and picking it up again does not count.",
+      "scores": [
+        0.0, 0.0, 0.0, 0.0, 0.1, 0.295, 0.55, 0.59, 0.52, 0.685, 0.615, 0.64, 0.605, 0.55, 0.7, 0.5,
+        0.57, 0.705, 0.655, 0.7, 0.745, 0.665, 0.67, 0.76, 0.745, 0.84, 0.72, 0.8, 0.745, 0.78, 0.77,
+        0.745, 0.85, 0.765, 0.86, 0.895, 0.89, 0.89, 0.9, 0.9, 0.85, 0.845, 0.855, 0.915, 0.895, 0.94,
+        0.94, 0.91, 0.94, 0.87, 0.855, 0.89, 0.93, 0.93, 0.885, 0.8, 0.8
+      ]
+    },
+    {
+      "id": "vega-02",
+      "name": "Coin into a slot",
+      "scope": "task",
+      "feedback": "rescored",
+      "note": "Scores the visible pass of the coin through the slot from above and the release, not whether it stays in the box.",
+      "scores": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    },
+    {
+      "id": "panda-02",
+      "name": "Dishwasher panel press",
+      "scope": "task",
+      "feedback": "native",
+      "note": "Scores where and when the closed gripper presses the panel, and its release. It does not judge which buttons trigger.",
+      "scores": [
+        0.73, 0.6625, 0.745, 0.72, 0.7849999999999999, 0.7250000000000001, 0.8125, 0.815, 0.8025, 0.8025,
+        0.8125, 0.7775, 0.8175, 0.8, 0.8175, 0.7150000000000001, 0.8200000000000001, 0.835, 0.835, 0.835,
+        0.8049999999999999, 0.835, 0.8175, 0.7675, 0.8025, 0.8175, 0.8175, 0.8200000000000001, 0.835,
+        0.835, 0.8049999999999999, 0.8200000000000001, 0.8225, 0.8375, 0.8175, 0.8375, 0.815, 0.8275,
+        0.835, 0.8400000000000001, 0.8375
+      ]
+    },
+    {
+      "id": "D001",
+      "name": "Cup nesting",
+      "scope": "task",
+      "feedback": "rescored",
+      "note": "Five cups nest in order. The check covers how deep each cup sits and whether the stack stays stable after release.",
+      "scores": [0.311667, 0.3158, 0.3284, 0.3253, 0.3284]
+    },
+    {
+      "id": "D027",
+      "name": "Finger-pair toy pickup",
+      "scope": "task",
+      "feedback": "rescored",
+      "note": "The right hand picks up toys with two different finger pairs and places each pair in the basket. All four toys must end up inside.",
+      "scores": [
+        0.174217, 0.18925, 0.207542, 0.195658, 0.189467, 0.200667, 0.186367, 0.236833, 0.241567,
+        0.228617, 0.228083, 0.2406, 0.229208, 0.2325, 0.2406, 0.224942
+      ]
+    },
+    {
+      "id": "D029",
+      "name": "Battery transfer",
+      "scope": "task",
+      "feedback": "rescored",
+      "note": "Scores two pickups, transports and releases in order. Polarity, electrical contact and full seating depth are not scored.",
+      "scores": [
+        0.0825, 0.055, 0.164375, 0.2225, 0.185, 0.21, 0.1775, 0.095125, 0.07, 0.1275, 0.1425, 0.201125,
+        0.1575, 0.214, 0.205, 0.20750000000000002, 0.1975, 0.20500000000000002, 0.19499999999999998,
+        0.15837500000000002, 0.197375, 0.21, 0.1925, 0.25, 0.2075, 0.2525, 0.255, 0.255, 0.2425, 0.25,
+        0.2525, 0.25, 0.255
+      ]
+    },
+    {
+      "id": "D042",
+      "name": "Toy hammer handover",
+      "scope": "task",
+      "feedback": "rescored",
+      "note": "Scores lifting the hammer and the handover in mid-air only. The rest of the demonstration is not judged.",
+      "scores": [
+        0.22, 0.2025, 0.205, 0.215, 0.22, 0.335, 0.415, 0.4175, 0.545, 0.4925, 0.525, 0.5075, 0.505,
+        0.255, 0.5725, 0.575, 0.55, 0.515, 0.575, 0.5675, 0.5275
+      ]
+    },
+    {
+      "id": "G004",
+      "name": "Ball maze",
+      "scope": "task",
+      "feedback": "rescored",
+      "note": "Two arms lift and tilt a board so that the ball rolls into the red target. The ball must move relative to the board.",
+      "scores": [
+        0.0, 0.0, 0.0, 0.0, 0.055, 0.055, 0.0, 0.015, 0.01, 0.08, 0.155, 0.115, 0.155, 0.17, 0.15, 0.145,
+        0.13, 0.11, 0.11, 0.15, 0.12, 0.085, 0.115, 0.16, 0.18, 0.15, 0.18, 0.15, 0.13, 0.125, 0.12,
+        0.125, 0.18, 0.135, 0.205, 0.165, 0.15, 0.095, 0.095, 0.175, 0.115, 0.12, 0.335, 0.31
+      ]
+    },
+    {
+      "id": "G006",
+      "name": "Cabinet assembly",
+      "scope": "task",
+      "feedback": "rescored",
+      "note": "Both doors go into the cabinet, then the top panel. All three parts must stay in place after release.",
+      "scores": [
+        0.038818, 0.085091, 0.085227, 0.091818, 0.088409, 0.105909, 0.113636, 0.113636, 0.111591
+      ]
+    },
+    {
+      "id": "G011",
+      "name": "Stool assembly",
+      "scope": "task",
+      "feedback": "rescored",
+      "note": "Three legs join three different mounts on the upturned seat and must stay connected after release.",
+      "scores": [0.012455, 0.088864, 0.079091, 0.087818, 0.076136, 0.103318, 0.108295, 0.099693]
+    },
+    {
+      "id": "G141",
+      "name": "Test tube insertion",
+      "scope": "task",
+      "feedback": "native",
+      "note": "Three test tubes must reach depth in their holes and stay there. Scored on measured-state replay (K) only.",
+      "scores": [
+        0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+        0.0, 0.0, 0.0, 0.0, 0.0
+      ]
+    },
+    {
+      "id": "L006",
+      "name": "Fridge restock",
+      "scope": "response-only",
+      "feedback": "native",
+      "note": "Scores the motion response of the fixed-base robot only. Grasping, placing and the fridge door are not checked.",
+      "scores": [
+        0.8524398632721035, 0.8514260603517458, 0.8561170795756794, 0.8599855896111432,
+        0.8642712499649422, 0.8644771507199089, 0.8664726399796618, 0.8643030835775153,
+        0.8670343207170572, 0.8670343207170572, 0.8862337754307343, 0.8903847570880501,
+        0.8891045906692343, 0.8902435670926954, 0.8916120626550357, 0.8912647065098435,
+        0.8917680102247311, 0.8904551374562466, 0.8915327041674921, 0.892084825604258, 0.891677844513884,
+        0.8926226266958335, 0.8929227189741141, 0.8929227189741141, 0.8932026244285458,
+        0.8935993814787903, 0.8935971590355873, 0.893708567579965, 0.893735718258214, 0.8933300113497075,
+        0.8937710626311659, 0.8937710626311659, 0.8939738878133817, 0.8942779301033996,
+        0.8944476409981528, 0.8944780726327944, 0.8944780726327944, 0.8944780726327944,
+        0.8944780726327944
+      ]
+    },
+    {
+      "id": "N001",
+      "name": "Bottle return and restock",
+      "scope": "task",
+      "feedback": "rescored",
+      "note": "An empty bottle goes back to the cart and a new one of the same kind fills the gap. The slot must be right and the fridge door closed.",
+      "scores": [
+        0.247143, 0.238571, 0.258571, 0.255714, 0.25, 0.263929, 0.262857, 0.090357, 0.253214, 0.239286,
+        0.265357, 0.261071, 0.236786, 0.255357, 0.265, 0.256786, 0.277143, 0.2775, 0.278929, 0.279286,
+        0.275, 0.278214, 0.281429, 0.265714
+      ]
+    },
+    {
+      "id": "N005",
+      "name": "Restock toiletries",
+      "scope": "task",
+      "feedback": "rescored",
+      "note": "A pack of soap moves from the cart to the empty slot of the tray at the sink and is released there.",
+      "scores": [
+        0.035833, 0.0, 0.059167, 0.085, 0.083333, 0.091667, 0.075, 0.083333, 0.091667, 0.1, 0.091667,
+        0.091667, 0.1425, 0.215833, 0.250833, 0.133333, 0.211667, 0.215, 0.235833, 0.258333, 0.2275,
+        0.235, 0.245, 0.271667, 0.25, 0.255833, 0.170833, 0.259167, 0.249167, 0.275, 0.251667, 0.271667,
+        0.250833, 0.239167, 0.274167, 0.276667, 0.2625, 0.274167, 0.265, 0.256667, 0.2575, 0.274167,
+        0.2775, 0.256667, 0.271458, 0.276667, 0.275833, 0.24525, 0.28, 0.259167, 0.276667
+      ]
+    },
+    {
+      "id": "R38025",
+      "name": "Bottle cap turn",
+      "scope": "task",
+      "feedback": "rescored",
+      "note": "Scores gripping the cap, the turn and the release. It does not judge thread engagement or whether the cap comes off.",
+      "scores": [
+        0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.008, 0.1185, 0.1305, 0.045, 0.074,
+        0.12275, 0.132, 0.20525, 0.1735, 0.172, 0.20525, 0.252, 0.42875, 0.3975, 0.3825, 0.3815, 0.335,
+        0.39525, 0.344, 0.357, 0.42875, 0.2295, 0.42075, 0.47375, 0.49075, 0.466, 0.5205, 0.516, 0.4845,
+        0.5205, 0.5205, 0.61, 0.62, 0.5805, 0.615, 0.6155, 0.58325, 0.6065, 0.605, 0.6, 0.62, 0.5805
+      ]
+    },
+    {
+      "id": "R44530",
+      "name": "Paper towel tear",
+      "scope": "task",
+      "feedback": "native",
+      "note": "Scores the sheet visibly separating from the roll and being carried away. It cannot confirm that exactly one sheet came off.",
+      "scores": [
+        0.0, 0.0, 0.06, 0.045, 0.095, 0.0, 0.01, 0.0, 0.0, 0.1, 0.095, 0.1, 0.00475, 0.095, 0.01, 0.095,
+        0.1, 0.0, 0.1, 0.1, 0.0, 0.1, 0.1
+      ]
+    },
+    {
+      "id": "panda-09",
+      "name": "Lamp assembly",
+      "scope": "task",
+      "feedback": "rescored",
+      "note": "The bulb goes into the base, then the shade goes on. Both must stay in place after release.",
+      "scores": [
+        0.037393, 0.05, 0.126696, 0.081625, 0.086321, 0.130786, 0.130911, 0.136536, 0.127679, 0.15,
+        0.143893, 0.0, 0.098232, 0.151589
+      ]
+    },
+    {
+      "id": "vega-06",
+      "name": "Toy track joining",
+      "scope": "task",
+      "feedback": "rescored",
+      "note": "Scores the visible mating of two connectors and the release, not press-in depth or pull strength.",
+      "scores": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.005, 0.005, 0.0]
+    }
+  ]
+}

@@ -892,3 +892,65 @@
     opacity: 1;
   }
 }
+
+/* An archive's caveat stays visible above its scores. */
+.archive-note {
+  margin: -8px 0 18px;
+  padding: 0;
+  border: 0;
+  max-width: 96ch;
+  color: var(--muted);
+  font-size: 13px;
+}
+.archive-note svg {
+  flex: none;
+  color: var(--rust);
+}
+.task img.no-clip {
+  opacity: 1;
+}
+/* A long archive scrolls its tasks inside the panel, at the height the chart sets. */
+@media (min-width: 831px) {
+  .task-panel[data-long='true'] {
+    height: 0;
+    min-height: 100%;
+  }
+  [data-long='true'] .task-list {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+  .workbench [data-long='true'] .task {
+    flex: 0 0 auto;
+    min-height: 66px;
+  }
+}
+@media (min-width: 701px) and (max-width: 830px) {
+  [data-long='true'] .task-list {
+    grid-auto-rows: max-content;
+    max-height: 372px;
+  }
+}
+@media (min-width: 701px) {
+  .task-panel[data-long='true'] {
+    position: relative;
+  }
+  [data-long='true'] .task-list {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #ccd0d6 transparent;
+  }
+  .task-panel[data-long='true']:after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 44px;
+    background: linear-gradient(#fff0, #fff 90%);
+    opacity: 0;
+    transition: opacity 0.2s;
+    pointer-events: none;
+  }
+  .task-panel[data-long='true'][data-more='true']:after {
+    opacity: 1;
+  }
+}

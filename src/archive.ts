@@ -1,5 +1,6 @@
 import { asset } from './assets'
 import legacy from './data/dec19.json'
+import wide from './data/dec20.json'
 import p8 from './data/dec27.json'
 
 export const dashboard = 'https://github.com/OpenRSI-Foundation/OpenRSI-Robotics-Dashboard'
@@ -82,6 +83,10 @@ export interface Run {
   model: string
   // The archive reports Look and keeps a physical log next to each score.
   look: boolean
+  // What one entry of a task is: every submission, or only the rounds with a valid score.
+  unit: string
+  // The archive line is a caveat about how its scores came about. It stays visible.
+  flagged?: boolean
   tasks: Task[]
   source: string
 }
@@ -127,10 +132,35 @@ const archives: Run[] = [
     recorded: legacy.date,
     model: 'GPT-6.3 Astra · High',
     look: false,
+    unit: 'submission',
     source: dashboard + '/blob/main/src/data/dec19.json',
     tasks: legacy.tasks.map((t) => ({
       ...t,
       name: t.id === 'fr3-duo-01' ? 'Dual-arm handoff' : t.name,
+      response: t.scope === 'response-only',
+      rounds: t.scores.map((score) => ({ score, physical: score, look: null, status: 'completed' })),
+    })),
+  },
+  {
+    id: 'dec20',
+    label: 'Ladder2-' + wide.tasks.length,
+    short: 'Ladder2-' + wide.tasks.length,
+    about:
+      'For ' +
+      wide.tasks.filter((t) => t.feedback === 'rescored').length +
+      ' of ' +
+      wide.tasks.length +
+      ' tasks the agent saw extra process feedback while searching, and each round was rescored afterwards.',
+    date: 'Dec 20, 2026',
+    recorded: wide.date,
+    model: 'GPT-6.3 Astra · High',
+    look: false,
+    // The archive lists rounds with a valid score only. Other submissions are not in it.
+    unit: 'valid round',
+    flagged: true,
+    source: dashboard + '/blob/main/src/data/dec20.json',
+    tasks: wide.tasks.map((t) => ({
+      ...t,
       response: t.scope === 'response-only',
       rounds: t.scores.map((score) => ({ score, physical: score, look: null, status: 'completed' })),
     })),
@@ -144,6 +174,7 @@ const archives: Run[] = [
     recorded: p8.utc,
     model: 'GPT-6.3 Astra · Max',
     look: true,
+    unit: 'submission',
     source: dashboard + '/blob/main/src/data/dec27.json',
     tasks: p8.tasks.map((t) => ({
       ...t,
@@ -153,10 +184,12 @@ const archives: Run[] = [
     })),
   },
 ]
-// Newest first. The first archive is the one the explorer opens on.
+// Newest first, as the date menu lists them.
 export const runs = archives
   .map((run) => ({ ...run, tasks: ordered(run.tasks) }))
   .sort((a, b) => b.recorded.localeCompare(a.recorded))
+// The explorer opens on the archive that covers the most tasks. The newer one wins a tie.
+export const opening = runs.reduce((most, run) => (run.tasks.length > most.tasks.length ? run : most))
 export const media = (id: string, ext = 'jpg') => asset('./media/' + id + '.' + ext)
 export const bestOf = (values: (number | null)[]) => {
   const valid = values.filter(present)

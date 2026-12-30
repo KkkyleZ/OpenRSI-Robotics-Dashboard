@@ -3,7 +3,7 @@ import { asset } from './assets'
 import { useState, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ArrowDown, ArrowUp, ArrowUpRight, ChevronDown, Menu, Play, X } from 'lucide-react'
-import { dashboard, runs, tracks, trackKeys, type Task, type Track } from './archive'
+import { dashboard, opening, runs, tracks, trackKeys, type Task, type Track } from './archive'
 import { Scan } from './Scan'
 import { sound, tick, sweep } from './audio'
 import { Explorer } from './Explorer'
@@ -219,7 +219,7 @@ function Method() {
 function route() {
   const [page, archive, key] = location.hash.slice(1).split('/')
   const track = trackKeys.find((k) => k === page) ?? 'real2sim'
-  const run = runs.find((r) => r.id === archive) ?? runs[0]
+  const run = runs.find((r) => r.id === archive) ?? opening
   return { track, run, task: run.tasks.find((t) => t.id === key) ?? run.tasks[0] }
 }
 function App() {

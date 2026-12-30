@@ -38,6 +38,14 @@ for (const d of demos) {
       assert(fs.existsSync(new URL('../public/' + path, import.meta.url)), 'Missing demo file ' + path)
     }
 }
+// The Real2Sim archives. What the page counts must follow from these files.
+const read = (name) =>
+  JSON.parse(fs.readFileSync(new URL('../src/data/' + name + '.json', import.meta.url), 'utf8'))
+const [dec19, dec20, dec27] = ['dec19', 'dec20', 'dec27'].map(read)
+const records = (archive) => archive.tasks.reduce((n, t) => n + (t.scores ?? t.rounds).length, 0)
+const allRecords = records(dec19) + records(dec20) + records(dec27)
+const allTasks = new Set([dec19, dec20, dec27].flatMap((a) => a.tasks.map((t) => t.id))).size
+const filmed = (id) => fs.existsSync(new URL('../public/media/' + id + '.mp4', import.meta.url))
 const replayPairs = demos.filter((d) => d.track === 'real2sim' && d.pair)
 const clipsOf = (track) => demos.filter((d) => d.track === track && !replayPairs.includes(d))
 const checkLayout = async () =>
@@ -70,15 +78,58 @@ try {
     'Generation',
   ])
   assert.equal(await text('.track-card[aria-current] b'), 'Real2Sim')
-  assert.equal(await text('.track-card[aria-current] .track-facts'), '10 tasks311 submissions')
+  assert.equal(
+    await text('.track-card[aria-current] .track-facts'),
+    allTasks + ' tasks' + allRecords + ' rounds',
+  )
   assert.equal(await page.locator('.proof,.modes,.index-rail').count(), 0)
-  // The explorer opens on the newest archive. The heading says whose result the chart shows.
+  // The explorer opens on the archive with the most tasks. The heading says whose result the chart shows.
   const menu = page.getByRole('button', { name: /Choose archive/ })
-  const archive = async (name) => {
+  const archive = async (date) => {
     await menu.click()
-    await page.locator('.dropdown button').filter({ hasText: name }).click()
+    await page.locator('.dropdown button').filter({ hasText: date }).click()
   }
-  assert.match(await menu.getAttribute('aria-label'), /P8 · Physics \+ Look, Dec 27, 2026$/)
+  const wide = dec20.tasks.length
+  assert(wide > dec19.tasks.length && wide > dec27.tasks.length)
+  assert.equal(
+    await menu.getAttribute('aria-label'),
+    'Choose archive, Ladder2-' + wide + ', Dec 20, 2026',
+  )
+  assert.equal(await text('#explorer .heading .who'), 'Agent runGPT-6.3 Astra · High')
+  assert.equal(await page.locator('.task').count(), wide)
+  assert.equal(await text('.metric strong'), '0.500')
+  assert.equal(await text('.record-mark span'), '#4 · 0.500')
+  // Its caveat is in plain sight, with the counts the data file gives.
+  assert.equal(
+    await text('#explorer .archive-note'),
+    'For ' +
+      dec20.tasks.filter((t) => t.feedback === 'rescored').length +
+      ' of ' +
+      wide +
+      ' tasks the agent saw extra process feedback while searching, and each round was rescored afterwards.',
+  )
+  assert.match(await text('#explorer .under'), new RegExp(records(dec20) + ' valid rounds'))
+  // A task without a Work clip has neither a thumbnail nor a Work video button.
+  const bare = dec20.tasks.filter((t) => !filmed(t.id))
+  assert(bare.length > 0 && bare.length < wide)
+  assert.equal(await page.locator('.task img.no-clip').count(), bare.length)
+  await page.locator('.task[data-id="' + bare[0].id + '"]').click()
+  await page.locator('h3').filter({ hasText: bare[0].name }).waitFor()
+  assert.equal(await button('Work video').count(), 0)
+  assert.equal(await button('Play curve').count(), 1)
+  await page.locator('.task[data-id="G518"]').click()
+  await page.locator('h3').filter({ hasText: 'Pipe assembly' }).waitFor()
+  // The date menu lists the archives newest first.
+  await menu.click()
+  assert.deepEqual(await page.locator('.dropdown button small:first-of-type').allTextContents(), [
+    'Dec 27, 2026 · ' + dec27.tasks.length + ' tasks',
+    'Dec 20, 2026 · ' + wide + ' tasks',
+    'Dec 19, 2026 · ' + dec19.tasks.length + ' tasks',
+  ])
+  await menu.click()
+  await archive('Dec 27, 2026')
+  await page.locator('.task').last().filter({ hasText: 'N005' }).waitFor()
+  assert.equal(await page.locator('.archive-note').count(), 0)
   assert.equal(await text('#explorer .heading .who'), 'Agent runGPT-6.3 Astra · Max')
   assert.equal(await text('.metric strong'), '0.500')
   // Tasks without a valid score follow the scored ones.
@@ -87,13 +138,7 @@ try {
     (await values()).map((v) => v === '—'),
     [false, false, false, true, true],
   )
-  await menu.click()
-  assert.deepEqual(await page.locator('.dropdown button small:first-of-type').allTextContents(), [
-    'Dec 27, 2026 · 5 tasks',
-    'Dec 19, 2026 · 6 tasks',
-  ])
-  await menu.click()
-  await archive('Ladder2')
+  await archive('Dec 19, 2026')
   await page.locator('.task[data-id="fr3-duo-01"]').click()
   await page.locator('h3').filter({ hasText: 'Dual-arm handoff' }).waitFor()
   assert.equal(await text('#explorer .heading .who'), 'Agent runGPT-6.3 Astra · High')
@@ -184,13 +229,20 @@ try {
   await button('Best so far').click()
   assert.equal(await page.locator('.plot .trace').count(), 1)
   await button('Best so far').click()
-  for (let batch = 0; batch < 2; batch++) {
-    if (batch) {
-      await archive('P8')
-      await page.locator('.task').last().filter({ hasText: 'N005' }).waitFor()
-      // Look and the physical log explain themselves next to the legend and the table.
-      assert.equal(await page.locator('#explorer .legend .term').count(), 1)
+  for (const [date, data, last] of [
+    ['Dec 19, 2026', dec19, 'AGI-TABLE'],
+    ['Dec 20, 2026', dec20, 'L006'],
+    ['Dec 27, 2026', dec27, 'N005'],
+  ]) {
+    if (data !== dec19) {
+      await archive(date)
+      await page.locator('.task').last().filter({ hasText: last }).waitFor()
     }
+    // Look and the physical log explain themselves next to the legend and the table.
+    if (data === dec27) assert.equal(await page.locator('#explorer .legend .term').count(), 1)
+    // The response-only measurement of the wide archive is set apart as well.
+    if (data === dec20)
+      assert.equal(await page.locator('.task-apart + .task.response[data-id="L006"]').count(), 1)
     const [dl] = await Promise.all([
       page.waitForEvent('download'),
       button('Download archive as CSV').click(),
@@ -199,14 +251,26 @@ try {
       .readFileSync(await dl.path(), 'utf8')
       .trim()
       .split('\n')
-    assert.equal(rows.length, batch ? 180 : 133)
+    assert.equal(rows.length, records(data) + 1)
     const cards = page.locator('.task')
-    assert.equal(await cards.count(), batch ? 5 : 6)
+    assert.equal(await cards.count(), data.tasks.length)
     for (let i = 0; i < (await cards.count()); i++) {
       await cards.nth(i).click()
       await page.waitForFunction((i) => document.querySelectorAll('.task')[i].ariaPressed === 'true', i)
       assert.equal(await text('.metric strong'), await cards.nth(i).locator('.value').textContent())
-      if (batch && i >= 3) assert.equal(await text('.metric strong'), '—')
+      if (data === dec27 && i >= 3) assert.equal(await text('.metric strong'), '—')
+      // The chosen task is in view inside a list that scrolls.
+      assert(
+        await cards.nth(i).evaluate((card) => {
+          const box = card.getBoundingClientRect(),
+            list = card.parentElement.getBoundingClientRect()
+          return box.top >= list.top - 1 && box.bottom <= list.bottom + 1
+        }),
+        'The chosen task is out of view',
+      )
+      const id = await cards.nth(i).getAttribute('data-id')
+      assert.equal(await button('Work video').count(), filmed(id) ? 1 : 0)
+      if (!filmed(id)) continue
       await button('Work video').click()
       await page.waitForFunction(() => document.querySelector('dialog video')?.currentTime > 0.04)
       await button('Close', dlg).click()
@@ -293,12 +357,15 @@ try {
   await page.locator('h1').filter({ hasText: 'Real2Sim' }).waitFor()
   assert.equal(await text('.track-card[aria-current] b'), 'Real2Sim')
   await checkLayout()
+  await archive('Dec 27, 2026')
   await button('Submission log').click()
   assert.equal(await page.locator('.log th').count(), 5)
   assert(await onScreen('.log th, .log td, footer a'), 'The phone layout cuts off a column or link')
   assert.deepEqual(errors, [])
   console.log(
-    'Viewer OK. All four tracks, 311 submission records, video sync, seeking, Work clips, CSV, curve controls and responsive layouts. Drift',
+    'Viewer OK. All four tracks, ' +
+      allRecords +
+      ' round records, video sync, seeking, Work clips, CSV, curve controls and responsive layouts. Drift',
     drift,
   )
 } finally {

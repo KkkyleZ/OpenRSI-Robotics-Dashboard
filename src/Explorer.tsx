@@ -15,13 +15,21 @@ import {
 import { bestOf, downloadCSV, fmt, media, present, runs, type Task, type Run } from './archive'
 import { useEntrance } from './entrance'
 import { tick } from './audio'
+import { filmed } from './catalog'
 import { Annotated, Term, glossary } from './Term'
 import { Who } from './Tracks'
 
 type Key = 'score' | 'peak' | 'look' | 'log'
 type Series = { key: Key; name: string; points: (number | null)[]; color: string }
 const percent = (v: number) => v * 100 + '%'
-function chartData(task: Task): Series[] {
+const capital = (word: string) => word[0].toUpperCase() + word.slice(1)
+// A quiet tile in place of a thumbnail, for a task without a Work clip.
+const blank =
+  'data:image/svg+xml,' +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="62" height="44"><defs><pattern id="h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(25)"><path d="M0 0V5" stroke="#c6cdd5"/></pattern></defs><rect width="62" height="44" fill="#f4f6f8"/><rect width="62" height="44" fill="url(#h)"/></svg>',
+  )
+function chartData(task: Task, unit: string): Series[] {
   const raw = task.rounds.map((r) => r.score)
   let prev: number | null = null
   const peak = raw.map((v) => {
@@ -38,7 +46,7 @@ function chartData(task: Task): Series[] {
       },
     ]
   const series: Series[] = [
-    { key: 'score', name: 'Submission', points: raw, color: '#5b6b7e' },
+    { key: 'score', name: capital(unit), points: raw, color: '#5b6b7e' },
     { key: 'peak', name: 'Best so far', points: peak, color: '#e64a08' },
   ]
   const look = task.rounds.map((r) => r.look)
@@ -78,12 +86,12 @@ function History({ task }: { task: Task }) {
     </svg>
   )
 }
-function Curve({ task, frame }: { task: Task; frame: number | null }) {
+function Curve({ task, frame, unit }: { task: Task; frame: number | null; unit: string }) {
   const axes = useEntrance<HTMLDivElement>(0.28)
   const [hover, setHover] = useState<number | null>(null)
   const [hidden, setHidden] = useState<Key[]>([])
   const n = task.rounds.length
-  const active = chartData(task).map((s) =>
+  const active = chartData(task, unit).map((s) =>
     frame === null ? s : { ...s, points: s.points.map((v, i) => (i <= frame ? v : null)) },
   )
   const shown = active.filter((s) => !hidden.includes(s.key))
@@ -276,7 +284,9 @@ function Curve({ task, frame }: { task: Task; frame: number | null }) {
                   (cursorHeight !== null && cursorHeight > 0.52 ? ' low' : '')
                 }
               >
-                <strong>Submission {cursor + 1}</strong>
+                <strong>
+                  {capital(unit)} {cursor + 1}
+                </strong>
                 {shown.map((s) => (
                   <div key={s.key}>
                     {s.name}{' '}
@@ -294,12 +304,12 @@ function Curve({ task, frame }: { task: Task; frame: number | null }) {
             </div>
           )}
         </div>
-        <div className="xlabel">Submission</div>
+        <div className="xlabel">{capital(unit)}</div>
       </div>
     </>
   )
 }
-function Chart({ task, watch }: { task: Task; watch: () => void }) {
+function Chart({ task, unit, watch }: { task: Task; unit: string; watch?: () => void }) {
   const [frame, setFrame] = useState<number | null>(null)
   const [playing, setPlaying] = useState(false)
   const count = task.rounds.length
@@ -333,7 +343,7 @@ function Chart({ task, watch }: { task: Task; watch: () => void }) {
           <p>
             {task.id} <span>/</span>{' '}
             {frame === null
-              ? task.rounds.length + ' submissions'
+              ? task.rounds.length + ' ' + unit + 's'
               : 'Round ' + (frame + 1) + ' of ' + task.rounds.length}
           </p>
         </div>
@@ -359,10 +369,12 @@ function Chart({ task, watch }: { task: Task; watch: () => void }) {
             {playing ? <Pause size={11} fill="currentColor" /> : <Play size={11} fill="currentColor" />}
             <span>{playing ? 'Pause' : frame === null ? 'Play curve' : 'Resume'}</span>
           </button>
-          <button className="mini" onClick={watch} aria-label="Work video" title={glossary.work}>
-            <Film size={14} />
-            <span>Work video</span>
-          </button>
+          {watch && (
+            <button className="mini" onClick={watch} aria-label="Work video" title={glossary.work}>
+              <Film size={14} />
+              <span>Work video</span>
+            </button>
+          )}
         </div>
       </div>
       <div
@@ -391,7 +403,7 @@ function Chart({ task, watch }: { task: Task; watch: () => void }) {
           )}
         </div>
       </div>
-      <Curve task={task} frame={frame} />
+      <Curve task={task} frame={frame} unit={unit} />
       <p className="note">
         <Info size={15} />
         <span>
@@ -485,14 +497,23 @@ export function Explorer({
   useEffect(() => {
     const parent = list.current,
       child = parent?.querySelector<HTMLElement>('[aria-pressed=true]')
-    if (child && parent && parent.scrollWidth > parent.clientWidth)
-      parent.scrollLeft += child.getBoundingClientRect().left - parent.getBoundingClientRect().left - 8
+    if (!child || !parent) return
+    const item = child.getBoundingClientRect(),
+      box = parent.getBoundingClientRect()
+    if (parent.scrollWidth > parent.clientWidth) parent.scrollLeft += item.left - box.left - 8
+    // A long list scrolls inside its panel. Bring the chosen task into view without moving the page.
+    if (item.top < box.top) parent.scrollTop += item.top - box.top
+    else if (item.bottom > box.bottom) parent.scrollTop += item.bottom - box.bottom
   }, [task])
-  // On a phone the tasks scroll sideways. Fade the edge while more of them wait there.
+  // A phone scrolls the tasks sideways and a long list scrolls down. Fade the edge while more wait there.
   const [more, setMore] = useState(false)
   function edge() {
     const el = list.current
-    if (el) setMore(el.scrollWidth - el.clientWidth - el.scrollLeft > 4)
+    if (el)
+      setMore(
+        el.scrollWidth - el.clientWidth - el.scrollLeft > 4 ||
+          el.scrollHeight - el.clientHeight - el.scrollTop > 4,
+      )
   }
   useEffect(() => {
     edge()
@@ -529,8 +550,19 @@ export function Explorer({
           </button>
         </div>
       </div>
+      {run.flagged && (
+        <p className="note archive-note">
+          <Info size={15} />
+          <span>{run.about}</span>
+        </p>
+      )}
       <div className="workbench">
-        <div className="panel task-panel" ref={taskPanel} data-more={more}>
+        <div
+          className="panel task-panel"
+          ref={taskPanel}
+          data-more={more}
+          data-long={run.tasks.length > 7}
+        >
           <div className="task-top">
             <h3>
               Tasks <span>{run.tasks.length}</span>
@@ -555,7 +587,11 @@ export function Explorer({
                     choose(t.id)
                   }}
                 >
-                  <img width="62" height="44" src={media(t.id)} alt="" />
+                  {filmed(t.id) ? (
+                    <img width="62" height="44" src={media(t.id)} alt="" />
+                  ) : (
+                    <img width="62" height="44" src={blank} alt="" className="no-clip" />
+                  )}
                   <div>
                     <b>{t.name}</b>
                     <small>
@@ -570,13 +606,20 @@ export function Explorer({
             ))}
           </div>
         </div>
-        <Chart key={run.id + task.id} task={task} watch={() => watch(task)} />
+        <Chart
+          key={run.id + task.id}
+          task={task}
+          unit={run.unit}
+          watch={filmed(task.id) ? () => watch(task) : undefined}
+        />
       </div>
       <div className="under">
         <span>
           <Term text={run.about}>{run.short}</Term> · {run.model}
         </span>
-        <span>{n} submissions</span>
+        <span>
+          {n} {run.unit}s
+        </span>
         <span>1 hour per task</span>
         <button
           onClick={() => {
@@ -605,7 +648,7 @@ export function Explorer({
             <table>
               <thead>
                 <tr>
-                  <th>Submission</th>
+                  <th>{capital(run.unit)}</th>
                   <th>Status</th>
                   <th>{task.response ? 'Response' : 'Score'}</th>
                   {run.look && (
