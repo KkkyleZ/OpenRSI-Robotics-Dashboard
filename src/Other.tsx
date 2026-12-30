@@ -77,11 +77,13 @@ export function Other({ track }: { track: Exclude<Track, 'real2sim'> }) {
               {tests.map((t) => (
                 <tr key={t.id}>
                   <td>{t.id}</td>
-                  <td>{t.task}</td>
-                  <td>{t.attempts}</td>
-                  <td>{t.first ?? '—'}</td>
-                  <td className={t.best ? 'accent' : ''}>{t.best ?? '—'}</td>
-                  <td>{t.progress === null ? '—' : t.progress + '%'}</td>
+                  <td className="lead">{t.task}</td>
+                  <td data-label="Submissions">{t.attempts}</td>
+                  <td data-label="First">{t.first ?? '—'}</td>
+                  <td data-label="Best" className={t.best ? 'accent' : ''}>
+                    {t.best ?? '—'}
+                  </td>
+                  <td data-label="Progress">{t.progress === null ? '—' : t.progress + '%'}</td>
                 </tr>
               ))}
               {!tests.length && (
@@ -109,10 +111,12 @@ export function Other({ track }: { track: Exclude<Track, 'real2sim'> }) {
               {data.generation.map((t) => (
                 <tr key={t.id}>
                   <td>{t.robot}</td>
-                  <td>{t.course}</td>
-                  <td>{t.pass.toFixed(2)}</td>
-                  <td className="accent">{t.best.toFixed(2)}</td>
-                  <td>{t.duration}</td>
+                  <td className="lead">{t.course}</td>
+                  <td data-label="Threshold">{t.pass.toFixed(2)}</td>
+                  <td data-label="Best" className="accent">
+                    {t.best.toFixed(2)}
+                  </td>
+                  <td data-label="Time">{t.duration}</td>
                 </tr>
               ))}
             </tbody>
@@ -132,11 +136,13 @@ export function Other({ track }: { track: Exclude<Track, 'real2sim'> }) {
               {data.dynamic.map((t) => (
                 <tr key={t.id}>
                   <td>{t.id}</td>
-                  <td>{t.task}</td>
-                  <td>
+                  <td className="lead">{t.task}</td>
+                  <td data-label="Starts solved">
                     {t.solved} / {t.total}
                   </td>
-                  <td className="accent">{(t.solved / t.total) * 100}%</td>
+                  <td data-label="Success rate" className="accent">
+                    {(t.solved / t.total) * 100}%
+                  </td>
                 </tr>
               ))}
             </tbody>

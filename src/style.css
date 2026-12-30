@@ -1795,3 +1795,71 @@ footer .brand .mark {
     right: 0;
   }
 }
+
+/* On a phone a row of a track table stacks: what it is, then its results under their labels. */
+@media (max-width: 600px) {
+  .other thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .other tbody,
+  .other table {
+    display: block;
+  }
+  .other tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 14px;
+    padding: 12px 14px;
+    border-bottom: 1px solid #eceef0;
+  }
+  .other tbody tr:last-child {
+    border: none;
+  }
+  .other tbody tr:after {
+    content: '';
+    flex: 0 0 100%;
+    order: 1;
+  }
+  .other td {
+    padding: 0;
+    border: 0;
+    white-space: normal;
+  }
+  .other td.lead {
+    flex: 1 1 0;
+    min-width: 0;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .other td[data-label] {
+    order: 2;
+    white-space: nowrap;
+  }
+  .other td[data-label]:before {
+    content: attr(data-label);
+    margin-right: 5px;
+    color: var(--dim);
+    font-size: 11px;
+  }
+  /* All five columns of a submission log fit the screen. */
+  .log th,
+  .log td {
+    padding: 10px 7px;
+    white-space: normal;
+  }
+  .log :is(th, td):first-child {
+    padding-left: 14px;
+  }
+  footer .wrap div {
+    flex-wrap: wrap;
+    gap: 8px 20px;
+  }
+  footer .wrap div a {
+    white-space: nowrap;
+  }
+}

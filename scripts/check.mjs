@@ -45,6 +45,10 @@ const checkLayout = async () =>
     await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
     'Unexpected page overflow at ' + page.viewportSize().width,
   )
+const onScreen = (selector) =>
+  page
+    .locator(selector)
+    .evaluateAll((list) => list.every((el) => el.getBoundingClientRect().right <= innerWidth))
 try {
   const single = new URL('../dist/OpenRSI-Robotics.html', import.meta.url).href
   if (!process.env.URL) {
@@ -278,6 +282,7 @@ try {
       await checkLayout()
     }
     assert.equal(await page.locator('tbody tr').count(), n)
+    assert(await onScreen('#explorer td'), 'A table column leaves the phone screen on ' + name)
     if (n === 29) {
       await page.getByRole('searchbox').fill('30-06')
       assert.equal(await page.locator('tbody tr').count(), 1)
@@ -288,6 +293,9 @@ try {
   await page.locator('h1').filter({ hasText: 'Real2Sim' }).waitFor()
   assert.equal(await text('.track-card[aria-current] b'), 'Real2Sim')
   await checkLayout()
+  await button('Submission log').click()
+  assert.equal(await page.locator('.log th').count(), 5)
+  assert(await onScreen('.log th, .log td, footer a'), 'The phone layout cuts off a column or link')
   assert.deepEqual(errors, [])
   console.log(
     'Viewer OK. All four tracks, 311 submission records, video sync, seeking, Work clips, CSV, curve controls and responsive layouts. Drift',
