@@ -2,6 +2,7 @@ import { SectionMark } from './Signature'
 import { Fragment, useEffect, useRef, useState } from 'react'
 import {
   ChevronDown,
+  Columns2,
   Download,
   ArrowUpRight,
   Play,
@@ -16,12 +17,19 @@ import { bestOf, downloadCSV, fmt, media, present, runs, type Task, type Run } f
 import { useEntrance } from './entrance'
 import { tick } from './audio'
 import { filmed } from './catalog'
+import { file, pairOf } from './clips'
 import { Plot, type Series } from './Plot'
 import { Annotated, Term, glossary } from './Term'
 import { Who } from './Tracks'
 
 const capital = (word: string) => word[0].toUpperCase() + word.slice(1)
-// A quiet tile in place of a thumbnail, for a task without a Work clip.
+// A task's thumbnail: its Work clip, or else the recording of its replay pair.
+function thumb(id: string) {
+  if (filmed(id)) return media(id)
+  const poster = pairOf(id)?.poster
+  return poster && file(poster)
+}
+// A quiet tile in place of a thumbnail, for a task without either.
 const blank =
   'data:image/svg+xml,' +
   encodeURIComponent(
@@ -93,7 +101,18 @@ function History({ task }: { task: Task }) {
     </svg>
   )
 }
-function Chart({ task, unit, watch }: { task: Task; unit: string; watch?: () => void }) {
+function Chart({
+  task,
+  unit,
+  watch,
+  replay,
+}: {
+  task: Task
+  unit: string
+  watch?: () => void
+  // Opens the task's replay pair. Offered when the task has no Work clip of its own.
+  replay?: () => void
+}) {
   const [frame, setFrame] = useState<number | null>(null)
   const [playing, setPlaying] = useState(false)
   const count = task.rounds.length
@@ -157,6 +176,17 @@ function Chart({ task, unit, watch }: { task: Task; unit: string; watch?: () => 
             <button className="mini" onClick={watch} aria-label="Work video" title={glossary.work}>
               <Film size={14} />
               <span>Work video</span>
+            </button>
+          )}
+          {!watch && replay && (
+            <button
+              className="mini"
+              onClick={replay}
+              aria-label="Replay pair"
+              title="Opens the recording and its simulation in Replay studio."
+            >
+              <Columns2 size={14} />
+              <span>Replay pair</span>
             </button>
           )}
         </div>
@@ -274,12 +304,14 @@ export function Explorer({
   task,
   choose,
   watch,
+  replay,
 }: {
   run: Run
   select: (run: Run) => void
   task: Task
   choose: (id: string) => void
   watch: (task: Task) => void
+  replay: (task: Task) => void
 }) {
   const taskPanel = useEntrance<HTMLDivElement>(0.15)
   const [expanded, setExpanded] = useState(false)
@@ -377,8 +409,8 @@ export function Explorer({
                     choose(t.id)
                   }}
                 >
-                  {filmed(t.id) ? (
-                    <img width="62" height="44" src={media(t.id)} alt="" />
+                  {thumb(t.id) ? (
+                    <img width="62" height="44" src={thumb(t.id)} alt="" />
                   ) : (
                     <img width="62" height="44" src={blank} alt="" className="no-clip" />
                   )}
@@ -401,6 +433,7 @@ export function Explorer({
           task={task}
           unit={run.unit}
           watch={filmed(task.id) ? () => watch(task) : undefined}
+          replay={pairOf(task.id) ? () => replay(task) : undefined}
         />
       </div>
       <div className="under">

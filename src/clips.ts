@@ -56,5 +56,7 @@ export function file(path: string) {
 }
 // Real2Sim pairs open in the Replay studio. Every other entry is a clip in its track's grid.
 export const pairs = demos.filter((d): d is Pair => d.track === 'real2sim' && !!d.pair)
+// The replay pair of a task, if it has one.
+export const pairOf = (id: string) => pairs.find((p) => p.id === id)
 export const clips = (track: Track) =>
   demos.filter((d) => d.track === track && !pairs.includes(d as Pair))

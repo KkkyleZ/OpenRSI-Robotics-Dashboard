@@ -518,7 +518,7 @@ export function Player({
     </div>
   )
 }
-export function Replay() {
+export function Replay({ show }: { show?: { id: string } | null }) {
   const [pair, setPair] = useState(pairs[0])
   const section = useRef<HTMLElement>(null)
   // The opening pair loads its videos and moves to its opening frame only once the studio
@@ -540,6 +540,13 @@ export function Replay() {
     observer.observe(node)
     return () => observer.disconnect()
   }, [near])
+  // A request from elsewhere on the page, such as a task in Run explorer.
+  useEffect(() => {
+    const wanted = show && pairs.find((p) => p.id === show.id)
+    if (!wanted) return
+    setPair(wanted)
+    setNear(true)
+  }, [show])
   if (!pair) return null
   const { frames, fps = 30, cues, start = 0 } = pair.pair
   return (

@@ -71,6 +71,7 @@ const listed = (archive) =>
   )
 const replayPairs = demos.filter((d) => d.track === 'real2sim' && d.pair)
 const clipsOf = (track) => demos.filter((d) => d.track === track && !replayPairs.includes(d))
+const paired = (id) => replayPairs.some((d) => d.id === id)
 const checkLayout = async () =>
   assert(
     await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
@@ -160,14 +161,39 @@ try {
       ' tasks the agent saw extra process feedback while searching, and each round was rescored afterwards.',
   )
   assert.match(await text('#explorer .under'), new RegExp(records(dec20) + ' valid rounds'))
-  // A task without a Work clip has neither a thumbnail nor a Work video button.
-  const bare = dec20.tasks.filter((t) => !filmed(t.id))
+  // A task without a Work clip or a replay pair has neither a thumbnail nor a video button.
+  const bare = dec20.tasks.filter((t) => !filmed(t.id) && !paired(t.id))
   assert(bare.length > 0 && bare.length < wide)
   assert.equal(await page.locator('.task img.no-clip').count(), bare.length)
   await page.locator('.task[data-id="' + bare[0].id + '"]').click()
   await page.locator('h3').filter({ hasText: bare[0].name }).waitFor()
   assert.equal(await button('Work video').count(), 0)
+  assert.equal(await button('Replay pair').count(), 0)
   assert.equal(await button('Play curve').count(), 1)
+  // A task with a replay pair but no Work clip shows the recording of that pair as its
+  // thumbnail, and its button opens the pair in Replay studio.
+  const linked = dec20.tasks.filter((t) => !filmed(t.id) && paired(t.id))
+  assert(linked.length > 0)
+  for (const t of linked) {
+    const d = replayPairs.find((d) => d.id === t.id)
+    const card = page.locator('.task[data-id="' + t.id + '"]')
+    assert.deepEqual(
+      await card.locator('img').evaluate(async (img) => {
+        await img.decode()
+        return [img.matches('.no-clip'), Math.round((100 * img.naturalWidth) / img.naturalHeight)]
+      }),
+      [false, Math.round((100 * (d.pair.width ?? 1)) / (d.pair.height ?? 1))],
+    )
+    await card.click()
+    await page.locator('h3').filter({ hasText: t.name }).waitFor()
+    assert.equal(await button('Work video').count(), 0)
+    await button('Replay pair').click()
+    await page.waitForFunction((title) => {
+      const top = document.querySelector('#replay').getBoundingClientRect().top
+      const chosen = document.querySelector('#replay .switcher [aria-pressed=true]')
+      return chosen.textContent === title && top >= 0 && top < innerHeight / 2
+    }, d.title)
+  }
   await page.locator('.task[data-id="G518"]').click()
   await page.locator('h3').filter({ hasText: 'Pipe assembly' }).waitFor()
   // The date menu lists the archives newest first.
@@ -324,6 +350,7 @@ try {
       )
       const id = await cards.nth(i).getAttribute('data-id')
       assert.equal(await button('Work video').count(), filmed(id) ? 1 : 0)
+      assert.equal(await button('Replay pair').count(), !filmed(id) && paired(id) ? 1 : 0)
       if (!filmed(id)) continue
       await button('Work video').click()
       await page.waitForFunction(() => document.querySelector('dialog video')?.currentTime > 0.04)

@@ -226,6 +226,7 @@ function route() {
 function App() {
   const [{ track, run, task }, setRoute] = useState(route)
   const [modal, setModal] = useState<{ task: Task | null; seconds?: number } | null>(null)
+  const [shown, setShown] = useState<{ id: string } | null>(null)
   useEffect(() => {
     const locateGallery = () => {
       if (location.hash === '#gallery')
@@ -264,8 +265,12 @@ function App() {
                 choose={pick}
                 select={(r) => pick(r.tasks.find((t) => t.id === task.id)?.id ?? r.tasks[0].id, r.id)}
                 watch={(task, seconds?: number) => setModal({ task, seconds })}
+                replay={(task) => {
+                  setShown({ id: task.id })
+                  jump('replay')
+                }}
               />
-              <Replay />
+              <Replay show={shown} />
               <Method />
             </>
           ) : (

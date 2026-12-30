@@ -1,4 +1,4 @@
-Dishwasher key replay pair: media/panda-02-pair-real and panda-02-pair-sim (MP4 and poster) and panda-02-pair-timeline.
+Dishwasher key replay pair: media/panda-02-pair-real and panda-02-pair-sim (MP4 and poster) and panda-02-pair-timeline. The real poster is also the task's thumbnail in Run explorer.
 
 Real video: DROID raw release 1.0.1, one episode recorded on 17 January 2024, left image of the first exterior camera, 1280x720, the full frame. The same episode is episode 50758 of the success split of the Cosmos3-DROID mirror at 5c11a20accb11497270a5247a7f1e66ad04c956c (OpenMDW-1.1, see OpenMDW-1.1.txt). The DROID paper (DROID: A Large-Scale In-The-Wild Robot Manipulation Dataset, arXiv 2403.12945) states that the full dataset is released under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Licence of the raw release to be confirmed by the maintainers before publishing.
 Changes to the real video: one frame per control step at 15 fps, encoded as H.264, without audio.
