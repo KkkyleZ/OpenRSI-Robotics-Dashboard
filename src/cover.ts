@@ -27,7 +27,7 @@ export const covers: Record<Track, Cover> = {
     target: { at: [738, 610], width: 247.5 },
   },
   static: { images: ['static.webp'], stamp: 'models', target: { at: [977, 596], width: 250 } },
-  dynamic: { images: ['dynamic.webp'], stamp: 'daylight', target: { at: [405, 590], width: 270 } },
+  dynamic: { images: ['dynamic.webp'], stamp: 'models', target: { at: [405, 590], width: 270 } },
   generation: { images: ['generation.webp'], stamp: 'daylight' },
 }
 
