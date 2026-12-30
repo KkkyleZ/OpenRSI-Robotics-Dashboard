@@ -18,6 +18,7 @@ import './signature.css'
 import './studio.css'
 import './tracks.css'
 import './demos.css'
+import './trials.css'
 
 function Brand() {
   return (

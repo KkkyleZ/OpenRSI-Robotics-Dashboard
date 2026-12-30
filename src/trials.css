@@ -1,0 +1,125 @@
+/* Agent trials beside a reference: a comparison on one scale and one chart. */
+.trials {
+  margin: 2px 0 34px;
+}
+.trials-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.trials-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 16px;
+}
+.trials .chart {
+  margin-top: 0;
+}
+.versus-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 20px 13px;
+  font-size: 14px;
+}
+.versus-top b {
+  font-weight: 530;
+  letter-spacing: -0.02em;
+}
+.versus-top small {
+  color: var(--dim);
+  font: 11px var(--mono);
+  white-space: nowrap;
+}
+@media (min-width: 601px) {
+  .versus :is(th, td) {
+    padding-inline: 14px;
+  }
+  .versus :is(th, td):first-child {
+    padding-left: 20px;
+  }
+  .versus td.lead {
+    width: 38%;
+    min-width: 110px;
+  }
+}
+.rail-ends {
+  font: 10px var(--mono);
+}
+.rail-ends span + span {
+  float: right;
+}
+/* The 0 to 1 scale of one course: pass line, reference policy and agent. */
+.rail {
+  position: relative;
+  display: block;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--line);
+}
+.rail i {
+  position: absolute;
+  top: 50%;
+  translate: -50% -50%;
+}
+.rail i,
+.versus .key {
+  border-radius: 50%;
+}
+:is(.rail, .versus) .pass {
+  width: 1.5px;
+  height: 15px;
+  border-radius: 0;
+  background: #008477;
+}
+/* The ring is wider than the dot, so an agent level with the reference shows both. */
+:is(.rail, .versus) .reference {
+  width: 13px;
+  height: 13px;
+  border: 1.5px solid #6b7682;
+  background: var(--surface);
+}
+:is(.rail, .versus) .agent {
+  width: 7px;
+  height: 7px;
+  background: var(--orange);
+}
+/* The same marks next to the column names. */
+.versus .key {
+  display: inline-block;
+  margin-right: 6px;
+  vertical-align: -2px;
+  scale: 0.8;
+}
+.versus .key.pass {
+  height: 11px;
+  vertical-align: -2px;
+}
+.trials .weak {
+  margin: 14px 2px 0;
+  max-width: 62ch;
+}
+@media (max-width: 1000px) {
+  .trials-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 600px) {
+  .trials-top {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .trials .who {
+    white-space: normal;
+  }
+  .versus-top {
+    flex-wrap: wrap;
+    padding: 12px 14px 4px;
+  }
+  .other .versus td.lead {
+    min-width: 0;
+    align-self: center;
+  }
+}

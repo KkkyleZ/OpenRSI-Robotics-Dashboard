@@ -1,9 +1,11 @@
 import { useState } from 'react'
-import { ArrowUpRight, Search } from 'lucide-react'
+import { ArrowUpRight, Info, Search } from 'lucide-react'
 import data from './data/other.json'
+import recorded from './data/trials.json'
 import { type Track, tracks } from './archive'
 import { Demos } from './Demos'
 import { facts } from './facts'
+import { Plot } from './Plot'
 import { Who } from './Tracks'
 
 const config = {
@@ -29,6 +31,136 @@ const config = {
     summary: [...facts.dynamic, 'TIDE · Streaming'],
   },
 }
+const two = (v: number) => v.toFixed(2)
+const day = (date: string) =>
+  new Date(date + 'T00:00:00Z').toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  })
+// Agent trials on Generation courses, next to the reference policy on the same courses.
+// They are trials, not benchmark runs: the weak points recorded with them are printed in full.
+function Trials() {
+  const { model, weak, courses, depth } = recorded.generation
+  const colors = ['#5b6b7e', '#e64a08']
+  return (
+    <div className="trials">
+      <div className="trials-top">
+        <h3>Agent trials</h3>
+        <span
+          className="who agent"
+          title="These scores come from trial runs of an AI agent, outside the benchmark harness."
+        >
+          <i aria-hidden="true" />
+          Agent trial
+          <b>{model}</b>
+        </span>
+      </div>
+      <div className="trials-grid">
+        <div>
+          <div className="panel scroll versus">
+            <div className="versus-top">
+              <b>Agent against the reference policy</b>
+              <small>
+                {courses.length} courses · {courses.filter((c) => c.passed).length} passed
+              </small>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Robot</th>
+                  <th className="rail-ends" aria-hidden="true">
+                    <span>0</span>
+                    <span>1</span>
+                  </th>
+                  <th>
+                    <i className="key agent" aria-hidden="true" />
+                    Agent
+                  </th>
+                  <th>
+                    <i className="key reference" aria-hidden="true" />
+                    Reference
+                  </th>
+                  <th>
+                    <i className="key pass" aria-hidden="true" />
+                    Pass line
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {courses.map((c) => (
+                  <tr key={c.id}>
+                    <td>{c.robot}</td>
+                    <td className="lead">
+                      <span className="rail" aria-hidden="true">
+                        <i className="pass" style={{ left: c.pass * 100 + '%' }} />
+                        <i className="reference" style={{ left: c.reference * 100 + '%' }} />
+                        <i className="agent" style={{ left: c.agent * 100 + '%' }} />
+                      </span>
+                    </td>
+                    <td data-label="Agent" className="accent">
+                      {two(c.agent)}
+                    </td>
+                    <td data-label="Reference">{two(c.reference)}</td>
+                    <td data-label="Pass line">{two(c.pass)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="fine weak">Weak points: {weak.join(' · ')}.</p>
+        </div>
+        <article className="chart panel">
+          <div className="chart-heading">
+            <div>
+              <h3>Go2 depth course</h3>
+              <p>
+                {depth.id} <span>/</span> {depth.trials.length} trials
+              </p>
+            </div>
+          </div>
+          <Plot
+            series={depth.trials.map((t, i) => ({
+              key: 'trial' + i,
+              name: 'Trial ' + (i + 1),
+              points: t.scores,
+              color: colors[i % colors.length],
+              ink: i ? 'var(--rust)' : undefined,
+              mark: t.counting - 1,
+            }))}
+            unit="Round"
+            label="Inspect score by round"
+            digits={2}
+            levels={[
+              { value: depth.reference, name: 'Reference', color: '#6b7682' },
+              { value: depth.pass, name: 'Pass line', color: '#008477', below: true },
+            ]}
+          />
+          <p className="note">
+            <Info size={15} />
+            <span>
+              {depth.trials
+                .map(
+                  (t, i) =>
+                    'Trial ' +
+                    (i + 1) +
+                    ', ' +
+                    day(t.date) +
+                    ': round ' +
+                    t.counting +
+                    ' counts, ' +
+                    (t.passed ? 'passed' : 'not passed') +
+                    '.',
+                )
+                .join(' ')}{' '}
+              {depth.note}
+            </span>
+          </p>
+        </article>
+      </div>
+    </div>
+  )
+}
 export function Other({ track }: { track: Exclude<Track, 'real2sim'> }) {
   const [q, setQ] = useState('')
   const details = config[track]
@@ -46,6 +178,7 @@ export function Other({ track }: { track: Exclude<Track, 'real2sim'> }) {
       </div>
       <p>{details.desc}</p>
       <Demos track={track} />
+      {track === 'generation' && <Trials />}
       <div className="other-stats">
         {details.summary.map((item) => (
           <span key={item}>{item}</span>

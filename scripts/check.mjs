@@ -43,6 +43,7 @@ const read = (name) =>
   JSON.parse(fs.readFileSync(new URL('../src/data/' + name + '.json', import.meta.url), 'utf8'))
 const [dec19, dec20, dec27] = ['dec19', 'dec20', 'dec27'].map(read)
 const other = read('other')
+const trials = read('trials').generation
 const records = (archive) => archive.tasks.reduce((n, t) => n + (t.scores ?? t.rounds).length, 0)
 const allRecords = records(dec19) + records(dec20) + records(dec27)
 const allTasks = new Set([dec19, dec20, dec27].flatMap((a) => a.tasks.map((t) => t.id))).size
@@ -353,6 +354,37 @@ try {
     if (id === 'static') {
       await page.getByRole('searchbox').fill('30-06')
       assert.equal(await rows.count(), 1)
+    }
+    // Agent trials sit above the reference table, tagged with the model as recorded.
+    assert.equal(await page.locator('.trials').count(), id === 'generation' ? 1 : 0)
+    if (id === 'generation') {
+      assert.equal(await text('.trials .who'), 'Agent trial' + trials.model)
+      assert.deepEqual(
+        await page.locator('.trials td[data-label="Agent"]').allTextContents(),
+        trials.courses.map((c) => c.agent.toFixed(2)),
+      )
+      assert.deepEqual(
+        await page.locator('.trials td[data-label="Reference"]').allTextContents(),
+        trials.courses.map((c) => c.reference.toFixed(2)),
+      )
+      const weak = await text('.trials .weak')
+      assert(
+        trials.weak.every((point) => weak.includes(point)),
+        'A recorded weak point is missing',
+      )
+      assert.equal(await page.locator('.trials .plot .trace').count(), trials.depth.trials.length)
+      assert.deepEqual(await page.locator('.trials .level').allTextContents(), [
+        'Reference ' + trials.depth.reference.toFixed(2),
+        'Pass line ' + trials.depth.pass.toFixed(2),
+      ])
+      const rounds = page.getByLabel('Inspect score by round')
+      await rounds.focus()
+      await rounds.press('End')
+      const longest = trials.depth.trials.reduce((a, b) => (b.scores.length > a.scores.length ? b : a))
+      assert.equal(await text('.trials .tip strong'), 'Round ' + longest.scores.length)
+      assert((await text('.trials .tip')).includes(longest.scores.at(-1).toFixed(2)))
+      await rounds.press('Escape')
+      await checkLayout()
     }
     // Every program of a pilot is listed under both clocks, as the data file records them.
     if (id === 'dynamic')
