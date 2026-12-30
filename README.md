@@ -8,7 +8,7 @@ Open the downloaded HTML in a desktop browser. The file includes the interface, 
 
 ## Cover animation
 
-The [studio cover](docs/hero-studio.md) keeps the left wrist and gripper in focus while the other arm turns into a drawing. The five orange lines in the numeral follow the cover scan. A drafting pass sweeps across the letters in Sim in time with the arms. The cover moves from particles to studio artwork, a technical drawing and a field of type. The small circular control pauses or resumes the sequence. Select the orange cube to see a synchronized loop of the real handoff and simulation. The cover effects are illustrative. The site respects reduced motion, with a simpler scan on devices without WebGL 2.
+The [studio cover](docs/hero-studio.md) keeps the left wrist and gripper in focus while the other arm turns into a drawing. It is rendered from real arm models and alternates three of them, one per cycle, each holding the same cube: a Franka Panda with a Robotiq 2F-85 first, then a Franka FR3 with the Franka Hand and an AgileX Piper. With reduced motion only the first is shown. The five orange lines in the numeral follow the cover scan. A drafting pass sweeps across the letters in Sim in time with the arms. The cover moves from particles to studio artwork, a technical drawing and a field of type. The small circular control pauses or resumes the sequence. Select the orange cube to see a synchronized loop of the real handoff and simulation. The cover effects are illustrative. The site respects reduced motion, with a simpler scan on devices without WebGL 2.
 
 ## Four tracks
 
@@ -65,7 +65,7 @@ Replay pairs and demo clips are listed in `src/data/demos.json`. An entry has `t
 
 Recorded agent trials for a track without an archive are in `src/data/trials.json`: the comparison rows, the round series, the pass line, the reference level and the weak points shown under them. `src/Plot.tsx` draws the score chart for both Run explorer and the trial series.
 
-Everything placed for a particular cover picture is in `src/cover.ts`: the corner brackets, the leader lines, the cube outline and its button, in picture units. Retune it when a picture changes. `covers.real2sim.images` may list several pictures of identical framing. The cover then shows the next one on each cycle. A new file name also belongs in the list of published files in `scripts/publish-pages.mjs`.
+Everything placed for a particular cover picture is in `src/cover.ts`: the corner brackets, the leader lines, the cube outline and its button, in picture units. Retune it when a picture changes. `covers.real2sim.images` may list several pictures of identical framing. The cover then shows the next one on each cycle. The first entry is the default picture, the only one shown with reduced motion. `index.html` preloads it, with the same cache key as its `stamp` in `src/cover.ts`. A new file name also belongs in the list of published files in `scripts/publish-pages.mjs`.
 
 This repository contains noncommercial and share-alike source material. Check the terms for each asset before reuse. The dataset contains no private Dev recordings. See [SOURCES.md](SOURCES.md) for measurement boundaries and attribution.
 

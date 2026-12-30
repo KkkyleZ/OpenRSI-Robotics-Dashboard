@@ -1,9 +1,36 @@
 # Studio handoff
 
-The [studio cover](../public/hero-studio.webp) is an illustration of a physical arm and a wireframe. It was made with the built-in Imagegen tool from [the earlier cover](../public/hero.webp). The archive footage in the player is separate.
+The Real2Sim cover shows a robot arm holding an orange cube while a second arm, drawn as a wireframe, reaches for it. It is rendered from real robot models. Three pictures of identical framing alternate on the cover, one per cover cycle, each with a different arm holding the same cube in the same place.
 
-The overlays drawn on this picture are placed in [cover.ts](../src/cover.ts). A replacement must keep the framing below, or those positions need retuning. Pictures that keep it can alternate on the cover.
+| Picture                                                     | Robot                                     | Model files                                                    | Licence                  |
+| ----------------------------------------------------------- | ----------------------------------------- | -------------------------------------------------------------- | ------------------------ |
+| [hero-studio.webp](../public/hero-studio.webp), the default | Franka Panda with a Robotiq 2F-85 gripper | `franka_emika_panda/panda_nohand.xml`, `robotiq_2f85/2f85.xml` | Apache-2.0, BSD-2-Clause |
+| [hero-studio-fr3.webp](../public/hero-studio-fr3.webp)      | Franka FR3 with the Franka Hand           | `franka_fr3/fr3.xml`, `franka_emika_panda/hand.xml`            | Apache-2.0               |
+| [hero-studio-piper.webp](../public/hero-studio-piper.webp)  | AgileX Piper                              | `agilex_piper/piper.xml`                                       | MIT                      |
 
-## Edit prompt
+The models come from MuJoCo Menagerie at commit `c78175e250ba36b0c131b8886bdce64eb77bb22a`. The FR3 model has no hand at that commit, so the Franka Hand of the Panda model is mounted on its flange. The default picture is shown first. It is the only one shown with reduced motion, the one `index.html` preloads and the page's social image.
 
-Edit the attached existing Real2Sim website hero, a 1536x1024 3:2 landscape. Keep exactly this framing, composition, blank pure white background, and handoff. Change ONLY the photographic realism and mechanical fidelity of the left robot. Re-photograph the left collaborative robot arm as an exceptionally sharp premium real industrial photography close-up of an operating white Franka Research 3-like arm with a black parallel two-finger gripper lifting a translucent orange cube. Truly believable physical hardware at close range. Keep the arm recognizably white with black joints, same silhouette and pose, but replace the plastic CG feeling with layers of fine satin powdercoat, black anodized aluminum with realistic machined chamfers, real hex socket bolts with precise specular edges, machined concentric metal flange joining wrist to gripper, subtle circular machining marks, precise parting lines, two slim knurled rubber contact pads on the jaws in direct contact with the upper and lower faces of the cube. At least one exposed brushed metal joint component visible in the wrist. One understated thin black short sensor cable from a connector above the flange to the gripper body, hugging the form and ending plausibly. Subtle bounced orange caustic reflections on the inner gripping fingertips. Restrained softbox lighting with a narrow rim light, deep occlusion in seams, crisp microcontrast, realistic soft shadow under the cube. Visually striking realism, authentic minimal robotics lab prototype, very slight signs of machining and use, no grime. It should read as a photograph even at half scale. Exact same positions essential for overlay animation. Do not alter the orange glass cube (center 49.2%,61%, width 13.7%) or its position or orientation. Maintain unchanged the right half's beautiful fine grayscale technical wireframe drawing with spaced dots. Maintain white negative space above cube. No text, labels, logos, branding or UI, no humans.
+The [RUA Static cover](../public/static.webp) is rendered the same way. It shows the two arms and two-finger grippers of the Dexmate Vega, the robot in the Static clips, closing on a glass ball. The model is `robots/humanoid/vega_1/vega_1_gripper.urdf` with its arm and gripper meshes from the Dexmate URDF collection (`dexmate-urdf`) 0.8.3, Apache-2.0, Copyright 2025 Dexmate Inc.
+
+The RUA Dynamic and Generation covers are still the earlier AI-generated editorial illustrations.
+
+## How the renders are made
+
+Every pose is set by hand. No recorded robot data is read. MuJoCo poses each Menagerie model, and a small URDF reader poses the Vega arms. Blender Cycles then path traces the scene on a pure white backdrop. The opening of the left gripper is solved so that its fingers just close on the cube, and no part of a robot mesh lies inside the cube. The orange cube and ball, the light and the ground glow are original. The right-hand arm of each Real2Sim picture is a drawing of the same model in the same scene: a light fill, section lines and dark outlines. Lettering and emblems in the model meshes are left out or painted over, so the pictures carry no text.
+
+The licence texts are in the [cover notice](../public/credits/covers-NOTICE).
+
+## Framing
+
+The overlays drawn on the Real2Sim picture are placed in [cover.ts](../src/cover.ts), in units of a 1500 by 1000 frame. A replacement must keep this framing, or those positions need retuning. Pictures that keep it can alternate on the cover.
+
+- Each picture is 1536 by 1024, a 3:2 landscape on white, without text.
+- The cube sits at the same place in all three pictures. Its centre is 49.2% across and 61% down, and its outline in `cover.ts` lies within 4 px of the rendered cube.
+- The finger tips of both grippers sit at the same place in all three pictures.
+- The left pin at (473, 478) lies on the gripper in all three pictures. The right pin at (1011, 448) lies on the drawn gripper.
+
+The corner brackets of the RUA Static cover frame the ball, whose centre is at (977, 596) in the same units.
+
+## Earlier covers
+
+Up to v0.9.0 the Real2Sim cover was an AI-generated illustration, edited from [an earlier generated cover](../public/hero.webp) that is kept in `public/` and no longer shown. Its edit prompt is in the history of this file.
