@@ -1,11 +1,13 @@
-/* The plate owns all scan coordinates, including at mobile breakpoints. */
+/* The plate owns all scan coordinates, including at mobile breakpoints.
+   It is never much taller than the cover, so the whole picture stays in view. */
 .plate {
   --cut: 110%;
   --amount: 0;
   --beam: 0;
   position: absolute;
   top: 50%;
-  width: 100%;
+  right: 0;
+  width: min(100%, var(--cover) * 1.62);
   aspect-ratio: 3/2;
   transform: translateY(-50%);
   mask-image: linear-gradient(90deg, transparent, black 20%);
@@ -174,6 +176,7 @@
   .plate {
     position: relative;
     top: 0;
+    width: 100%;
     transform: none;
     mask-image: none;
   }
@@ -586,7 +589,7 @@ dialog[open] {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  --pair: min(88%, clamp(620px, 49vw, 825px));
+  --pair: min(88%, clamp(620px, 49vw, 825px), var(--cover) * 2 - 190px);
   --elapsed: 0;
 }
 .film,

@@ -239,6 +239,8 @@ nav a[aria-current]:after {
 }
 
 .hero {
+  /* Cover height. The picture and the handoff footage scale with it. */
+  --cover: clamp(380px, 29vw, 480px);
   background: var(--surface);
   position: relative;
   isolation: isolate;
@@ -246,7 +248,7 @@ nav a[aria-current]:after {
   border-bottom: 1px solid var(--line);
 }
 .hero .wrap {
-  min-height: clamp(443px, 36.8vw, 607px);
+  min-height: var(--cover);
   display: flex;
   align-items: center;
 }
@@ -268,7 +270,7 @@ nav a[aria-current]:after {
 
 .intro {
   position: relative;
-  padding: 48px 0 50px;
+  padding: 34px 0 36px;
 }
 .intro > * {
   animation: rise 0.65s cubic-bezier(0.2, 0.76, 0.1, 1) backwards;
@@ -1247,8 +1249,8 @@ footer .brand .mark {
   .git svg:last-child {
     display: none;
   }
-  .hero .wrap {
-    min-height: 393px;
+  .hero {
+    --cover: 340px;
   }
   .intro p {
     max-width: 40vw;
