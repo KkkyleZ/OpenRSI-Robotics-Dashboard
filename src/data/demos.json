@@ -17,8 +17,6 @@
       "frames": 378,
       "fps": 15,
       "start": 166,
-      "view": "wipe",
-      "divider": 50,
       "timeline": "media/R04062-pair-timeline.jpg",
       "cues": [
         [124, "Grasp"],
@@ -47,7 +45,6 @@
       "frames": 382,
       "fps": 15,
       "start": 100,
-      "view": "wipe",
       "divider": 48,
       "timeline": "media/R38025-pair-timeline.jpg",
       "cues": [
