@@ -113,38 +113,14 @@
     opacity: 0;
   }
 }
-.orbit-guide .ring-cursor {
-  position: absolute;
-  left: -24px;
-  top: calc(7.5cqw + var(--selection) * var(--pitch) + var(--open) / 2);
-  translate: 0 -50%;
-  color: var(--rust);
-  font: 11px var(--mono);
-  transition: top var(--speed) var(--curve);
-}
-.ring-cursor span {
-  display: block;
-  animation: rise 0.3s both;
-}
-.orbit-card > i:after {
-  background: #eef3f846;
-}
-.orbit-rail .orbit-card > i:after {
-  background: transparent;
-}
 .orbit-card > i {
-  --round: 0.72cqw;
+  filter: saturate(0.68);
 }
-.orbit-card video {
-  border-radius: 0.8cqw;
-}
-.orbit-card .orbit-badge {
-  border-radius: 0.8cqw;
+.orbit-rail .orbit-card > i,
+.orbit-row.lit .orbit-card > i {
+  filter: none;
 }
 @media (max-width: 985px) {
-  .orbit-guide .ring-cursor {
-    display: none;
-  }
   .orbit {
     column-gap: 2%;
   }

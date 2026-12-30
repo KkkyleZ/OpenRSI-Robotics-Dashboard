@@ -117,9 +117,29 @@ try {
         await p.keyboard.press('Escape')
       }
       await $('.orbit-open').press('ArrowRight')
-      assert.equal(await $('.orbit-open').getAttribute('data-slot'), '5')
+      await p.waitForFunction(() => document.querySelector('.orbit-open')?.dataset.slot === '5')
       await $('.orbit-open').press('ArrowDown')
       await p.waitForFunction(() => document.querySelector('.orbit-open')?.dataset.id === 'fr3-duo-01')
+
+      // Turning an inactive ring selects it without turning its neighbours or starting a clip.
+      const panel = $('.orbit-card[data-id="G518"][data-slot="4"] > i').nth(2)
+      await panel.hover()
+      const tile = await panel.boundingBox()
+      const stage = await $('.orbit-stage').boundingBox()
+      const x = tile.x + tile.width / 2
+      const y = tile.y + tile.height / 2
+      await p.mouse.move(x, y)
+      await p.mouse.down()
+      await p.mouse.move(x - stage.width * 0.265, y, { steps: 10 })
+      await p.mouse.up()
+      await p.waitForFunction(() => {
+        const center = document.querySelector('.orbit-open')
+        return center?.dataset.id === 'G518' && center.dataset.slot === '5'
+      })
+      assert.equal(await $('dialog[open]').count(), 0)
+      await $('.orbit-layer[data-id="D050"]').click()
+      await p.waitForFunction(() => document.querySelector('.orbit-open')?.dataset.id === 'D050')
+      assert.equal(await $('.orbit-open').getAttribute('data-slot'), '4')
     }
     assert.deepEqual(errors, [])
     console.log(

@@ -107,11 +107,6 @@
   text-decoration: underline;
 }
 .orbit {
-  --pitch: 9.35cqw;
-  --open: 19.9cqw;
-  --body: calc(var(--pitch) * (var(--count) - 1) + var(--open));
-  --speed: 0.57s;
-  --curve: cubic-bezier(0.2, 0.77, 0.17, 1);
   display: grid;
   grid-template-columns: minmax(325px, 4fr) minmax(0, 6fr);
   gap: 4%;
@@ -210,8 +205,6 @@
 }
 .orbit-stage {
   width: 100%;
-  height: calc(var(--body) + 15cqw);
-  transition: height var(--speed) var(--curve);
   position: relative;
   user-select: none;
   cursor: grab;
@@ -219,22 +212,15 @@
   isolation: isolate;
   -webkit-tap-highlight-color: transparent;
 }
-.orbit-stage:before {
-  content: '';
+.orbit-stage canvas {
   position: absolute;
-  bottom: -1cqw;
-  left: 9%;
-  right: 9%;
-  height: 10cqw;
-  background: radial-gradient(ellipse, #23365424, transparent 70%);
-  filter: blur(6px);
-}
-.orbit-stage:after {
-  content: '';
-  position: absolute;
-  inset: 0;
   pointer-events: none;
-  background: linear-gradient(to right, #fff9 1%, transparent 14% 86%, #fff9 99%);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.pillar-front {
+  z-index: 2;
 }
 .orbit-axis,
 .orbit-rotor,
@@ -248,38 +234,12 @@
 }
 .orbit-axis {
   left: 50%;
-  top: 50%;
-  transform: rotateX(-5.5deg);
-}
-.orbit-rotor {
-  transition: transform 0.8s var(--curve);
-}
-.orbit.enter .orbit-axis {
-  animation: orbit-arrive 1.08s var(--curve) both;
-}
-@keyframes orbit-arrive {
-  from {
-    transform: rotateX(-9deg) rotateY(29deg);
-  }
-  to {
-    transform: rotateX(-5.5deg) rotateY(0);
-  }
+  top: var(--crown);
+  transform: rotateX(-8deg);
 }
 .orbit-row {
-  --band: var(--pitch);
-  height: var(--band);
-  transform: translateY(
-    calc(-0.5 * var(--body) + var(--index) * var(--pitch) + var(--after) * (var(--open) - var(--pitch)))
-  );
-  transition:
-    transform var(--speed) var(--curve),
-    height var(--speed) var(--curve);
-}
-.orbit-rail {
-  --band: var(--open);
-}
-.orbit-stage.held .orbit-rotor {
-  transition: none;
+  height: 7.8cqw;
+  transform: scale3d(0.79, 1, 0.79);
 }
 .orbit-stage.held,
 .orbit-stage.held * {
@@ -295,16 +255,16 @@
   backface-visibility: visible;
 }
 .orbit-card > i {
-  --round: 1.28cqw;
+  --round: 0.58cqw;
   position: absolute;
-  top: 0.78cqw;
-  bottom: 0.78cqw;
+  top: 0.3cqw;
+  bottom: 0.3cqw;
   left: calc(50% - 3.11cqw);
   width: 6.22cqw;
   pointer-events: auto;
   transform: translateZ(-48cqw) rotateY(var(--phi)) translateZ(48cqw);
   backface-visibility: hidden;
-  background: var(--strip) var(--pos) center / 5000% 19.2cqw no-repeat;
+  background: var(--strip) var(--pos) center / 5000% 17cqw no-repeat;
 }
 .orbit-card > i:first-child {
   clip-path: inset(0 0 0 0.78cqw round var(--round) 0 0 var(--round));
@@ -316,7 +276,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: #f0f4fa57;
+  background: #f4f8fd4f;
   transition: background 0.26s;
 }
 .orbit-row.lit .orbit-card > i:after,
@@ -324,21 +284,18 @@
   background: #ffffff14;
 }
 .orbit-rail .orbit-card > i:after {
-  background: #13203411;
-}
-.orbit-rail .orbit-card[aria-current='true'] > i:after {
   background: transparent;
 }
 .orbit-badge,
 .orbit-card video {
   position: absolute;
   left: -0.25cqw;
-  top: 0.76cqw;
-  bottom: 0.76cqw;
+  top: 0.7cqw;
+  bottom: 0.7cqw;
   transform: translateZ(0.12cqw);
   width: 28.5cqw;
   backface-visibility: hidden;
-  border-radius: 1.25cqw;
+  border-radius: 0.5cqw;
   overflow: hidden;
   pointer-events: none;
 }
@@ -356,7 +313,7 @@
   border: 1px solid #fffd;
   background: #0d141e85;
   backdrop-filter: blur(4px);
-  width: 6.4cqw;
+  width: 6.8cqw;
   aspect-ratio: 1;
   border-radius: 50%;
   box-shadow: 0 2px 8px #0002;
@@ -370,7 +327,7 @@
   bottom: 1.3cqw;
   right: 1.3cqw;
   background: #101216bf;
-  font: clamp(9px, 1.85cqw, 12px)/1.1 var(--mono);
+  font: clamp(9px, 1.85cqw, 12px) / 1.1 var(--mono);
   padding: 3px 5px;
   border-radius: 4px;
 }
@@ -381,7 +338,7 @@
   box-shadow: inset 0 0 0 3px var(--orange);
 }
 .orbit-card video {
-  height: calc(100% - 1.52cqw);
+  height: calc(100% - 1.4cqw);
   object-fit: cover;
   opacity: 0;
   transition: opacity 0.22s;
@@ -549,13 +506,6 @@
   .orbit-drum {
     max-width: 442px;
   }
-  .orbit {
-    --pitch: 10cqw;
-    --open: 22cqw;
-  }
-  .orbit-card > i {
-    background-size: 5000% 21cqw;
-  }
 }
 @media (max-width: 480px) {
   .gallery-title {
@@ -614,36 +564,6 @@
   pointer-events: none;
 }
 
-.orbit-inside,
-.orbit-inside > div,
-.orbit-inside i {
-  position: absolute;
-  transform-style: preserve-3d;
-  pointer-events: none;
-}
-.orbit-inside {
-  top: calc(-0.5 * var(--body) + 0.78cqw);
-}
-.orbit-inside > div {
-  transform: rotateY(var(--a));
-}
-.orbit-inside i {
-  left: -3.11cqw;
-  width: 6.22cqw;
-  height: 8.45cqw;
-  transform: rotateY(var(--phi)) translateZ(47.98cqw) rotateY(180deg);
-  backface-visibility: hidden;
-  background:
-    linear-gradient(#f8f9fdc7, #fff9),
-    var(--strip) var(--pos) center/5000% 19.2cqw no-repeat;
-}
-.orbit-inside i:first-child {
-  clip-path: inset(0 0.78cqw 0 0 round 0 1.28cqw 1.28cqw 0);
-}
-.orbit-inside i:last-child {
-  clip-path: inset(0 0 0 0.78cqw round 1.28cqw 0 0 1.28cqw);
-}
-
 .orbit-card[aria-hidden='false'] {
   pointer-events: auto;
 }
@@ -683,63 +603,6 @@
   background: #ffefe6;
   color: var(--rust);
   border-color: #ffb089;
-}
-
-/* The tick bands move with each clip. The two brackets track the open row. */
-.orbit-dial {
-  position: absolute;
-  transform-style: preserve-3d;
-  top: calc(0.5 * var(--body) - 0.1cqw);
-  transition: top var(--speed) var(--curve);
-}
-.orbit-dial i {
-  position: absolute;
-  transform: rotateY(var(--a)) translateZ(47.5cqw);
-  width: 29.3cqw;
-  left: -14.65cqw;
-  height: 1.8cqw;
-  backface-visibility: hidden;
-  background:
-    linear-gradient(var(--orange), var(--orange)) center top / 2px 100% no-repeat,
-    linear-gradient(90deg, #768c9b 1px, transparent 1px) center top / 2.66cqw 48% repeat-x;
-}
-.orbit-guide {
-  position: absolute;
-  pointer-events: none;
-  inset: 0;
-  z-index: 1;
-}
-.orbit-guide i {
-  position: absolute;
-  top: calc(7.5cqw + var(--selection) * var(--pitch));
-  height: var(--open);
-  width: 1.25cqw;
-  border: solid var(--orange);
-  border-width: 1.5px 0 1.5px 1.5px;
-  transition: top var(--speed) var(--curve);
-}
-.orbit-guide i:last-child {
-  right: 0;
-  transform: rotate(180deg);
-}
-.orbit-guide i:after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: -1.5px;
-  width: 1.05cqw;
-  height: 1px;
-  background: var(--orange);
-}
-.orbit-guide:after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  translate: -50% 0;
-  border-style: solid;
-  border-width: 0 4px 6px;
-  border-color: transparent transparent var(--orange);
 }
 
 .orbit-layer span {
