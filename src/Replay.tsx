@@ -12,25 +12,16 @@ import {
   X,
   ChevronDown,
 } from 'lucide-react'
-import { media, pairs, type Task } from './archive'
+import { media, type Task } from './archive'
+import { file, pairs, type Pair } from './clips'
 import { useEntrance } from './entrance'
 import { sweep, tick } from './audio'
+import { coverPair } from './Handoff'
 import './comparison.css'
 
-// Visual bookmarks in the two archived 30 fps recordings, indexed from zero.
-const moments: Record<string, [number, string][]> = {
-  'fr3-duo-01': [
-    [246, 'Lift'],
-    [315, 'Handoff'],
-    [480, 'Place'],
-  ],
-  G004: [
-    [180, 'Slide'],
-    [420, 'Approach'],
-    [750, 'Tilt'],
-  ],
-}
-const handoffStart = moments['fr3-duo-01'][0][0] / 30
+// Pairs, their frame counts and bookmarks come from src/data/demos.json.
+// The cover replay opens on the first bookmark of its pair.
+const handoffStart = (coverPair.pair.cues?.[0]?.[0] ?? 0) / (coverPair.pair.fps ?? 30)
 const modes = [
   { id: 'side', label: 'Side by side', Icon: Columns2 },
   { id: 'wipe', label: 'Wipe', Icon: SplitSquareHorizontal },
@@ -84,14 +75,19 @@ const Filmstrip = memo(function Filmstrip() {
   )
 })
 function TimeRuler({
-  pair,
+  paired,
+  sheet,
+  fps,
   time,
   duration,
   seek,
   cues,
   jump,
 }: {
-  pair?: string
+  paired: boolean
+  // Sheet of matched frame pairs. A pair without one keeps the plain time preview.
+  sheet?: string
+  fps: number
   time: number
   duration: number
   seek: (seconds: number) => void
@@ -102,16 +98,16 @@ function TimeRuler({
   const progress = Math.min(1, time / duration)
   return (
     <div
-      className={'time-ruler' + (pair ? ' paired-time' : '')}
+      className={'time-ruler' + (paired ? ' paired-time' : '') + (paired && !sheet ? ' bare' : '')}
       style={
-        pair
+        sheet
           ? ({
-              '--poster': 'url("' + new URL(media(pair + '-timeline'), document.baseURI).href + '")',
+              '--poster': 'url("' + new URL(sheet, document.baseURI).href + '")',
             } as React.CSSProperties)
           : undefined
       }
     >
-      {pair && <Filmstrip />}
+      {sheet && <Filmstrip />}
       <Scale duration={duration} />
       <div aria-hidden="true" className="time-elapsed" style={{ transform: `scaleX(${progress})` }} />
       <div aria-hidden="true" className="time-head" style={{ left: progress * 100 + '%' }} />
@@ -128,26 +124,26 @@ function TimeRuler({
           const { left, width } = e.currentTarget.getBoundingClientRect()
           const ratio = Math.min(1, Math.max(0, (e.clientX - left) / width))
           const tag = preview.current!
-          if (pair) {
+          if (sheet) {
             const cell = Math.min(23, Math.floor(ratio * 24))
             tag.style.setProperty('--sample', (cell / 23) * 100 + '%')
-            const sample = Math.floor(((cell + 0.5) * Math.round(duration * 30)) / 24)
-            tag.querySelector('b')!.textContent = precise(sample / 30)
+            const sample = Math.floor(((cell + 0.5) * Math.round(duration * fps)) / 24)
+            tag.querySelector('b')!.textContent = precise(sample / fps)
           } else tag.textContent = precise(ratio * duration)
-          const edge = Math.min(width / 2, pair ? 96 : 31)
+          const edge = Math.min(width / 2, sheet ? 96 : 31)
           tag.style.left = Math.max(edge, Math.min(width - edge, ratio * width)) + 'px'
         }}
         onKeyDown={(e) => {
           if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
             e.preventDefault()
             const delta = e.key === 'ArrowRight' ? 1 : -1
-            if (cues) jump(Math.floor(time * 30 + 0.0001) + delta * (e.shiftKey ? 30 : 1))
+            if (cues) jump(Math.floor(time * fps + 0.0001) + delta * (e.shiftKey ? fps : 1))
             else seek(time + delta * (e.shiftKey ? 1 : 0.1))
           }
         }}
       />
       <span className="time-preview" ref={preview} aria-hidden="true">
-        {pair && (
+        {sheet && (
           <>
             <i>Real</i>
             <i>Sim</i>
@@ -159,14 +155,14 @@ function TimeRuler({
         <button
           className="time-cue"
           data-label={label}
-          data-passed={time >= index / 30}
+          data-passed={time >= index / fps}
           key={index}
           aria-label={`Jump to ${label}, frame ${index}`}
-          style={{ left: (index / 30 / duration) * 100 + '%' }}
+          style={{ left: (index / fps / duration) * 100 + '%' }}
           onClick={() => jump(index)}
         >
           <span>
-            {label} · {precise(index / 30)}
+            {label} · {precise(index / fps)}
           </span>
         </button>
       ))}
@@ -175,15 +171,25 @@ function TimeRuler({
 }
 export function Player({
   id,
-  paired = false,
+  pair,
   auto = false,
   start = 0,
 }: {
+  // A Work clip by task id, or a real and simulated pair from the demo list.
   id: string
-  paired?: boolean
+  pair?: Pair
   auto?: boolean
   start?: number
 }) {
+  const paired = !!pair
+  const fps = pair?.pair.fps ?? 30
+  const cues = pair?.pair.cues ?? []
+  const source = (sim: boolean) => (pair ? file(sim ? pair.pair.sim : pair.pair.real) : media(id, 'mp4'))
+  function still(sim: boolean) {
+    if (!pair) return media(id)
+    const poster = sim ? pair.pair.simPoster : pair.poster
+    return poster && file(poster)
+  }
   const stage = useEntrance<HTMLDivElement>(0.24)
   const front = useRef<HTMLVideoElement>(null),
     back = useRef<HTMLVideoElement>(null),
@@ -201,12 +207,11 @@ export function Player({
     [full, setFull] = useState(false)
   const wipe = mode === 'wipe'
   const blend = mode === 'blend'
-  const count = paired ? (pairs.find((p) => p.id === id)?.frames ?? 0) : 0
-  const frame = Math.min(count - 1, Math.floor(time * 30 + 0.0001))
+  // Frame stepping needs a known frame count. Without one the pair steps by time.
+  const count = pair?.pair.frames ?? 0
+  const frame = Math.min(count - 1, Math.floor(time * fps + 0.0001))
   const ModeIcon = modes.find((m) => m.id === mode)!.Icon
-  const landmark = paired
-    ? moments[id].find(([index]) => frame >= index && frame < index + 30)?.[1]
-    : null
+  const landmark = count ? cues.find(([index]) => frame >= index && frame < index + fps)?.[1] : null
   const videos = () => [front.current, back.current].filter((v): v is HTMLVideoElement => !!v)
   function pause() {
     videos().forEach((v) => v.pause())
@@ -241,7 +246,7 @@ export function Player({
   function prepare(video: HTMLVideoElement) {
     if (video === front.current) setDuration(video.duration)
     if (!pending) return
-    const target = Math.min(start, Math.max(0, video.duration - 1 / 30))
+    const target = Math.min(start, Math.max(0, video.duration - 1 / fps))
     if (video === front.current) setTime(target)
     video.currentTime = target
   }
@@ -279,7 +284,7 @@ export function Player({
   }
   function showFrame(index: number) {
     pause()
-    seek(Math.max(0, Math.min(index, count - 1)) / 30)
+    seek(Math.max(0, Math.min(index, count - 1)) / fps)
   }
   const missing = () => {
     pause()
@@ -290,7 +295,9 @@ export function Player({
       className={'view ' + (sim ? 'sim' : 'real')}
       style={
         pending
-          ? { background: `white url("${media(id + (sim ? '-sim' : ''))}") center / contain no-repeat` }
+          ? {
+              background: still(sim) ? `white url("${still(sim)}") center / contain no-repeat` : 'white',
+            }
           : blend && sim
             ? { opacity: opacity / 100 }
             : wipe && sim
@@ -304,8 +311,8 @@ export function Player({
         preload={start > 0 ? 'auto' : 'metadata'}
         style={pending ? { visibility: 'hidden' } : undefined}
         ref={sim ? back : front}
-        src={media(id + (sim ? '-sim' : ''), 'mp4')}
-        poster={media(id + (sim ? '-sim' : ''))}
+        src={source(sim)}
+        poster={still(sim)}
         onError={missing}
         onEnded={
           sim
@@ -379,16 +386,19 @@ export function Player({
               Simulation <b>{opacity}%</b>
             </label>
           )}
-          <span className="frame-counter">
-            <i aria-hidden="true">
-              <i />
-              <i />
-              <i />
-              <i />
-              <i />
-            </i>
-            {landmark && <b key={landmark}>{landmark}</b>}Frame {String(frame).padStart(3, '0')} · 30 fps
-          </span>
+          {count > 0 && (
+            <span className="frame-counter">
+              <i aria-hidden="true">
+                <i />
+                <i />
+                <i />
+                <i />
+                <i />
+              </i>
+              {landmark && <b key={landmark}>{landmark}</b>}Frame {String(frame).padStart(3, '0')} ·{' '}
+              {fps} fps
+            </span>
+          )}
         </div>
       )}
       <div className="recording">
@@ -438,8 +448,7 @@ export function Player({
       </div>
       {error && (
         <p role="alert">
-          {error} <a href={media(id, 'mp4')}>Work</a>{' '}
-          {paired && <a href={media(id + '-sim', 'mp4')}>Simulation</a>}
+          {error} <a href={source(false)}>Work</a> {paired && <a href={source(true)}>Simulation</a>}
         </p>
       )}
       <div className="player-bar">
@@ -450,10 +459,12 @@ export function Player({
           {precise(time)} <em>/ {clock(duration)}</em>
         </span>
         <TimeRuler
-          pair={paired ? id : undefined}
+          paired={paired}
+          sheet={pair?.pair.timeline && file(pair.pair.timeline)}
+          fps={fps}
           time={time}
-          duration={duration || count / 30 || start || 1}
-          cues={paired && duration ? moments[id] : undefined}
+          duration={duration || count / fps || pair?.duration || start || 1}
+          cues={count && duration ? cues : undefined}
           seek={seek}
           jump={showFrame}
         />
@@ -488,6 +499,8 @@ export function Player({
 }
 export function Replay() {
   const [pair, setPair] = useState(pairs[0])
+  if (!pair) return null
+  const { frames, fps = 30, cues } = pair.pair
   return (
     <section className="section" id="replay">
       <div className="heading">
@@ -495,7 +508,7 @@ export function Replay() {
           <SectionMark kind="replay" />
           Replay studio
         </h2>
-        <div className="switcher">
+        <div className={'switcher' + (pairs.length > 3 ? ' many' : '')}>
           {pairs.map((p) => (
             <button
               key={p.id}
@@ -505,19 +518,24 @@ export function Replay() {
               }}
               aria-pressed={pair === p}
             >
-              {p.name}
+              {p.title}
             </button>
           ))}
         </div>
       </div>
-      <Player key={pair.id} id={pair.id} paired />
+      <Player key={pair.id} id={pair.id} pair={pair} />
       <div className="caption">
         <p>{pair.caption}</p>
-        <span>{pair.frames} frames · 30 fps</span>
+        {pair.result && <span className="result-tag">{pair.result}</span>}
+        <span>
+          {frames ? frames + ' frames · ' + fps + ' fps' : pair.duration ? clock(pair.duration) : ''}
+        </span>
       </div>
       <p className="fine">
-        The Work recording and Warp reconstruction share a playback clock. The bookmarks highlight
-        visible movements. No score is linked to this replay.
+        {pair.note ??
+          'The recording and its simulation share a playback clock.' +
+            (cues?.length ? ' The bookmarks highlight visible movements.' : '') +
+            (pair.result ? '' : ' No score is linked to this replay.')}
       </p>
     </section>
   )
@@ -532,7 +550,7 @@ export function Modal({
   close: () => void
 }) {
   const ref = useRef<HTMLDialogElement>(null)
-  const paired = !task || (seconds !== undefined && task.id === 'fr3-duo-01')
+  const paired = !task || (seconds !== undefined && task.id === coverPair.id)
   useLayoutEffect(() => {
     const el = ref.current!
     const trigger = document.activeElement
@@ -556,14 +574,14 @@ export function Modal({
     >
       <div className="dialog-body">
         <div className="heading">
-          <h3>{paired ? pairs[0].name : task.name + ' · Work video'}</h3>
+          <h3>{paired ? coverPair.title : task.name + ' · Work video'}</h3>
           <button className="icon" onClick={close} aria-label="Close">
             <X size={21} />
           </button>
         </div>
         <Player
-          id={task?.id ?? pairs[0].id}
-          paired={paired}
+          id={task?.id ?? coverPair.id}
+          pair={paired ? coverPair : undefined}
           auto
           start={seconds ?? (task ? 0 : handoffStart)}
         />

@@ -367,3 +367,62 @@
     height: 34px;
   }
 }
+
+/* An outcome in a few words, as written in the data. */
+.result-tag,
+.caption .result-tag {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 2px 6px;
+  color: var(--muted);
+  background: #f7f8f9;
+  font: 11px/1.4 var(--mono);
+  white-space: nowrap;
+}
+.caption .result-tag {
+  margin-left: auto;
+}
+
+/* More than three replay pairs get their own row, which scrolls on a narrow screen. */
+.heading:has(.switcher.many) {
+  flex-wrap: wrap;
+}
+.heading .switcher.many {
+  flex: 0 0 100%;
+  margin-left: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.switcher.many button {
+  flex: 0 0 auto;
+  padding-inline: 12px;
+  white-space: nowrap;
+}
+
+/* A pair without a preview sheet keeps the compact ruler. */
+@container (min-width: 760px) {
+  .player:not(.single) .time-ruler.bare {
+    height: 40px;
+  }
+  .paired-time.bare .time-scale i {
+    height: 7px;
+  }
+  .paired-time.bare .time-scale i.half {
+    height: 12px;
+  }
+  .paired-time.bare .time-scale i.major {
+    height: 17px;
+  }
+  .paired-time.bare .time-scale i span {
+    bottom: calc(100% + 4px);
+  }
+  .paired-time.bare .time-head {
+    height: 21px;
+  }
+  .paired-time.bare .time-elapsed {
+    height: 19px;
+  }
+  .paired-time.bare .time-cue span {
+    bottom: calc(100% + 32px);
+  }
+}

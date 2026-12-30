@@ -1,11 +1,13 @@
-// Frontend thumbnails, from the two already-published pairs only. Left and right
-// in each column use the same frame index. No changes to the source media.
+// Frontend thumbnails for the replay pairs that name a timeline sheet in
+// src/data/demos.json. Left and right in each column use the same frame index.
+// No changes to the source media.
 import { execFileSync as exec } from 'node:child_process'
+import fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
 process.chdir(fileURLToPath(new URL('..', import.meta.url)))
-for (const id of ['fr3-duo-01', 'G004']) {
-  const base = 'public/media/' + id
-  const clips = [base + '.mp4', base + '-sim.mp4']
+const demos = JSON.parse(fs.readFileSync('src/data/demos.json', 'utf8'))
+for (const { pair } of demos.filter((d) => d.pair?.timeline)) {
+  const clips = ['public/' + pair.real, 'public/' + pair.sim]
   const lengths = clips.map((file) =>
     Number(
       exec('ffprobe', [
@@ -36,6 +38,6 @@ for (const id of ['fr3-duo-01', 'G004']) {
     '2',
     '-frames:v',
     '1',
-    base + '-timeline.jpg',
+    'public/' + pair.timeline,
   ])
 }

@@ -1,0 +1,46 @@
+[
+  {
+    "track": "real2sim",
+    "id": "fr3-duo-01",
+    "title": "Dual-arm handoff",
+    "caption": "Two arms pass a cube between grippers. Watch the change of grasp around 10 seconds.",
+    "poster": "media/fr3-duo-01.jpg",
+    "duration": 22.667,
+    "note": "The Work recording and Warp reconstruction share a playback clock. The bookmarks highlight visible movements. No score is linked to this replay.",
+    "pair": {
+      "real": "media/fr3-duo-01.mp4",
+      "sim": "media/fr3-duo-01-sim.mp4",
+      "simPoster": "media/fr3-duo-01-sim.jpg",
+      "frames": 680,
+      "fps": 30,
+      "timeline": "media/fr3-duo-01-timeline.jpg",
+      "cues": [
+        [246, "Lift"],
+        [315, "Handoff"],
+        [480, "Place"]
+      ]
+    }
+  },
+  {
+    "track": "real2sim",
+    "id": "G004",
+    "title": "Ball maze",
+    "caption": "Two arms tilt a shared board to steer a ball. Compare where the ball moves as the board changes angle.",
+    "poster": "media/G004.jpg",
+    "duration": 33.067,
+    "note": "The Work recording and Warp reconstruction share a playback clock. The bookmarks highlight visible movements. No score is linked to this replay.",
+    "pair": {
+      "real": "media/G004.mp4",
+      "sim": "media/G004-sim.mp4",
+      "simPoster": "media/G004-sim.jpg",
+      "frames": 992,
+      "fps": 30,
+      "timeline": "media/G004-timeline.jpg",
+      "cues": [
+        [180, "Slide"],
+        [420, "Approach"],
+        [750, "Tilt"]
+      ]
+    }
+  }
+]

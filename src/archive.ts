@@ -128,21 +128,6 @@ export const runs: Run[] = [
     })),
   },
 ]
-export const pairs = [
-  {
-    id: 'fr3-duo-01',
-    name: 'Dual-arm handoff',
-    caption: 'Two arms pass a cube between grippers. Watch the change of grasp around 10 seconds.',
-    frames: 680,
-  },
-  {
-    id: 'G004',
-    name: 'Ball maze',
-    caption:
-      'Two arms tilt a shared board to steer a ball. Compare where the ball moves as the board changes angle.',
-    frames: 992,
-  },
-]
 export const media = (id: string, ext = 'jpg') => asset('./media/' + id + '.' + ext)
 export const present = (x: number | null): x is number => x !== null && Number.isFinite(x)
 export const bestOf = (values: (number | null)[]) => {

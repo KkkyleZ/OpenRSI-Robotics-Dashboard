@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { media, pairs } from './archive'
 import { cubeEdges, leaders, transfer } from './cover'
+import { file, pairs } from './clips'
 
 // The leader lines describe the cover artwork. They never overlay the recordings.
 // Their positions come from the cover constants, in picture units.
@@ -30,7 +30,8 @@ export function Transfer() {
 }
 
 const { from: start, to: end } = transfer.film
-const id = (pairs.find((p) => p.id === transfer.film.pair) ?? pairs[0]).id
+// The footage behind the cube is one of the Replay studio pairs.
+export const coverPair = pairs.find((p) => p.id === transfer.film.pair) ?? pairs[0]
 export function Handoff({ paused }: { paused: boolean }) {
   const reel = useRef<HTMLDivElement>(null)
   const [blocked, setBlocked] = useState(false)
@@ -108,23 +109,26 @@ export function Handoff({ paused }: { paused: boolean }) {
   return (
     <div ref={reel} className="reel">
       <div className="film">
-        {['', '-sim'].map((suffix) => (
-          <div key={suffix}>
-            <video
-              playsInline
-              muted
-              preload="auto"
-              poster={media(id + suffix)}
-              src={media(id + suffix, 'mp4')}
-              onError={() => setBlocked(true)}
-            />
-            <span>{suffix ? 'Simulation' : 'Real world'}</span>
-          </div>
-        ))}
+        {[false, true].map((sim) => {
+          const poster = sim ? coverPair.pair.simPoster : coverPair.poster
+          return (
+            <div key={String(sim)}>
+              <video
+                playsInline
+                muted
+                preload="auto"
+                poster={poster && file(poster)}
+                src={file(sim ? coverPair.pair.sim : coverPair.pair.real)}
+                onError={() => setBlocked(true)}
+              />
+              <span>{sim ? 'Simulation' : 'Real world'}</span>
+            </div>
+          )
+        })}
         <i />
       </div>
       <div className="film-strip">
-        <span>{blocked ? 'Open Watch replay to view footage' : 'Dual-arm handoff'}</span>
+        <span>{blocked ? 'Open Watch replay to view footage' : coverPair.title}</span>
         <b />
         <time aria-hidden="true">08.20 s</time>
       </div>
