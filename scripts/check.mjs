@@ -491,6 +491,11 @@ try {
       await marks.nth(i).click()
       await settled()
       assert(await both(frame / fps), 'The ' + label + ' bookmark misses its frame')
+      // The moment lies just inside the frame, so no browser shows the frame before it.
+      assert(
+        await stage.evaluateAll((list, t) => list.every((v) => v.currentTime > t), frame / fps),
+        'The ' + label + ' bookmark sits on the edge of its frame',
+      )
     }
     // Playing, and seeking while playing, keeps both videos together.
     await marks.first().click()

@@ -1,13 +1,14 @@
 // Frontend thumbnails for the replay pairs that name a timeline sheet in
 // src/data/demos.json. Left and right in each column use the same frame index.
 // A frame on the sheet is 144 px high and as wide as the pair's picture size makes it.
-// No changes to the source media.
+// A pair that opens on a later frame also gets that frame as its two posters, so the
+// picture does not change when the videos take over. No changes to the source media.
 import { execFileSync as exec } from 'node:child_process'
 import fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
 process.chdir(fileURLToPath(new URL('..', import.meta.url)))
 const demos = JSON.parse(fs.readFileSync('src/data/demos.json', 'utf8'))
-for (const { pair } of demos.filter((d) => d.pair?.timeline)) {
+for (const { poster, pair } of demos.filter((d) => d.pair?.timeline)) {
   const clips = ['public/' + pair.real, 'public/' + pair.sim]
   const lengths = clips.map((file) =>
     Number(
@@ -46,4 +47,23 @@ for (const { pair } of demos.filter((d) => d.pair?.timeline)) {
     '1',
     'public/' + pair.timeline,
   ])
+  if (pair.start && poster && pair.simPoster)
+    for (const [clip, still] of [
+      [clips[0], poster],
+      [clips[1], pair.simPoster],
+    ])
+      exec('ffmpeg', [
+        '-loglevel',
+        'error',
+        '-y',
+        '-i',
+        clip,
+        '-vf',
+        "select='eq(n," + pair.start + ")'",
+        '-q:v',
+        '3',
+        '-frames:v',
+        '1',
+        'public/' + still,
+      ])
 }

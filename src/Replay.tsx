@@ -23,6 +23,9 @@ import './comparison.css'
 // Pairs, their frame counts and bookmarks come from src/data/demos.json.
 // The cover replay opens on the first bookmark of its pair.
 const handoffStart = (coverPair.pair.cues?.[0]?.[0] ?? 0) / (coverPair.pair.fps ?? 30)
+// A moment just inside a frame. Asked for the exact start of a frame, a browser may round
+// down and show the frame before it.
+const inside = (index: number, fps: number) => (index + 0.01) / fps
 const modes = [
   { id: 'side', label: 'Side by side', Icon: Columns2 },
   { id: 'wipe', label: 'Wipe', Icon: SplitSquareHorizontal },
@@ -305,7 +308,7 @@ export function Player({
   }
   function showFrame(index: number) {
     pause()
-    seek(Math.max(0, Math.min(index, count - 1)) / fps)
+    seek(inside(Math.max(0, Math.min(index, count - 1)), fps))
   }
   const missing = () => {
     pause()
@@ -581,7 +584,7 @@ export function Replay({ show }: { show?: { id: string } | null }) {
         key={pair.id + (near ? '' : ' far')}
         id={pair.id}
         pair={pair}
-        start={near ? start / fps : 0}
+        start={near && start ? inside(start, fps) : 0}
       />
       <div className="caption">
         <p>{pair.caption}</p>
