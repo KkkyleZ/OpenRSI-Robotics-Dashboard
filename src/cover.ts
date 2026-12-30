@@ -9,15 +9,23 @@ import type { Track } from './archive'
 type Point = [x: number, y: number]
 interface Cover {
   // File names under public/. Pictures of identical framing alternate, one per
-  // cover cycle. With a single entry the cover never changes.
+  // cover cycle. With a single entry the cover never changes. The first one is the
+  // default: it is the only one shown with reduced motion, and index.html preloads it.
   images: string[]
   // Cache key for the web build. Change it when a picture is replaced under the same name.
+  // The preload link in index.html carries the Real2Sim key.
   stamp?: string
   // Corner brackets around the subject. Omit them for a picture without one subject.
   target?: { at: Point; width: number }
 }
 export const covers: Record<Track, Cover> = {
-  real2sim: { images: ['hero-studio.webp'], target: { at: [738, 610], width: 247.5 } },
+  // Three arm models hold the same cube in the same place: Franka Panda with a Robotiq
+  // 2F-85, Franka FR3 with the Franka Hand, AgileX Piper.
+  real2sim: {
+    images: ['hero-studio.webp', 'hero-studio-fr3.webp', 'hero-studio-piper.webp'],
+    stamp: 'models',
+    target: { at: [738, 610], width: 247.5 },
+  },
   static: { images: ['static.webp'], stamp: 'daylight', target: { at: [825, 520], width: 495 } },
   dynamic: { images: ['dynamic.webp'], stamp: 'daylight', target: { at: [405, 590], width: 270 } },
   generation: { images: ['generation.webp'], stamp: 'daylight' },
@@ -25,9 +33,10 @@ export const covers: Record<Track, Cover> = {
 
 // Drawn on top of the Real2Sim picture only.
 export const transfer = {
-  // Where the two leader lines touch the picture: the photographed wrist and the drawn one.
+  // Where the two leader lines touch the picture: the rendered gripper and the drawn one.
+  // The left pin lies on the gripper in all three pictures.
   pins: [
-    [465, 412],
+    [473, 478],
     [1011, 448],
   ] as Point[],
   // The REAL to SIM label. The leaders rise to its height and stop short of its ends.

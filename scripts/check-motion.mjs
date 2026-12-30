@@ -27,6 +27,15 @@ try {
     const checkCut = async (op) => page.waitForFunction(op, undefined, { timeout: 7500 })
     const click = async (name) => page.getByRole('button', { name, exact: true }).click()
     assert.equal(await page.locator('.plate.raster').count(), fallback ? 1 : 0)
+    // The cover opens on its default picture.
+    const shows = (name) =>
+      page.locator('.plate .still').evaluate((img, name) => {
+        const shown = window.openRSIAsset?.('./' + name) ?? new URL(name, document.baseURI).pathname
+        return img.currentSrc === shown || new URL(img.currentSrc).pathname === shown
+      }, name)
+    const pin = () => page.locator('.transfer .pins circle').first().boundingBox()
+    assert(await shows('hero-studio.webp'), 'The cover does not open on its default picture')
+    const pinned = await pin()
     assert.equal(await page.locator('.transport button').count(), 1)
     await checkCut(
       () => parseFloat(document.querySelector('.plate').style.getPropertyValue('--cut')) > 21,
@@ -51,6 +60,23 @@ try {
       await checkCut(
         () => parseFloat(document.querySelector('.plate').style.getPropertyValue('--type')) > 0.95,
       )
+    // When the cycle ends the cover shows the next picture of its album: the same framing,
+    // so the overlay stays where it is.
+    await page.waitForFunction(
+      () => {
+        const plate = document.querySelector('.plate')
+        const phase = parseFloat(plate.parentElement.style.getPropertyValue('--phase'))
+        return phase > 0.03 && phase < 0.3
+      },
+      undefined,
+      { timeout: 25000 },
+    )
+    assert(await shows('hero-studio-fr3.webp'), 'The second cover picture is not the FR3 render')
+    assert.deepEqual(
+      await page.locator('.plate .still').evaluate((img) => [img.naturalWidth, img.naturalHeight]),
+      [1536, 1024],
+    )
+    assert.deepEqual(await pin(), pinned)
     await click('Preview the dual-arm handoff')
     await page.waitForFunction(
       () =>

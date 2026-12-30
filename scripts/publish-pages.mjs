@@ -52,6 +52,8 @@ try {
     'brand-mark.svg',
     'hero.webp',
     'hero-studio.webp',
+    'hero-studio-fr3.webp',
+    'hero-studio-piper.webp',
     'static.webp',
     'dynamic.webp',
     'generation.webp',

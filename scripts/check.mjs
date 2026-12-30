@@ -47,6 +47,25 @@ for (const d of demos) {
   const divider = d.pair?.divider ?? 50
   assert(Number.isInteger(divider) && divider > 0 && divider < 100, 'Divider off the picture on ' + d.id)
 }
+// Cover pictures are named in src/cover.ts. Each ships with the site and is on the list of
+// published files. The first Real2Sim picture is the default, which index.html preloads
+// under the same cache key.
+const source = (path) => fs.readFileSync(new URL(path, import.meta.url), 'utf8')
+const coverFiles = [...source('../src/cover.ts').matchAll(/images: \[([^\]]*)\]/g)].flatMap(([, list]) =>
+  list.match(/[\w.-]+\.webp/g),
+)
+assert(coverFiles.length >= 4, 'Expected a cover for each track')
+for (const name of coverFiles) {
+  assert(fs.existsSync(new URL('../public/' + name, import.meta.url)), 'Missing cover ' + name)
+  assert(source('./publish-pages.mjs').includes("'" + name + "'"), 'Unpublished cover ' + name)
+}
+const [, coverStamp] = source('../src/cover.ts').match(/real2sim: \{[^}]*stamp: '(\w+)'/)
+assert(
+  source('../index.html').includes(
+    'rel="preload" as="image" href="./' + coverFiles[0] + '?' + coverStamp + '"',
+  ),
+  'index.html does not preload the default cover',
+)
 // The Real2Sim archives. What the page counts must follow from these files.
 const read = (name) =>
   JSON.parse(fs.readFileSync(new URL('../src/data/' + name + '.json', import.meta.url), 'utf8'))
@@ -93,6 +112,14 @@ try {
   }
   await visit(process.env.URL || single)
   assert.equal(await text('h1'), 'Real2Sim')
+  // With reduced motion the cover stays on its default picture.
+  assert(
+    await page.locator('.plate .still').evaluate((img, name) => {
+      const shown = window.openRSIAsset?.('./' + name) ?? new URL(name, document.baseURI).pathname
+      return img.currentSrc === shown || new URL(img.currentSrc).pathname === shown
+    }, coverFiles[0]),
+    'The cover does not open on its default picture',
+  )
   assert.equal(await page.locator('.brand .mark').count(), 2)
   // Every tab names all four tracks and marks the current one.
   assert.deepEqual(await page.locator('.track-card b').allTextContents(), [
