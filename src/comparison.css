@@ -396,13 +396,17 @@
   margin-left: auto;
 }
 
-/* More than three replay pairs get their own row, and a second one on a narrow screen. */
+/* More than three replay pairs get their own row under the heading, in a box that fits
+   its buttons. On a phone the box takes the full width and a second row. */
 .heading:has(.switcher.many) {
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  justify-items: start;
 }
 .heading .switcher.many {
-  flex: 0 0 100%;
+  grid-column: 1 / -1;
   flex-wrap: wrap;
+  max-width: 100%;
   margin-left: 0;
 }
 .switcher.many button {
@@ -411,6 +415,9 @@
   white-space: nowrap;
 }
 @media (max-width: 700px) {
+  .heading .switcher.many {
+    justify-self: stretch;
+  }
   .switcher.many button {
     flex: 1 0 auto;
   }
