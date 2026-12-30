@@ -15,6 +15,7 @@ import {
 import { bestOf, downloadCSV, fmt, media, present, runs, type Task, type Run } from './archive'
 import { useEntrance } from './entrance'
 import { tick } from './audio'
+import { Who } from './Tracks'
 
 type Key = 'score' | 'peak' | 'look' | 'log'
 type Series = { key: Key; name: string; points: (number | null)[]; color: string }
@@ -489,6 +490,7 @@ export function Explorer({
           <SectionMark kind="curves" />
           Run explorer
         </h2>
+        <Who track="real2sim" model={run.model} />
         <span className="archive">Archive · {run.id === 'dec19' ? 'Ladder2' : 'P8'}</span>
         <div className="controls">
           <RunMenu current={run} select={select} />

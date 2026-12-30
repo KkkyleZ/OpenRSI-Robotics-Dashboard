@@ -52,6 +52,8 @@ try {
   ])
   assert.equal(await text('.track-card[aria-current] b'), 'Real2Sim')
   assert.equal(await text('.track-card[aria-current] .track-facts'), '10 tasks311 submissions')
+  // The heading says whose result the chart shows.
+  assert.equal(await text('#explorer .heading .who'), 'Agent runGPT-6.3 Astra · High')
   assert.equal(await page.locator('.proof,.modes,.index-rail').count(), 0)
   assert.equal(await text('.metric strong'), '0.800')
   assert.equal(await page.locator('.micro-history').count(), 6)
@@ -182,16 +184,17 @@ try {
     assert(await page.evaluate(() => [...document.images].every((i) => i.naturalWidth > 0)))
   }
   await page.setViewportSize({ width: 390, height: 844 })
-  for (const [name, n] of [
-    ['RUA Static', 29],
-    ['RUA Dynamic', 2],
-    ['Generation', 9],
+  for (const [name, n, who] of [
+    ['RUA Static', 29, 'Agent runClaude Opus 5.5 Max'],
+    ['RUA Dynamic', 2, 'Reference program'],
+    ['Generation', 9, 'Reference policy'],
   ]) {
     await button('Tracks').click()
     await page.getByRole('link', { name, exact: true }).click()
     await page.locator('h1').filter({ hasText: name }).waitFor()
     await checkLayout()
     assert.equal(await text('.track-card[aria-current] b'), name)
+    assert.equal(await text('#explorer .heading .who'), who)
     assert.equal(await page.locator('tbody tr').count(), n)
     if (n === 29) {
       await page.getByRole('searchbox').fill('30-06')

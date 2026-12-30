@@ -3,6 +3,7 @@ import { ArrowUpRight, Search } from 'lucide-react'
 import data from './data/other.json'
 import { type Track, tracks } from './archive'
 import { facts } from './facts'
+import { Who } from './Tracks'
 
 const config = {
   static: {
@@ -34,6 +35,7 @@ export function Other({ track }: { track: Exclude<Track, 'real2sim'> }) {
     <section className="section other" id="explorer">
       <div className="heading">
         <h2>{details.title}</h2>
+        <Who track={track} />
         <a className="subtle" href={tracks[track].source} target="_blank" rel="noreferrer">
           Task details <ArrowUpRight size={14} />
         </a>
