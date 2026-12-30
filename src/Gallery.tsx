@@ -570,7 +570,11 @@ export function Gallery({ task, pick, watch }: GalleryProps) {
   const [open, setOpen] = useState(false)
   const [query, search] = useState('')
   const count = filters.filter(Boolean).length + Number(!!query.trim())
-  const active = gallery.find((row) => row.id === task.id)!
+  // A task chosen in the explorer may have no Work clip. The gallery then keeps its last row.
+  const found = gallery.find((row) => row.id === task.id)
+  const last = useRef(found ?? gallery[0])
+  if (found) last.current = found
+  const active = last.current
   function matching(f: string[], q: string) {
     return gallery.filter(
       (row) =>
@@ -601,6 +605,7 @@ export function Gallery({ task, pick, watch }: GalleryProps) {
     const list = matching(f, q)
     if (list.length && !list.includes(active)) select(list[0])
   }
+  const shown = rows.includes(active) ? active : rows[0]
   return (
     <section className="section gallery" id="gallery">
       <div className="gallery-title">
@@ -689,9 +694,14 @@ export function Gallery({ task, pick, watch }: GalleryProps) {
       {rows.length ? (
         <Wheel
           rows={rows}
-          current={rows.includes(active) ? active : rows[0]}
+          current={shown}
           select={select}
-          play={(s) => watch(task, s)}
+          play={(s) =>
+            watch(
+              shown.id === task.id ? task : shown.sources[0].tasks.find((t) => t.id === shown.id)!,
+              s,
+            )
+          }
         />
       ) : (
         <div className="gallery-empty">

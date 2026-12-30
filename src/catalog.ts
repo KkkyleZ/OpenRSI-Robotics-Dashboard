@@ -1,4 +1,5 @@
 import { runs } from './archive'
+import { pairs } from './clips'
 import lengths from './data/lengths.json'
 
 // Arm count describes the platform. The material tag describes the manipulated object.
@@ -30,6 +31,12 @@ export const gallery = (Object.keys(hardware) as (keyof typeof hardware)[]).map(
   return { id, name, tags, robot, text, sources, duration: lengths[id] }
 })
 export type Entry = (typeof gallery)[number]
+// Tasks with a Work clip and poster under public/media: the gallery's clips and the
+// recordings of the replay pairs. Any other task shows without a thumbnail or Work video.
+const stem = (id: string) => 'media/' + id
+export const filmed = (id: string) =>
+  id in lengths ||
+  pairs.some((p) => p.id === id && p.pair.real === stem(id) + '.mp4' && p.poster === stem(id) + '.jpg')
 export const position = (n: number) => ((n % 10) + 10) % 10
 export const stamp = (s: number) =>
   Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0')
