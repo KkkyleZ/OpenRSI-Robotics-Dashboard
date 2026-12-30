@@ -954,3 +954,26 @@
     opacity: 1;
   }
 }
+
+/* A level across the plot, such as a pass line. */
+.plot .level {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px dashed currentColor;
+  pointer-events: none;
+}
+.plot .level span {
+  position: absolute;
+  right: 0;
+  bottom: 3px;
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: #ffffffd9;
+  font: 10px/1.2 var(--mono);
+  white-space: nowrap;
+}
+.plot .level.below span {
+  top: 3px;
+  bottom: auto;
+}

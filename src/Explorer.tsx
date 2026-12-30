@@ -16,12 +16,10 @@ import { bestOf, downloadCSV, fmt, media, present, runs, type Task, type Run } f
 import { useEntrance } from './entrance'
 import { tick } from './audio'
 import { filmed } from './catalog'
+import { Plot, type Series } from './Plot'
 import { Annotated, Term, glossary } from './Term'
 import { Who } from './Tracks'
 
-type Key = 'score' | 'peak' | 'look' | 'log'
-type Series = { key: Key; name: string; points: (number | null)[]; color: string }
-const percent = (v: number) => v * 100 + '%'
 const capital = (word: string) => word[0].toUpperCase() + word.slice(1)
 // A quiet tile in place of a thumbnail, for a task without a Work clip.
 const blank =
@@ -43,14 +41,23 @@ function chartData(task: Task, unit: string): Series[] {
         name: 'Physical log only',
         points: task.rounds.map((r) => r.physical),
         color: '#7256b2',
+        hint: 'log',
       },
     ]
   const series: Series[] = [
     { key: 'score', name: capital(unit), points: raw, color: '#5b6b7e' },
-    { key: 'peak', name: 'Best so far', points: peak, color: '#e64a08' },
+    { key: 'peak', name: 'Best so far', points: peak, color: '#e64a08', step: true, ink: 'var(--rust)' },
   ]
   const look = task.rounds.map((r) => r.look)
-  if (look.some(present)) series.push({ key: 'look', name: 'Look', points: look, color: '#008477' })
+  if (look.some(present))
+    series.push({
+      key: 'look',
+      name: 'Look',
+      points: look,
+      color: '#008477',
+      ink: '#057267',
+      hint: 'look',
+    })
   return series
 }
 // Tiny submission histories use the same 0–1 scale as the plot. Gaps remain gaps.
@@ -84,229 +91,6 @@ function History({ task }: { task: Task }) {
         ),
       )}
     </svg>
-  )
-}
-function Curve({ task, frame, unit }: { task: Task; frame: number | null; unit: string }) {
-  const axes = useEntrance<HTMLDivElement>(0.28)
-  const [hover, setHover] = useState<number | null>(null)
-  const [hidden, setHidden] = useState<Key[]>([])
-  const n = task.rounds.length
-  const active = chartData(task, unit).map((s) =>
-    frame === null ? s : { ...s, points: s.points.map((v, i) => (i <= frame ? v : null)) },
-  )
-  const shown = active.filter((s) => !hidden.includes(s.key))
-  const cursor = frame ?? hover
-  const peaks = shown.find((s) => s.key === 'peak')?.points ?? []
-  const record = bestOf(peaks)
-  const recordAt = record === null ? -1 : peaks.indexOf(record)
-  const abovePeak =
-    record !== null &&
-    record > 0.25 &&
-    shown.some((series) =>
-      series.points.some((v, i) => v !== null && v > record && Math.abs(i - recordAt) <= n * 0.18),
-    )
-  const cursorHeight = cursor === null ? null : bestOf(shown.map((s) => s.points[cursor]))
-  const end = frame ?? n - 1
-  const x = (i: number) => i / Math.max(1, n - 1)
-  const path = (s: Series) =>
-    s.points
-      .map((v, i) => {
-        if (v === null) return ''
-        const point = x(i) * 740 + ',' + (1 - v) * 222
-        return i === 0 || s.points[i - 1] === null
-          ? 'M' + point
-          : s.key === 'peak'
-            ? 'H' + x(i) * 740 + 'V' + (1 - v) * 222
-            : 'L' + point
-      })
-      .join(' ')
-  const step = Math.max(1, Math.ceil((n - 1) / 6))
-  const labels = Array.from(
-    new Set([
-      1,
-      ...Array.from({ length: 6 }, (_, i) => step * (i + 1)).filter((t) => t > 1 && t < n - step * 0.42),
-      n,
-    ]),
-  )
-  const toggle = (key: Key) => {
-    tick()
-    if (hidden.includes(key)) setHidden(hidden.filter((k) => key !== k))
-    else setHidden(shown.length === 1 ? [] : [...hidden, key])
-  }
-  return (
-    <>
-      <div className="legend">
-        {active.map((s) => (
-          <Fragment key={s.key}>
-            <button
-              className={hidden.includes(s.key) ? 'switched-off' : ''}
-              aria-pressed={!hidden.includes(s.key)}
-              disabled={active.length === 1}
-              onClick={() => toggle(s.key)}
-            >
-              <i style={{ color: s.color }} />
-              {s.name}
-            </button>
-            {(s.key === 'look' || s.key === 'log') && <Term k={s.key} below />}
-          </Fragment>
-        ))}
-      </div>
-      <div className="axes" ref={axes}>
-        <div
-          className={frame === null ? 'plot' : 'plot running'}
-          tabIndex={0}
-          role="slider"
-          aria-label="Inspect score by submission"
-          aria-valuemin={1}
-          aria-valuemax={n}
-          aria-valuenow={(cursor ?? n - 1) + 1}
-          aria-valuetext={shown.map((s) => s.name + ' ' + fmt(s.points[cursor ?? n - 1])).join(', ')}
-          onPointerMove={(e) => {
-            const b = e.currentTarget.getBoundingClientRect()
-            setHover(
-              Math.max(0, Math.min(n - 1, Math.round(((e.clientX - b.left) / b.width) * (n - 1)))),
-            )
-          }}
-          onPointerLeave={() => setHover(null)}
-          onBlur={() => setHover(null)}
-          onKeyDown={(e) => {
-            if (!['ArrowLeft', 'ArrowRight', 'Escape', 'Home', 'End'].includes(e.key)) return
-            e.preventDefault()
-            if (e.key === 'Escape') setHover(null)
-            else if (e.key === 'Home' || e.key === 'End') setHover(e.key === 'End' ? n - 1 : 0)
-            else
-              setHover(
-                Math.min(
-                  n - 1,
-                  Math.max(
-                    0,
-                    (hover ?? (e.key === 'ArrowLeft' ? n : -1)) + (e.key === 'ArrowLeft' ? -1 : 1),
-                  ),
-                ),
-              )
-          }}
-        >
-          {[1, 0.75, 0.5, 0.25, 0].map((v) => (
-            <div key={v} className="gridline" style={{ top: percent(1 - v) }}>
-              <span>{v.toFixed(2)}</span>
-            </div>
-          ))}
-          {labels.map((v) => (
-            <span key={v} className="xtick" style={{ left: percent(x(v - 1)) }}>
-              {v}
-            </span>
-          ))}
-          <div
-            className="lines"
-            onAnimationEnd={(e) => {
-              if (e.animationName === 'plotIn') axes.current?.classList.add('drawn')
-            }}
-          >
-            <svg viewBox="0 0 740 222" preserveAspectRatio="none" aria-hidden="true">
-              <defs>
-                <linearGradient id="fill" x1="0" y1="0" x2="0" y2="1">
-                  <stop stopColor="#ff7832" stopOpacity=".16" />
-                  <stop offset="1" stopColor="#ff7431" stopOpacity=".005" />
-                </linearGradient>
-              </defs>
-              {shown.map((s) => (
-                <g key={s.key}>
-                  {s.key === 'peak' && s.points.some(present) && (
-                    <path
-                      d={
-                        path(s) +
-                        ' L' +
-                        x(end) * 740 +
-                        ',222 L' +
-                        x(s.points.findIndex(present)) * 740 +
-                        ',222 Z'
-                      }
-                      fill="url(#fill)"
-                      className="shade"
-                    />
-                  )}
-                  <path
-                    d={path(s)}
-                    pathLength="1"
-                    className="trace"
-                    fill="none"
-                    stroke={s.color}
-                    strokeWidth={s.key === 'peak' ? 2.3 : 1.6}
-                    vectorEffect="non-scaling-stroke"
-                    strokeLinejoin="round"
-                  />
-                </g>
-              ))}
-            </svg>
-            {shown.map((s) =>
-              s.points.map(
-                (v, i) =>
-                  v !== null &&
-                  (s.key !== 'peak' || i === recordAt || (i === end && frame !== null)) && (
-                    <i
-                      key={s.key + i}
-                      className={'point ' + (i === recordAt && s.key === 'peak' ? 'endpoint' : '')}
-                      style={{ left: percent(x(i)), top: percent(1 - v), background: s.color }}
-                    />
-                  ),
-              ),
-            )}
-          </div>
-          {record !== null && recordAt >= 0 && cursor === null && record > 0 && (
-            <div
-              className={
-                'record-mark' + (abovePeak ? ' below' : '') + (x(recordAt) > 0.76 ? ' align-right' : '')
-              }
-              style={{ left: percent(x(recordAt)), top: percent(1 - record) }}
-              aria-hidden="true"
-            >
-              <span>
-                #{recordAt + 1} · {fmt(record)}
-              </span>
-            </div>
-          )}
-          {cursor !== null && (
-            <div className="guide" style={{ left: percent(x(cursor)) }}>
-              {shown.map((s) => {
-                const v = s.points[cursor]
-                return v !== null ? (
-                  <i
-                    key={s.key}
-                    className="point"
-                    style={{ top: percent(1 - v), background: s.color }}
-                  />
-                ) : null
-              })}
-              <div
-                className={
-                  'tip ' +
-                  (x(cursor) > 0.5 ? 'before' : '') +
-                  (cursorHeight !== null && cursorHeight > 0.52 ? ' low' : '')
-                }
-              >
-                <strong>
-                  {capital(unit)} {cursor + 1}
-                </strong>
-                {shown.map((s) => (
-                  <div key={s.key}>
-                    {s.name}{' '}
-                    <b
-                      style={{
-                        color: s.key === 'peak' ? 'var(--rust)' : s.key === 'look' ? '#057267' : s.color,
-                      }}
-                    >
-                      {fmt(s.points[cursor])}
-                    </b>
-                  </div>
-                ))}
-                {task.rounds[cursor].status !== 'completed' && <small>Verifier error</small>}
-              </div>
-            </div>
-          )}
-        </div>
-        <div className="xlabel">{capital(unit)}</div>
-      </div>
-    </>
   )
 }
 function Chart({ task, unit, watch }: { task: Task; unit: string; watch?: () => void }) {
@@ -403,7 +187,13 @@ function Chart({ task, unit, watch }: { task: Task; unit: string; watch?: () => 
           )}
         </div>
       </div>
-      <Curve task={task} frame={frame} unit={unit} />
+      <Plot
+        series={chartData(task, unit)}
+        frame={frame}
+        unit={capital(unit)}
+        label="Inspect score by submission"
+        flag={(i) => (task.rounds[i].status === 'completed' ? undefined : 'Verifier error')}
+      />
       <p className="note">
         <Info size={15} />
         <span>
