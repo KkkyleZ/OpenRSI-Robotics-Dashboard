@@ -67,12 +67,47 @@ try {
   ])
   assert.equal(await text('.track-card[aria-current] b'), 'Real2Sim')
   assert.equal(await text('.track-card[aria-current] .track-facts'), '10 tasks311 submissions')
-  // The heading says whose result the chart shows.
-  assert.equal(await text('#explorer .heading .who'), 'Agent runGPT-6.3 Astra · High')
   assert.equal(await page.locator('.proof,.modes,.index-rail').count(), 0)
+  // The explorer opens on the newest archive. The heading says whose result the chart shows.
+  const menu = page.getByRole('button', { name: /Choose archive/ })
+  const archive = async (name) => {
+    await menu.click()
+    await page.locator('.dropdown button').filter({ hasText: name }).click()
+  }
+  assert.match(await menu.getAttribute('aria-label'), /P8 · Physics \+ Look, Dec 27, 2026$/)
+  assert.equal(await text('#explorer .heading .who'), 'Agent runGPT-6.3 Astra · Max')
+  assert.equal(await text('.metric strong'), '0.500')
+  // Tasks without a valid score follow the scored ones.
+  const values = () => page.locator('.task .value').allTextContents()
+  assert.deepEqual(
+    (await values()).map((v) => v === '—'),
+    [false, false, false, true, true],
+  )
+  await menu.click()
+  assert.deepEqual(await page.locator('.dropdown button small:first-of-type').allTextContents(), [
+    'Dec 27, 2026 · 5 tasks',
+    'Dec 19, 2026 · 6 tasks',
+  ])
+  await menu.click()
+  await archive('Ladder2')
+  await page.locator('.task[data-id="fr3-duo-01"]').click()
+  await page.locator('h3').filter({ hasText: 'Dual-arm handoff' }).waitFor()
+  assert.equal(await text('#explorer .heading .who'), 'Agent runGPT-6.3 Astra · High')
   assert.equal(await text('.metric strong'), '0.800')
   assert.equal(await page.locator('.micro-history').count(), 6)
   assert.equal(await text('.record-mark span'), '#36 · 0.800')
+  // The response-only measurement comes last, set apart from the reconstruction scores.
+  assert.equal(await page.locator('.task.response').count(), 1)
+  assert(
+    await page
+      .locator('.task-list')
+      .evaluate(
+        (list) =>
+          list.lastElementChild.matches('.task.response[data-id="AGI-TABLE"]') &&
+          list.lastElementChild.previousElementSibling.matches('.task-apart'),
+      ),
+    'The response-only task is not set apart',
+  )
   await button('Interface sounds').click()
   await button('Watch replay').click()
   await page.waitForFunction(() =>
@@ -134,8 +169,7 @@ try {
   await button('Best so far').click()
   for (let batch = 0; batch < 2; batch++) {
     if (batch) {
-      await page.getByRole('button', { name: /Choose archive/ }).click()
-      await page.locator('.dropdown button').last().click()
+      await archive('P8')
       await page.locator('.task').last().filter({ hasText: 'N005' }).waitFor()
     }
     const [dl] = await Promise.all([

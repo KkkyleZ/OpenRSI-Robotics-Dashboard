@@ -1,5 +1,5 @@
 import { SectionMark } from './Signature'
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import {
   ChevronDown,
   Download,
@@ -128,16 +128,17 @@ function Curve({ task, frame }: { task: Task; frame: number | null }) {
     <>
       <div className="legend">
         {active.map((s) => (
-          <button
-            className={hidden.includes(s.key) ? 'switched-off' : ''}
-            aria-pressed={!hidden.includes(s.key)}
-            disabled={active.length === 1}
-            key={s.key}
-            onClick={() => toggle(s.key)}
-          >
-            <i style={{ color: s.color }} />
-            {s.name}
-          </button>
+          <Fragment key={s.key}>
+            <button
+              className={hidden.includes(s.key) ? 'switched-off' : ''}
+              aria-pressed={!hidden.includes(s.key)}
+              disabled={active.length === 1}
+              onClick={() => toggle(s.key)}
+            >
+              <i style={{ color: s.color }} />
+              {s.name}
+            </button>
+          </Fragment>
         ))}
       </div>
       <div className="axes" ref={axes}>
@@ -491,7 +492,7 @@ export function Explorer({
           Run explorer
         </h2>
         <Who track="real2sim" model={run.model} />
-        <span className="archive">Archive · {run.id === 'dec19' ? 'Ladder2' : 'P8'}</span>
+        <span className="archive">Archive · {run.short}</span>
         <div className="controls">
           <RunMenu current={run} select={select} />
           <button
@@ -517,28 +518,34 @@ export function Explorer({
           </div>
           <div className="task-list" ref={list}>
             {run.tasks.map((t, i) => (
-              <button
-                key={t.id}
-                className="task"
-                data-id={t.id}
-                style={{ animationDelay: i * 52 + 'ms' }}
-                aria-pressed={task.id === t.id}
-                onClick={() => {
-                  tick()
-                  choose(t.id)
-                }}
-              >
-                <img width="62" height="44" src={media(t.id)} alt="" />
-                <div>
-                  <b>{t.name}</b>
-                  <small>
-                    {t.id}
-                    {t.response ? ' · Response only' : ''}
-                  </small>
-                </div>
-                <History task={t} />
-                <span className="value">{fmt(bestOf(t.rounds.map((r) => r.score)))}</span>
-              </button>
+              <Fragment key={t.id}>
+                {t.response && !run.tasks[i - 1]?.response && (
+                  <div className="task-apart">
+                    Response only <span>Not a reconstruction score</span>
+                  </div>
+                )}
+                <button
+                  className={t.response ? 'task response' : 'task'}
+                  data-id={t.id}
+                  style={{ animationDelay: i * 52 + 'ms' }}
+                  aria-pressed={task.id === t.id}
+                  onClick={() => {
+                    tick()
+                    choose(t.id)
+                  }}
+                >
+                  <img width="62" height="44" src={media(t.id)} alt="" />
+                  <div>
+                    <b>{t.name}</b>
+                    <small>
+                      {t.id}
+                      {t.response ? ' · Response only' : ''}
+                    </small>
+                  </div>
+                  <History task={t} />
+                  <span className="value">{fmt(bestOf(t.rounds.map((r) => r.score)))}</span>
+                </button>
+              </Fragment>
             ))}
           </div>
         </div>
@@ -546,7 +553,7 @@ export function Explorer({
       </div>
       <div className="under">
         <span>
-          {run.id === 'dec19' ? 'Ladder2' : 'P8'} · {run.model}
+          {run.short} · {run.model}
         </span>
         <span>{n} submissions</span>
         <span>1 hour per task</span>
@@ -575,7 +582,7 @@ export function Explorer({
                   <th>Submission</th>
                   <th>Status</th>
                   <th>{task.response ? 'Response' : 'Score'}</th>
-                  {run.id === 'dec27' && (
+                  {run.look && (
                     <>
                       <th>Physical log</th>
                       <th>Look</th>
@@ -589,7 +596,7 @@ export function Explorer({
                     <td>{i + 1}</td>
                     <td>{r.status === 'completed' ? 'Completed' : 'Verifier error'}</td>
                     <td>{fmt(r.score)}</td>
-                    {run.id === 'dec27' && (
+                    {run.look && (
                       <>
                         <td>{fmt(r.physical)}</td>
                         <td>{fmt(r.look)}</td>

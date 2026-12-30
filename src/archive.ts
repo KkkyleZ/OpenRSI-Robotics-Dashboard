@@ -73,11 +73,27 @@ export interface Task {
 export interface Run {
   id: string
   label: string
+  // Archive name on its own, and what sets the archive apart in one plain line.
+  short: string
+  about: string
   date: string
+  // ISO time of the snapshot. The newest archive opens first.
+  recorded: string
   model: string
+  // The archive reports Look and keeps a physical log next to each score.
+  look: boolean
   tasks: Task[]
   source: string
 }
+export const present = (x: number | null): x is number => x !== null && Number.isFinite(x)
+// Scored tasks first, then tasks without a valid score. A response-only
+// measurement is not a reconstruction score and always comes last.
+const rank = (t: Task) => (t.response ? 2 : t.rounds.some((r) => present(r.score)) ? 0 : 1)
+const ordered = (tasks: Task[]) =>
+  tasks
+    .map((task, i) => ({ task, i }))
+    .sort((a, b) => rank(a.task) - rank(b.task) || a.i - b.i)
+    .map(({ task }) => task)
 const details: Record<string, [string, string]> = {
   D001: [
     'Cup nesting',
@@ -100,12 +116,16 @@ const details: Record<string, [string, string]> = {
     'The visual decoder failed on every submission in this snapshot. Physical logs are shown separately. No submission has a valid overall score.',
   ],
 }
-export const runs: Run[] = [
+const archives: Run[] = [
   {
     id: 'dec19',
     label: 'Ladder2',
+    short: 'Ladder2',
+    about: 'Scores come from physical replay alone. One task measures robot response only.',
     date: 'Dec 19, 2026',
+    recorded: legacy.date,
     model: 'GPT-6.3 Astra · High',
+    look: false,
     source: dashboard + '/blob/main/src/data/dec19.json',
     tasks: legacy.tasks.map((t) => ({
       ...t,
@@ -117,8 +137,12 @@ export const runs: Run[] = [
   {
     id: 'dec27',
     label: 'P8 · Physics + Look',
+    short: 'P8',
+    about: 'Physical replay scores, with visual similarity (Look) measured separately.',
     date: 'Dec 27, 2026',
+    recorded: p8.utc,
     model: 'GPT-6.3 Astra · Max',
+    look: true,
     source: dashboard + '/blob/main/src/data/dec27.json',
     tasks: p8.tasks.map((t) => ({
       ...t,
@@ -128,8 +152,11 @@ export const runs: Run[] = [
     })),
   },
 ]
+// Newest first. The first archive is the one the explorer opens on.
+export const runs = archives
+  .map((run) => ({ ...run, tasks: ordered(run.tasks) }))
+  .sort((a, b) => b.recorded.localeCompare(a.recorded))
 export const media = (id: string, ext = 'jpg') => asset('./media/' + id + '.' + ext)
-export const present = (x: number | null): x is number => x !== null && Number.isFinite(x)
 export const bestOf = (values: (number | null)[]) => {
   const valid = values.filter(present)
   return valid.length ? Math.max(...valid) : null
