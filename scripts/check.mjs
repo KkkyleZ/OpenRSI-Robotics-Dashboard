@@ -37,6 +37,11 @@ for (const d of demos) {
       assert.match(path, /^media\/[a-zA-Z0-9-]+\.(jpg|mp4)$/, 'Unexpected demo path ' + path)
       assert(fs.existsSync(new URL('../public/' + path, import.meta.url)), 'Missing demo file ' + path)
     }
+  // Bookmarks and the opening frame lie inside the clip. A picture size has both sides.
+  if (d.pair?.frames)
+    for (const frame of [d.pair.start ?? 0, ...(d.pair.cues ?? []).map(([index]) => index)])
+      assert(Number.isInteger(frame) && frame >= 0 && frame < d.pair.frames, 'Frame outside ' + d.id)
+  assert.equal(!d.pair?.width, !d.pair?.height, 'Half a picture size on ' + d.id)
 }
 // The Real2Sim archives. What the page counts must follow from these files.
 const read = (name) =>
@@ -340,11 +345,139 @@ try {
     [...document.querySelectorAll('.stage video')].every((v) => v.currentTime > 14.08),
   )
   await button('Pause').click()
-  for (const width of [320, 390, 700, 740, 835, 1024, 1440, 1920]) {
+  const widths = [320, 390, 700, 740, 835, 1024, 1440, 1920]
+  for (const width of widths) {
     await page.setViewportSize({ width, height: 850 })
     await checkLayout()
     assert(await page.evaluate(() => [...document.images].every((i) => i.naturalWidth > 0)))
   }
+  // A pair that gives its picture size keeps that shape in every comparison view. It opens on
+  // its chosen frame, its bookmarks seek both videos, and the two stay on one clock.
+  const stage = page.locator('#replay .stage video')
+  const settled = () =>
+    page.waitForFunction(() => {
+      const list = [...document.querySelectorAll('#replay .stage video')]
+      return (
+        list.length === 2 &&
+        list.every((v) => v.readyState >= 2 && !v.seeking) &&
+        !document.querySelector('#replay .player').inert
+      )
+    })
+  const both = (seconds) =>
+    stage.evaluateAll((list, t) => list.every((v) => Math.abs(v.currentTime - t) < 0.001), seconds)
+  const gap = () => stage.evaluateAll(([a, b]) => Math.abs(a.currentTime - b.currentTime))
+  const shapes = () =>
+    page.locator('#replay .stage .view').evaluateAll((list) =>
+      list.map((el) => {
+        const box = el.getBoundingClientRect()
+        return box.width / box.height
+      }),
+    )
+  const view = page.locator('#replay').getByLabel('Comparison view')
+  const seeker = page.locator('#replay').getByLabel('Seek video')
+  for (const d of replayPairs.filter((d) => d.pair.width && d.pair.frames)) {
+    const { width, height, frames, fps, start = 0, cues = [] } = d.pair
+    const ratio = width / height
+    await page.setViewportSize({ width: 1440, height: 940 })
+    await button(d.title).click()
+    await settled()
+    if (d.label) assert.equal(await text('#replay .heading .who'), d.label)
+    assert.deepEqual(await stage.evaluateAll((list) => list.map((v) => [v.videoWidth, v.videoHeight])), [
+      [width, height],
+      [width, height],
+    ])
+    assert(
+      await stage.evaluateAll(
+        (list, t) => list.every((v) => Math.abs(v.duration - t) < 0.05),
+        frames / fps,
+      ),
+      'The clip length differs from its frame count on ' + d.id,
+    )
+    assert(await both(start / fps), 'The pair does not open on its chosen frame')
+    assert.match(
+      await text('#replay .frame-counter'),
+      new RegExp('Frame ' + start + ' · ' + fps + ' fps$'),
+    )
+    for (const mode of ['wipe', 'blend', 'side']) {
+      await view.selectOption(mode)
+      assert(
+        (await shapes()).every((shape) => Math.abs(shape - ratio) < 0.02),
+        'The ' + mode + ' view changes the picture shape on ' + d.id,
+      )
+      if (mode === 'wipe') await page.getByLabel('Drag comparison divider').fill('40')
+    }
+    // The preview sheet holds frames of the same shape.
+    await seeker.hover()
+    await page.locator('#replay .time-preview b').waitFor()
+    assert.deepEqual(
+      await page
+        .locator('#replay .time-preview i')
+        .first()
+        .evaluate(async (el) => {
+          const img = new Image()
+          img.src = getComputedStyle(el).backgroundImage.slice(5, -2)
+          await img.decode()
+          const box = el.getBoundingClientRect()
+          return [img.naturalWidth, img.naturalHeight, Math.round((box.width / box.height) * 100)]
+        }),
+      [24 * Math.round(72 * ratio) * 2, 288, Math.round(ratio * 100)],
+    )
+    const marks = page.locator('#replay .time-cue')
+    assert.equal(await marks.count(), cues.length)
+    for (const [i, [frame, label]] of cues.entries()) {
+      await marks.nth(i).click()
+      await settled()
+      assert(await both(frame / fps), 'The ' + label + ' bookmark misses its frame')
+    }
+    // Playing, and seeking while playing, keeps both videos together.
+    await marks.first().click()
+    await button('Play footage').click()
+    const begun = cues[0][0] / fps
+    await page.waitForFunction(
+      (t) =>
+        [...document.querySelectorAll('#replay .stage video')].every((v) => v.currentTime > t + 0.8),
+      begun,
+    )
+    assert((await gap()) < 0.12, 'The pair drifts while playing')
+    const later = (frames * 0.7) / fps
+    await seeker.fill(String(later))
+    await page.waitForFunction(
+      (t) =>
+        [...document.querySelectorAll('#replay .stage video')].every(
+          (v) => !v.paused && v.currentTime > t + 0.5 && v.currentTime < t + 3,
+        ),
+      later,
+    )
+    assert((await gap()) < 0.12, 'The pair drifts after a seek')
+    await button('Pause').click()
+    await seeker.fill(String(start / fps))
+    await settled()
+    assert(await both(start / fps))
+    for (const width of widths) {
+      await page.setViewportSize({ width, height: 850 })
+      await checkLayout()
+    }
+    // On a phone two wide pictures stack, each as wide as the stage.
+    await page.setViewportSize({ width: 390, height: 844 })
+    const boxes = await page
+      .locator('#replay .stage .view')
+      .evaluateAll((list) => list.map((el) => el.getBoundingClientRect().toJSON()))
+    assert(
+      boxes.every(
+        (box) => box.left >= 0 && box.right <= 390 && Math.abs(box.width / box.height - ratio) < 0.02,
+      ),
+    )
+    if (ratio > 1.3)
+      assert(boxes[1].top >= boxes[0].bottom && boxes[0].width > 300, 'A wide pair does not stack')
+    assert(await onScreen('#replay .switcher button, #replay .player-bar > *, #replay .time-cue'))
+  }
+  // A pair without a picture size is still square and opens on its first frame.
+  await page.setViewportSize({ width: 1440, height: 940 })
+  await button(replayPairs[0].title).click()
+  await page.waitForFunction(() => document.querySelectorAll('#replay .stage video').length === 2)
+  assert((await shapes()).every((shape) => Math.abs(shape - 1) < 0.02))
+  assert(await both(0))
+  assert.equal(await page.locator('#replay .heading .who').count(), replayPairs[0].label ? 1 : 0)
   await page.setViewportSize({ width: 390, height: 844 })
   const programs = other.dynamic.flatMap((t) => t.programs.map((p) => [t, p]))
   for (const [name, n, who, id] of [

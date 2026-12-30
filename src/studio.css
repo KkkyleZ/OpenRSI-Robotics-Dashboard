@@ -578,8 +578,8 @@
   font-weight: 400;
 }
 .paired-time .time-preview i {
-  width: min(85px, 28cqw);
-  aspect-ratio: 1;
+  width: min(85px * var(--ratio, 1), 28cqw);
+  aspect-ratio: var(--ratio, 1);
   background: var(--poster) var(--sample) top / 2400% 200% no-repeat;
 }
 .paired-time .time-preview i + i {
@@ -648,6 +648,7 @@
     top: 100%;
     font-size: 10px;
     color: #dbdfe5;
+    white-space: nowrap;
   }
   .paired-time .time-cue[data-passed='true']:after {
     color: var(--meter);

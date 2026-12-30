@@ -14,7 +14,7 @@ import {
 } from 'lucide-react'
 import { media, type Task } from './archive'
 import { Demos } from './Demos'
-import { file, pairs, type Pair } from './clips'
+import { file, pairs, shape, type Pair } from './clips'
 import { useEntrance } from './entrance'
 import { sweep, tick } from './audio'
 import { coverPair } from './Handoff'
@@ -78,6 +78,7 @@ const Filmstrip = memo(function Filmstrip() {
 function TimeRuler({
   paired,
   sheet,
+  ratio,
   fps,
   time,
   duration,
@@ -88,6 +89,8 @@ function TimeRuler({
   paired: boolean
   // Sheet of matched frame pairs. A pair without one keeps the plain time preview.
   sheet?: string
+  // Width over height of one frame on the sheet.
+  ratio: number
   fps: number
   time: number
   duration: number
@@ -131,7 +134,7 @@ function TimeRuler({
             const sample = Math.floor(((cell + 0.5) * Math.round(duration * fps)) / 24)
             tag.querySelector('b')!.textContent = precise(sample / fps)
           } else tag.textContent = precise(ratio * duration)
-          const edge = Math.min(width / 2, sheet ? 96 : 31)
+          const edge = Math.min(width / 2, sheet ? 11 + 85 * ratio : 31)
           tag.style.left = Math.max(edge, Math.min(width - edge, ratio * width)) + 'px'
         }}
         onKeyDown={(e) => {
@@ -183,6 +186,8 @@ export function Player({
   start?: number
 }) {
   const paired = !!pair
+  // The stage takes the shape of the picture. A wide pair stacks its side view on a narrow screen.
+  const ratio = pair ? shape(pair) : 1
   const fps = pair?.pair.fps ?? 30
   const cues = pair?.pair.cues ?? []
   const source = (sim: boolean) => (pair ? file(sim ? pair.pair.sim : pair.pair.real) : media(id, 'mp4'))
@@ -335,6 +340,8 @@ export function Player({
     <div
       ref={player}
       className={'player panel' + (full ? ' full' : '') + (!paired ? ' single' : '')}
+      style={ratio !== 1 ? ({ '--ratio': ratio } as React.CSSProperties) : undefined}
+      data-wide={ratio > 1.3 || undefined}
       data-playing={playing}
       inert={pending && !error}
       aria-busy={pending && !error}
@@ -462,6 +469,7 @@ export function Player({
         <TimeRuler
           paired={paired}
           sheet={pair?.pair.timeline && file(pair.pair.timeline)}
+          ratio={ratio}
           fps={fps}
           time={time}
           duration={duration || count / fps || pair?.duration || start || 1}
@@ -501,7 +509,7 @@ export function Player({
 export function Replay() {
   const [pair, setPair] = useState(pairs[0])
   if (!pair) return null
-  const { frames, fps = 30, cues } = pair.pair
+  const { frames, fps = 30, cues, start = 0 } = pair.pair
   return (
     <section className="section" id="replay">
       <div className="heading">
@@ -509,6 +517,12 @@ export function Replay() {
           <SectionMark kind="replay" />
           Replay studio
         </h2>
+        {pair.label && (
+          <span className="who reference">
+            <i aria-hidden="true" />
+            {pair.label}
+          </span>
+        )}
         <div className={'switcher' + (pairs.length > 3 ? ' many' : '')}>
           {pairs.map((p) => (
             <button
@@ -524,7 +538,7 @@ export function Replay() {
           ))}
         </div>
       </div>
-      <Player key={pair.id} id={pair.id} pair={pair} />
+      <Player key={pair.id} id={pair.id} pair={pair} start={start / fps} />
       <div className="caption">
         <p>{pair.caption}</p>
         {pair.result && <span className="result-tag">{pair.result}</span>}

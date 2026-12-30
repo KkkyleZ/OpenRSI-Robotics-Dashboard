@@ -1,5 +1,6 @@
 // Frontend thumbnails for the replay pairs that name a timeline sheet in
 // src/data/demos.json. Left and right in each column use the same frame index.
+// A frame on the sheet is 144 px high and as wide as the pair's picture size makes it.
 // No changes to the source media.
 import { execFileSync as exec } from 'node:child_process'
 import fs from 'node:fs'
@@ -25,8 +26,13 @@ for (const { pair } of demos.filter((d) => d.pair?.timeline)) {
   )
   if (!lengths[0] || lengths[0] !== lengths[1]) throw Error('Expected a matched pair')
   const frames = Array.from({ length: 24 }, (_, i) => Math.floor(((i + 0.5) * lengths[0]) / 24))
+  const width = pair.width && pair.height ? Math.round((72 * pair.width) / pair.height) * 2 : 144
   const filter =
-    "select='" + frames.map((i) => 'eq(n,' + i + ')').join('+') + "',scale=144:144,setsar=1,tile=24x1"
+    "select='" +
+    frames.map((i) => 'eq(n,' + i + ')').join('+') +
+    "',scale=" +
+    width +
+    ':144,setsar=1,tile=24x1'
   exec('ffmpeg', [
     '-loglevel',
     'error',

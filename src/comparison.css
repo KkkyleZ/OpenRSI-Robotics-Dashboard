@@ -75,25 +75,38 @@
   flex: 1;
 }
 
-/* Constrain the stage itself, so slider travel never includes letterboxing. */
+/* Constrain the stage itself, so slider travel never includes letterboxing.
+   --ratio is the picture's width over height, set from the pair's data. Without it the picture is square. */
 .player:not(.single) .recording {
   background: radial-gradient(#1d273512 1px, transparent 1px) center / 10px 10px #f6f7f8;
 }
 .player:not(.single) .stage {
   margin-inline: auto;
-  width: min(100%, var(--square));
+  width: min(100%, var(--square) * var(--ratio, 1));
   overflow: hidden;
 }
 .player:not(.single) .stage.side {
-  width: min(100%, var(--square) * 2 + 2px);
+  width: min(100%, var(--square) * var(--ratio, 1) * 2 + 2px);
   background: #fff;
 }
 .player:not(.single) .view {
-  aspect-ratio: 1;
+  aspect-ratio: var(--ratio, 1);
 }
 .player:not(.single) .view video {
+  aspect-ratio: var(--ratio, 1);
   height: 100%;
   max-height: none;
+}
+/* Two wide pictures next to each other are too small on a narrow screen. They stack there. */
+@container (max-width: 640px) {
+  .player[data-wide] .stage.side {
+    flex-direction: column;
+    width: min(100%, var(--square) * var(--ratio, 1));
+  }
+  .player[data-wide] .stage.side .view {
+    flex: none;
+    width: 100%;
+  }
 }
 .player .stage.blend .sim {
   position: absolute;

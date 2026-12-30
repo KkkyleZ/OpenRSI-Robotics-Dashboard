@@ -112,12 +112,12 @@
   margin-right: 6px;
   color: var(--dim);
 }
-.who:is(.program, .policy) {
+.who:is(.program, .policy, .reference) {
   border: 1px dashed #aab2bb;
   color: var(--muted);
   background: #f7f8f9;
 }
-.who:is(.program, .policy) i {
+.who:is(.program, .policy, .reference) i {
   background: none;
   border: 1.5px solid #7b848e;
 }

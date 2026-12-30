@@ -10,6 +10,8 @@ export interface Demo {
   caption: string
   // Outcome in a few words, shown as written.
   result?: string
+  // Whose reconstruction a replay pair shows when it is not an agent's, shown as written.
+  label?: string
   video?: string
   poster?: string
   // Seconds.
@@ -21,15 +23,22 @@ export interface Demo {
     real: string
     sim: string
     simPoster?: string
+    // Picture size of both videos in pixels. Without it the player lays out a square picture.
+    width?: number
+    height?: number
     // With a frame count the player steps by frame. Bookmarks are frame numbers.
     frames?: number
     fps?: number
     cues?: [frame: number, label: string][]
+    // Frame the Replay studio opens the pair on. Without it the pair opens on its first frame.
+    start?: number
     // Sheet of 24 matched frame pairs for the hover preview. See scripts/replay-posters.mjs.
     timeline?: string
   }
 }
 export type Pair = Demo & { pair: NonNullable<Demo['pair']> }
+// Width over height of a pair's picture.
+export const shape = ({ pair }: Pair) => (pair.width && pair.height ? pair.width / pair.height : 1)
 export const demos = list as unknown as Demo[]
 // Resolve through the asset helper so a subpath and the offline file both work.
 // A file missing from the offline store falls back to its path and fails like any missing clip.
