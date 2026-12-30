@@ -42,5 +42,65 @@
         [750, "Tilt"]
       ]
     }
+  },
+  {
+    "track": "static",
+    "id": "21-07",
+    "title": "Take apart the toy track",
+    "caption": "Seen from the head camera, both arms pull pieces off the toy road track and place them in the open drawer. Shown at 3× the recorded speed.",
+    "result": "Solved · round 1",
+    "video": "media/static-21-07.mp4",
+    "poster": "media/static-21-07.jpg",
+    "duration": 14.0
+  },
+  {
+    "track": "static",
+    "id": "24-01",
+    "title": "Open the upstairs windows",
+    "caption": "The arm reaches the handle of the bathroom window and pushes the window open. Shown at 3× the recorded speed.",
+    "result": "Solved · round 3",
+    "video": "media/static-24-01.mp4",
+    "poster": "media/static-24-01.jpg",
+    "duration": 12.667
+  },
+  {
+    "track": "static",
+    "id": "08-02",
+    "title": "Empty the drying rack and fold it down",
+    "caption": "Two arms work around the drying rack and, at the end, fold one wing of the rack. Shown at 3× the recorded speed.",
+    "result": "Solved · round 2",
+    "video": "media/static-08-02.mp4",
+    "poster": "media/static-08-02.jpg",
+    "duration": 13.333
+  },
+  {
+    "track": "static",
+    "id": "03-06",
+    "title": "Unplug the projector and close the socket covers",
+    "caption": "The arm works at the power sockets set into the meeting table, then the robot turns to the sockets on the other side. Shown at 3× the recorded speed.",
+    "result": "Solved · round 2",
+    "video": "media/static-03-06.mp4",
+    "poster": "media/static-03-06.jpg",
+    "duration": 13.7
+  },
+  {
+    "track": "static",
+    "id": "11-03",
+    "title": "Pack the toys into the box",
+    "caption": "Seen from above, the arm picks loose toys off the floor and puts them in the toy box. Shown at 3× the recorded speed.",
+    "result": "Solved · round 2",
+    "video": "media/static-11-03.mp4",
+    "poster": "media/static-11-03.jpg",
+    "duration": 14.0
+  },
+  {
+    "track": "static",
+    "id": "10-07",
+    "title": "Dock both game controllers",
+    "caption": "Two arms pick up the game controllers and set them on the stand next to the console. Shown at 3× the recorded speed.",
+    "result": "Solved · round 1",
+    "video": "media/static-10-07.mp4",
+    "poster": "media/static-10-07.jpg",
+    "duration": 11.833
   }
 ]
