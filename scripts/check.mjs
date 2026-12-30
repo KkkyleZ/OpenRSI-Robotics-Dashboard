@@ -43,6 +43,15 @@ try {
   await visit(process.env.URL || single)
   assert.equal(await text('h1'), 'Real2Sim')
   assert.equal(await page.locator('.brand .mark').count(), 2)
+  // Every tab names all four tracks and marks the current one.
+  assert.deepEqual(await page.locator('.track-card b').allTextContents(), [
+    'Real2Sim',
+    'RUA Static',
+    'RUA Dynamic',
+    'Generation',
+  ])
+  assert.equal(await text('.track-card[aria-current] b'), 'Real2Sim')
+  assert.equal(await text('.track-card[aria-current] .track-facts'), '10 tasks311 submissions')
   assert.equal(await page.locator('.proof,.modes,.index-rail').count(), 0)
   assert.equal(await text('.metric strong'), '0.800')
   assert.equal(await page.locator('.micro-history').count(), 6)
@@ -182,12 +191,18 @@ try {
     await page.getByRole('link', { name, exact: true }).click()
     await page.locator('h1').filter({ hasText: name }).waitFor()
     await checkLayout()
+    assert.equal(await text('.track-card[aria-current] b'), name)
     assert.equal(await page.locator('tbody tr').count(), n)
     if (n === 29) {
       await page.getByRole('searchbox').fill('30-06')
       assert.equal(await page.locator('tbody tr').count(), 1)
     }
   }
+  // A card in the overview switches track as the navigation does.
+  await page.locator('.track-card').first().click()
+  await page.locator('h1').filter({ hasText: 'Real2Sim' }).waitFor()
+  assert.equal(await text('.track-card[aria-current] b'), 'Real2Sim')
+  await checkLayout()
   assert.deepEqual(errors, [])
   console.log(
     'Viewer OK. All four tracks, 311 submission records, video sync, seeking, Work clips, CSV, curve controls and responsive layouts. Drift',

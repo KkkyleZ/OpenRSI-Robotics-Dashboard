@@ -9,12 +9,14 @@ import { sound, tick, sweep } from './audio'
 import { Explorer } from './Explorer'
 import { Replay, Modal } from './Replay'
 import { Other } from './Other'
+import { Overview } from './Tracks'
 import './style.css'
 import { Gallery } from './Gallery'
 import './motion.css'
 import './gallery.css'
 import './signature.css'
 import './studio.css'
+import './tracks.css'
 
 function Brand() {
   return (
@@ -249,6 +251,7 @@ function App() {
       <Header track={track} />
       <main>
         <Hero key={track} track={track} watch={() => setModal({ task: null })} />
+        <Overview track={track} />
         <div className="wrap">
           {track === 'real2sim' ? (
             <>

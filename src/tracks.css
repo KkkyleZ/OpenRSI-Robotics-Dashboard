@@ -1,0 +1,172 @@
+/* Four cards under every cover. The current track is marked. */
+.tracks {
+  padding-top: 18px;
+}
+.tracks > .label {
+  display: block;
+  color: var(--dim);
+  margin-bottom: 9px;
+}
+.track-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.track-card {
+  position: relative;
+  display: grid;
+  grid-template: 'no who' 'name name' 'brief brief' 'facts facts' / auto 1fr;
+  align-content: start;
+  gap: 5px 10px;
+  padding: 12px 15px 13px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.track-card:hover {
+  border-color: #aeb5bd;
+  background: #f7f8f9;
+}
+.track-card[aria-current] {
+  border-color: #ffc2a3;
+  background: linear-gradient(100deg, #fff1e9, #fffaf6);
+}
+.track-card[aria-current]:before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: var(--orange);
+}
+.track-no {
+  grid-area: no;
+  align-self: center;
+  color: var(--dim);
+  font: 11px var(--mono);
+}
+.track-card[aria-current] .track-no {
+  color: var(--rust);
+}
+.track-card .who {
+  grid-area: who;
+  justify-self: end;
+}
+.track-card b {
+  grid-area: name;
+  font-size: 17px;
+  font-weight: 550;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+}
+.track-card p {
+  grid-area: brief;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.track-facts {
+  grid-area: facts;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  margin-top: 3px;
+  color: var(--dim);
+  font: 11px/1.5 var(--mono);
+}
+.track-facts span + span:before {
+  content: '·';
+  margin-right: 8px;
+}
+
+/* Whose result this is. A reference is drawn hollow so it is not read as an agent run. */
+.who {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #ffcdb3;
+  border-radius: 20px;
+  padding: 3px 9px 3px 8px;
+  color: #9a3407;
+  background: #fff6f0;
+  font-size: 11.5px;
+  font-weight: 460;
+  line-height: 1.35;
+  letter-spacing: 0.005em;
+  white-space: nowrap;
+}
+.who i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--orange);
+  flex-shrink: 0;
+}
+.who b {
+  font-weight: 460;
+  color: var(--muted);
+}
+.who b:before {
+  content: '·';
+  margin-right: 6px;
+  color: var(--dim);
+}
+.who:is(.program, .policy) {
+  border: 1px dashed #aab2bb;
+  color: var(--muted);
+  background: #f7f8f9;
+}
+.who:is(.program, .policy) i {
+  background: none;
+  border: 1.5px solid #7b848e;
+}
+@media (max-width: 1099px) {
+  .track-cards {
+    gap: 10px;
+  }
+  .track-card {
+    padding-inline: 13px;
+  }
+}
+/* Two by two below this width. The description gives way so the strip stays short. */
+@media (max-width: 899px) {
+  .track-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .track-card p {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  .tracks {
+    padding-top: 16px;
+  }
+  .track-cards {
+    gap: 8px;
+  }
+  .track-card {
+    grid-template: 'no name' 'who who' 'facts facts' / auto 1fr;
+    gap: 6px 7px;
+    padding: 10px 11px 11px;
+  }
+  .track-card b {
+    font-size: 15px;
+  }
+  .track-card .who {
+    justify-self: start;
+    font-size: 10.5px;
+    padding: 2px 7px 2px 6px;
+  }
+  .track-facts span + span {
+    display: none;
+  }
+  .track-facts {
+    margin-top: 0;
+  }
+}
+@media (max-width: 700px) {
+  .heading .who {
+    order: 4;
+  }
+}

@@ -2,22 +2,26 @@ import { useState } from 'react'
 import { ArrowUpRight, Search } from 'lucide-react'
 import data from './data/other.json'
 import { type Track, tracks } from './archive'
+import { facts } from './facts'
 
 const config = {
   static: {
     title: 'Static manipulation',
-    desc: 'RoboWild · Claude Opus 5.5 Max · 8 hours per task. Official scores are binary. Diagnostic progress was computed after the run and did not affect the reward.',
-    summary: ['29 tasks', '423 submissions', '13 solved'],
+    desc:
+      'RoboWild · ' +
+      tracks.static.model +
+      ' · 8 hours per task. Official scores are binary. Diagnostic progress was computed after the run and did not affect the reward.',
+    summary: facts.static,
   },
   generation: {
     title: 'Cross-engine transfer',
     desc: 'Each reference policy trains in MuJoCo and faces new terrain in a second engine. Best shows the reference Dev score rounded to 0.05. Times are per judge round on eight CPUs.',
-    summary: ['9 courses', '8 robots', '9 reference passes'],
+    summary: facts.generation,
   },
   dynamic: {
     title: 'Streaming control',
     desc: 'A fixed-pose reference faces 16 private starts per task. The clock keeps running while the agent computes. These results belong to the reference program.',
-    summary: ['2 pilots', '16 starts each', 'TIDE · Streaming'],
+    summary: [...facts.dynamic, 'TIDE · Streaming'],
   },
 }
 export function Other({ track }: { track: Exclude<Track, 'real2sim'> }) {

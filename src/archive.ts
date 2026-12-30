@@ -4,24 +4,44 @@ import p8 from './data/dec27.json'
 
 export const dashboard = 'https://github.com/OpenRSI-Foundation/OpenRSI-Robotics-Dashboard'
 const protocols = dashboard + '/blob/main/PROTOCOLS.md#'
-export const tracks = {
+// Whose results a track reports: an agent's own run, or a reference supplied with the benchmark.
+export type Evaluated = 'agent' | 'program' | 'policy'
+interface TrackInfo {
+  title: string
+  action: string
+  blurb: string
+  // The blurb in one line, for the overview cards.
+  brief: string
+  evaluated: Evaluated
+  // Agent model, where one model covers the whole track. Real2Sim names it per archive.
+  model?: string
+  source: string
+}
+export const tracks: Record<'real2sim' | 'static' | 'dynamic' | 'generation', TrackInfo> = {
   real2sim: {
     title: 'Real2Sim',
     action: 'Watch replay',
     blurb:
       'Can AI agents reconstruct the physical world in simulation from a single robot demonstration?',
+    brief: 'Reconstruct a real scene in simulation from a single demonstration.',
+    evaluated: 'agent',
     source: protocols + 'real2sim',
   },
   static: {
     title: 'RUA Static',
     action: 'Explore tasks',
     blurb: 'Agents solve manipulation tasks from the same starting scene, one attempt at a time.',
+    brief: 'Manipulation tasks from the same starting scene, one attempt at a time.',
+    evaluated: 'agent',
+    model: 'Claude Opus 5.5 Max',
     source: protocols + 'rua-static',
   },
   dynamic: {
     title: 'RUA Dynamic',
     action: 'View pilot',
     blurb: 'A shot on goal tests whether an agent can act while the world keeps moving.',
+    brief: 'Act while the world keeps moving.',
+    evaluated: 'program',
     source: protocols + 'rua-dynamic',
   },
   generation: {
@@ -29,6 +49,8 @@ export const tracks = {
     action: 'Explore courses',
     blurb:
       'Agents design training environments and learn policies that must transfer to unseen terrain in a different physics engine.',
+    brief: 'Train policies that transfer to unseen terrain in a different physics engine.',
+    evaluated: 'policy',
     source: protocols + 'generation',
   },
 }
