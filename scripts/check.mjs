@@ -48,6 +48,18 @@ const records = (archive) => archive.tasks.reduce((n, t) => n + (t.scores ?? t.r
 const allRecords = records(dec19) + records(dec20) + records(dec27)
 const allTasks = new Set([dec19, dec20, dec27].flatMap((a) => a.tasks.map((t) => t.id))).size
 const filmed = (id) => fs.existsSync(new URL('../public/media/' + id + '.mp4', import.meta.url))
+// The order of a task list: best valid score first, then task id. Tasks without a valid
+// score follow, and response-only measurements come last.
+const scoresOf = (t) => t.scores ?? t.rounds.map((r) => r.score)
+const peak = (t) => {
+  const valid = scoresOf(t).filter((v) => typeof v === 'number')
+  return valid.length ? Math.max(...valid) : null
+}
+const group = (t) => (t.scope === 'response-only' ? 2 : peak(t) === null ? 1 : 0)
+const listed = (archive) =>
+  [...archive.tasks].sort(
+    (a, b) => group(a) - group(b) || (peak(b) ?? 0) - (peak(a) ?? 0) || (a.id < b.id ? -1 : 1),
+  )
 const replayPairs = demos.filter((d) => d.track === 'real2sim' && d.pair)
 const clipsOf = (track) => demos.filter((d) => d.track === track && !replayPairs.includes(d))
 const checkLayout = async () =>
@@ -99,8 +111,15 @@ try {
   )
   assert.equal(await text('#explorer .heading .who'), 'Agent runGPT-6.3 Astra · High')
   assert.equal(await page.locator('.task').count(), wide)
-  assert.equal(await text('.metric strong'), '0.500')
-  assert.equal(await text('.record-mark span'), '#4 · 0.500')
+  // It opens on its best task, so the first chart is a curve that rises above its first round.
+  const lead = listed(dec20)[0]
+  assert(peak(lead) > 0 && peak(lead) > lead.scores[0], 'The opening task has a flat curve')
+  assert.equal(await page.locator('.task[aria-pressed=true]').getAttribute('data-id'), lead.id)
+  assert.equal(await text('.metric strong'), peak(lead).toFixed(3))
+  assert.equal(
+    await text('.record-mark span'),
+    '#' + (lead.scores.indexOf(peak(lead)) + 1) + ' · ' + peak(lead).toFixed(3),
+  )
   // Its caveat is in plain sight, with the counts the data file gives.
   assert.equal(
     await text('#explorer .archive-note'),
@@ -255,7 +274,10 @@ try {
       .split('\n')
     assert.equal(rows.length, records(data) + 1)
     const cards = page.locator('.task')
-    assert.equal(await cards.count(), data.tasks.length)
+    assert.deepEqual(
+      await cards.evaluateAll((list) => list.map((card) => card.dataset.id)),
+      listed(data).map((t) => t.id),
+    )
     for (let i = 0; i < (await cards.count()); i++) {
       await cards.nth(i).click()
       await page.waitForFunction((i) => document.querySelectorAll('.task')[i].ariaPressed === 'true', i)

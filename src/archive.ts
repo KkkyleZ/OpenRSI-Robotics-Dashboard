@@ -78,7 +78,7 @@ export interface Run {
   short: string
   about: string
   date: string
-  // ISO time of the snapshot. The newest archive opens first.
+  // ISO time of the snapshot. The date menu lists the newest first.
   recorded: string
   model: string
   // The archive reports Look and keeps a physical log next to each score.
@@ -91,14 +91,20 @@ export interface Run {
   source: string
 }
 export const present = (x: number | null): x is number => x !== null && Number.isFinite(x)
-// Scored tasks first, then tasks without a valid score. A response-only
-// measurement is not a reconstruction score and always comes last.
-const rank = (t: Task) => (t.response ? 2 : t.rounds.some((r) => present(r.score)) ? 0 : 1)
+export const bestOf = (values: (number | null)[]) => {
+  const valid = values.filter(present)
+  return valid.length ? Math.max(...valid) : null
+}
+// Tasks by best valid score, highest first, and by id where scores tie. Tasks without
+// a valid score follow. A response-only measurement is not a reconstruction score and
+// always comes last. The first task of an archive is the one it opens on.
+const top = (t: Task) => bestOf(t.rounds.map((r) => r.score))
+const rank = (t: Task) => (t.response ? 2 : top(t) === null ? 1 : 0)
 const ordered = (tasks: Task[]) =>
-  tasks
-    .map((task, i) => ({ task, i }))
-    .sort((a, b) => rank(a.task) - rank(b.task) || a.i - b.i)
-    .map(({ task }) => task)
+  [...tasks].sort(
+    (a, b) =>
+      rank(a) - rank(b) || (top(b) ?? 0) - (top(a) ?? 0) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
+  )
 const details: Record<string, [string, string]> = {
   D001: [
     'Cup nesting',
@@ -191,10 +197,6 @@ export const runs = archives
 // The explorer opens on the archive that covers the most tasks. The newer one wins a tie.
 export const opening = runs.reduce((most, run) => (run.tasks.length > most.tasks.length ? run : most))
 export const media = (id: string, ext = 'jpg') => asset('./media/' + id + '.' + ext)
-export const bestOf = (values: (number | null)[]) => {
-  const valid = values.filter(present)
-  return valid.length ? Math.max(...valid) : null
-}
 export const fmt = (x: number | null) => (present(x) ? x.toFixed(3) : '—')
 export function downloadCSV(run: Run) {
   const header = [
