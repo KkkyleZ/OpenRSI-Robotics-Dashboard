@@ -104,20 +104,26 @@
   background: var(--orange);
   transform-origin: left;
 }
+/* A short result sits beside the title. A longer one takes its own line. */
 .demo figcaption {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 3px 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
   padding: 10px 2px 0;
 }
 .demo figcaption b {
+  flex: 1 1 auto;
   font-size: 14px;
   font-weight: 540;
   letter-spacing: -0.02em;
 }
+.demo .result-tag {
+  max-width: 100%;
+  white-space: normal;
+}
 .demo figcaption p {
-  grid-column: 1 / -1;
+  flex: 0 0 100%;
   color: var(--muted);
   font-size: 12.5px;
   line-height: 1.45;
