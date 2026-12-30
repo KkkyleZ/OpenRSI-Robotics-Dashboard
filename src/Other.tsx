@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ArrowUpRight, Search } from 'lucide-react'
 import data from './data/other.json'
 import { type Track, tracks } from './archive'
+import { Demos } from './Demos'
 import { facts } from './facts'
 import { Who } from './Tracks'
 
@@ -41,6 +42,7 @@ export function Other({ track }: { track: Exclude<Track, 'real2sim'> }) {
         </a>
       </div>
       <p>{details.desc}</p>
+      <Demos track={track} />
       <div className="other-stats">
         {details.summary.map((item) => (
           <span key={item}>{item}</span>

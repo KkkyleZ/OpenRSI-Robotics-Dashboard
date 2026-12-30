@@ -13,6 +13,7 @@ import {
   ChevronDown,
 } from 'lucide-react'
 import { media, type Task } from './archive'
+import { Demos } from './Demos'
 import { file, pairs, type Pair } from './clips'
 import { useEntrance } from './entrance'
 import { sweep, tick } from './audio'
@@ -537,6 +538,7 @@ export function Replay() {
             (cues?.length ? ' The bookmarks highlight visible movements.' : '') +
             (pair.result ? '' : ' No score is linked to this replay.')}
       </p>
+      <Demos track="real2sim" />
     </section>
   )
 }

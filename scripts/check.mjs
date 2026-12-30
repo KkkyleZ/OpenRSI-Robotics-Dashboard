@@ -25,6 +25,21 @@ const visit = async (url) => {
   await page.locator('h1').waitFor()
   await page.evaluate(() => document.fonts.ready)
 }
+// Demo clips and replay pairs are data. Every file they name must ship with the site.
+const demos = JSON.parse(fs.readFileSync(new URL('../src/data/demos.json', import.meta.url), 'utf8'))
+const trackIds = ['real2sim', 'static', 'dynamic', 'generation']
+assert.equal(new Set(demos.map((d) => d.track + '/' + d.id)).size, demos.length, 'Duplicate demo id')
+for (const d of demos) {
+  assert(trackIds.includes(d.track) && d.id && d.title && d.caption, 'Incomplete demo ' + d.id)
+  assert(d.video || d.pair, 'Demo without a video ' + d.id)
+  for (const path of [d.video, d.poster, d.pair?.real, d.pair?.sim, d.pair?.simPoster, d.pair?.timeline])
+    if (path) {
+      assert.match(path, /^media\/[a-zA-Z0-9-]+\.(jpg|mp4)$/, 'Unexpected demo path ' + path)
+      assert(fs.existsSync(new URL('../public/' + path, import.meta.url)), 'Missing demo file ' + path)
+    }
+}
+const replayPairs = demos.filter((d) => d.track === 'real2sim' && d.pair)
+const clipsOf = (track) => demos.filter((d) => d.track === track && !replayPairs.includes(d))
 const checkLayout = async () =>
   assert(
     await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
@@ -147,6 +162,11 @@ try {
   await button('Submission log').click()
   assert.equal(await page.locator('tbody tr').count(), 62)
   assert.equal(await page.locator('.history-gap').count(), 2)
+  assert.deepEqual(
+    await page.locator('#replay .switcher button').allTextContents(),
+    replayPairs.map((d) => d.title),
+  )
+  assert.equal(await page.locator('#replay .demo').count(), clipsOf('real2sim').length)
   for (const name of ['Dual-arm handoff', 'Ball maze']) {
     if (name === 'Ball maze') await button(name).click()
     const ruler = page.locator('#replay .time-ruler input')
@@ -168,7 +188,7 @@ try {
   await page.locator('#replay .time-cue').nth(1).click()
   assert(
     await page
-      .locator('#replay video')
+      .locator('#replay .stage video')
       .evaluateAll(
         (list) => list.length === 2 && list.every((v) => Math.abs(v.currentTime - 14) < 0.001),
       ),
@@ -184,10 +204,10 @@ try {
     assert(await page.evaluate(() => [...document.images].every((i) => i.naturalWidth > 0)))
   }
   await page.setViewportSize({ width: 390, height: 844 })
-  for (const [name, n, who] of [
-    ['RUA Static', 29, 'Agent runClaude Opus 5.5 Max'],
-    ['RUA Dynamic', 2, 'Reference program'],
-    ['Generation', 9, 'Reference policy'],
+  for (const [name, n, who, id] of [
+    ['RUA Static', 29, 'Agent runClaude Opus 5.5 Max', 'static'],
+    ['RUA Dynamic', 2, 'Reference program', 'dynamic'],
+    ['Generation', 9, 'Reference policy', 'generation'],
   ]) {
     await button('Tracks').click()
     await page.getByRole('link', { name, exact: true }).click()
@@ -195,6 +215,18 @@ try {
     await checkLayout()
     assert.equal(await text('.track-card[aria-current] b'), name)
     assert.equal(await text('#explorer .heading .who'), who)
+    // The demo grid lists this track's clips, and is absent for a track without any.
+    const clips = clipsOf(id)
+    assert.equal(await page.locator('.demo').count(), clips.length)
+    assert.equal(await page.locator('.demos').count(), clips.length ? 1 : 0)
+    if (clips.length) {
+      const clip = page.locator('.demo').first()
+      await clip.locator('.demo-media').click()
+      await clip.locator('.demo-media[data-playing=true]').waitFor()
+      assert(await clip.locator('video').evaluateAll((list) => list.every((v) => v.muted)))
+      await clip.locator('.demo-media').click()
+      await checkLayout()
+    }
     assert.equal(await page.locator('tbody tr').count(), n)
     if (n === 29) {
       await page.getByRole('searchbox').fill('30-06')
