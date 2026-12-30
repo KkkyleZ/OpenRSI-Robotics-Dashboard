@@ -42,6 +42,7 @@ for (const d of demos) {
 const read = (name) =>
   JSON.parse(fs.readFileSync(new URL('../src/data/' + name + '.json', import.meta.url), 'utf8'))
 const [dec19, dec20, dec27] = ['dec19', 'dec20', 'dec27'].map(read)
+const other = read('other')
 const records = (archive) => archive.tasks.reduce((n, t) => n + (t.scores ?? t.rounds).length, 0)
 const allRecords = records(dec19) + records(dec20) + records(dec27)
 const allTasks = new Set([dec19, dec20, dec27].flatMap((a) => a.tasks.map((t) => t.id))).size
@@ -322,10 +323,11 @@ try {
     assert(await page.evaluate(() => [...document.images].every((i) => i.naturalWidth > 0)))
   }
   await page.setViewportSize({ width: 390, height: 844 })
+  const programs = other.dynamic.flatMap((t) => t.programs.map((p) => [t, p]))
   for (const [name, n, who, id] of [
-    ['RUA Static', 29, 'Agent runClaude Opus 5.5 Max', 'static'],
-    ['RUA Dynamic', 2, 'Reference program', 'dynamic'],
-    ['Generation', 9, 'Reference policy', 'generation'],
+    ['RUA Static', other.static.length, 'Agent runClaude Opus 5.5 Max', 'static'],
+    ['RUA Dynamic', programs.length, 'Reference program', 'dynamic'],
+    ['Generation', other.generation.length, 'Reference policy', 'generation'],
   ]) {
     await button('Tracks').click()
     await page.getByRole('link', { name, exact: true }).click()
@@ -345,12 +347,23 @@ try {
       await clip.locator('.demo-media').click()
       await checkLayout()
     }
-    assert.equal(await page.locator('tbody tr').count(), n)
+    const rows = page.locator('.other > .panel tbody tr')
+    assert.equal(await rows.count(), n)
     assert(await onScreen('#explorer td'), 'A table column leaves the phone screen on ' + name)
-    if (n === 29) {
+    if (id === 'static') {
       await page.getByRole('searchbox').fill('30-06')
-      assert.equal(await page.locator('tbody tr').count(), 1)
+      assert.equal(await rows.count(), 1)
     }
+    // Every program of a pilot is listed under both clocks, as the data file records them.
+    if (id === 'dynamic')
+      for (const [clock, key] of [
+        ['Streaming', 'streaming'],
+        ['Stepped', 'stepped'],
+      ])
+        assert.deepEqual(
+          await rows.locator('td[data-label="' + clock + '"]').allTextContents(),
+          programs.map(([t, p]) => p[key] + ' / ' + t.total),
+        )
   }
   // A card in the overview switches track as the navigation does.
   await page.locator('.track-card').first().click()

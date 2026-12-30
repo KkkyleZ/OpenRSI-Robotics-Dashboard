@@ -301,7 +301,39 @@
     }
   ],
   "dynamic": [
-    { "id": "football/save", "task": "Save a shot on goal", "solved": 1, "total": 16 },
-    { "id": "football/clearance", "task": "Clear the ball", "solved": 16, "total": 16 }
+    {
+      "id": "football/save",
+      "task": "Save a shot on goal",
+      "total": 16,
+      "programs": [
+        {
+          "name": "Reference: one scripted pose, held",
+          "streaming": 1,
+          "stepped": 1
+        },
+        {
+          "name": "Stand still: start pose, held",
+          "streaming": 0,
+          "stepped": 0
+        }
+      ]
+    },
+    {
+      "id": "football/clearance",
+      "task": "Clear the ball",
+      "total": 16,
+      "programs": [
+        {
+          "name": "Reference: one scripted kick pose, held",
+          "streaming": 16,
+          "stepped": 16
+        },
+        {
+          "name": "Stand still: start pose, held",
+          "streaming": 0,
+          "stepped": 0
+        }
+      ]
+    }
   ]
 }

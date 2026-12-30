@@ -22,7 +22,10 @@ const config = {
   },
   dynamic: {
     title: 'Streaming control',
-    desc: 'A fixed-pose reference faces 16 private starts per task. The clock keeps running while the agent computes. These results belong to the reference program.',
+    desc:
+      'A fixed-pose reference and a stand-still baseline face ' +
+      data.dynamic[0].total +
+      ' private starts per task. Under the streaming clock the world keeps moving while the program computes. Under the stepped clock it waits. Both tasks can be solved without looking at the ball, so they check the integration and do not measure what streaming costs.',
     summary: [...facts.dynamic, 'TIDE · Streaming'],
   },
 }
@@ -128,23 +131,29 @@ export function Other({ track }: { track: Exclude<Track, 'real2sim'> }) {
               <tr>
                 <th>Task</th>
                 <th>Goal</th>
-                <th>Starts solved</th>
-                <th>Success rate</th>
+                <th>Program</th>
+                <th>Streaming clock</th>
+                <th>Stepped clock</th>
               </tr>
             </thead>
             <tbody>
-              {data.dynamic.map((t) => (
-                <tr key={t.id}>
-                  <td>{t.id}</td>
-                  <td className="lead">{t.task}</td>
-                  <td data-label="Starts solved">
-                    {t.solved} / {t.total}
-                  </td>
-                  <td data-label="Success rate" className="accent">
-                    {(t.solved / t.total) * 100}%
-                  </td>
-                </tr>
-              ))}
+              {data.dynamic.flatMap((t) =>
+                t.programs.map((p) => (
+                  <tr key={t.id + p.name}>
+                    <td>{t.id}</td>
+                    <td className="lead">{t.task}</td>
+                    <td data-label="Program" className="wide">
+                      {p.name}
+                    </td>
+                    <td data-label="Streaming" className="accent">
+                      {p.streaming} / {t.total}
+                    </td>
+                    <td data-label="Stepped">
+                      {p.stepped} / {t.total}
+                    </td>
+                  </tr>
+                )),
+              )}
             </tbody>
           </table>
         )}

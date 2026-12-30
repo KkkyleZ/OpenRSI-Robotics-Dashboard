@@ -1846,6 +1846,11 @@ footer .brand .mark {
     color: var(--dim);
     font-size: 11px;
   }
+  /* A long cell takes its own line. */
+  .other td.wide {
+    flex: 0 0 100%;
+    white-space: normal;
+  }
   /* All five columns of a submission log fit the screen. */
   .log th,
   .log td {
