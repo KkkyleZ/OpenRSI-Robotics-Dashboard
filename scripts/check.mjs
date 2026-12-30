@@ -373,6 +373,20 @@ try {
       'A demo caption is cut off on ' + name,
     )
     if (clips.length) {
+      // Three clips to a row on a desktop, two on a tablet and one on a phone.
+      for (const [width, columns] of [
+        [1440, 3],
+        [800, 2],
+        [390, 1],
+      ]) {
+        await page.setViewportSize({ width, height: 844 })
+        assert.equal(
+          await page
+            .locator('.demo-grid')
+            .evaluate((grid) => getComputedStyle(grid).gridTemplateColumns.split(' ').length),
+          columns,
+        )
+      }
       const clip = page.locator('.demo').first()
       await clip.locator('.demo-media').click()
       await clip.locator('.demo-media[data-playing=true]').waitFor()

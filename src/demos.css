@@ -17,10 +17,11 @@
   font: 11px var(--mono);
   color: var(--dim);
 }
+/* Three clips to a row, so six make two full rows. Two on a tablet, one on a phone. */
 .demo-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-  gap: 20px 14px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px 16px;
 }
 .demo {
   margin: 0;
@@ -131,26 +132,24 @@
 #replay .demos {
   margin: 30px 0 0;
 }
+@media (max-width: 1000px) {
+  .demo-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 14px;
+  }
+}
 @media (max-width: 600px) {
   .demos {
     margin-bottom: 22px;
   }
   .demo-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px 10px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .demo.paired {
+    grid-column: auto;
   }
   .demo-media {
     border-radius: 7px;
-  }
-  .demo-play {
-    width: 34px;
-    height: 34px;
-  }
-  .demo figcaption b {
-    font-size: 13px;
-  }
-  .demo figcaption p {
-    font-size: 12px;
   }
   .demo-view em {
     font-size: 9px;
