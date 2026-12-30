@@ -44,6 +44,34 @@
     }
   },
   {
+    "track": "real2sim",
+    "id": "R04062",
+    "title": "Towel fold",
+    "label": "Reference reconstruction",
+    "caption": "The reference reconstruction replays a recorded towel fold through the same camera, frame for frame. The first fold matches; at the last release the simulated towel stays on the gripper.",
+    "poster": "media/R04062-pair-real.jpg",
+    "duration": 25.2,
+    "note": "Not an agent result, and no score is linked. This is another take than the gallery clip, and both views show the same window of the camera frame.",
+    "pair": {
+      "real": "media/R04062-pair-real.mp4",
+      "sim": "media/R04062-pair-sim.mp4",
+      "simPoster": "media/R04062-pair-sim.jpg",
+      "width": 896,
+      "height": 504,
+      "frames": 378,
+      "fps": 15,
+      "start": 166,
+      "timeline": "media/R04062-pair-timeline.jpg",
+      "cues": [
+        [124, "Grasp"],
+        [146, "Lift"],
+        [166, "Fold"],
+        [195, "Release"],
+        [330, "Second fold"]
+      ]
+    }
+  },
+  {
     "track": "static",
     "id": "21-07",
     "title": "Take apart the toy track",

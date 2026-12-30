@@ -8,7 +8,7 @@ The dashboard tags each track with whose results it shows. Real2Sim and RUA Stat
 
 ## Real2Sim
 
-An agent receives the task specification and a Work demonstration. It reconstructs a scene and submits the MuJoCo model and bindings. The judge replays ten private Dev recordings. The dashboard shows the order of agent submissions, with a one-hour budget per task. The FR3 handoff and ball maze replay pairs demonstrate reconstruction independently of the scored submissions.
+An agent receives the task specification and a Work demonstration. It reconstructs a scene and submits the MuJoCo model and bindings. The judge replays ten private Dev recordings. The dashboard shows the order of agent submissions, with a one-hour budget per task. The FR3 handoff and ball maze replay pairs demonstrate reconstruction independently of the scored submissions. The towel fold pair replays the benchmark's reference reconstruction on a Work recording. It is not an agent result.
 
 - **K replay** uses measured robot states. **D replay** uses recorded control inputs. Task-specific criteria determine the partial credit for interactions and evaluate negative controls when available.
 - [Ladder2 archive](src/data/dec19.json) includes five manipulation tasks and one separate motion-response diagnostic. The towel task applies a calibration gate. The table task tests robot response only. The dashboard lists it last, apart from the reconstruction scores.
