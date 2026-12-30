@@ -112,7 +112,7 @@ function Clip({ demo }: { demo: Demo }) {
       <figcaption>
         <b>{demo.title}</b>
         {demo.result && <span className="result-tag">{demo.result}</span>}
-        <p title={demo.caption}>{failed ? 'Clip unavailable.' : demo.caption}</p>
+        <p>{failed ? 'Clip unavailable.' : demo.caption}</p>
       </figcaption>
     </figure>
   )

@@ -340,6 +340,16 @@ try {
     const clips = clipsOf(id)
     assert.equal(await page.locator('.demo').count(), clips.length)
     assert.equal(await page.locator('.demos').count(), clips.length ? 1 : 0)
+    // Captions show in full, so a note on playback speed is never cut off.
+    const captions = page.locator('.demo figcaption p')
+    assert.deepEqual(
+      await captions.allTextContents(),
+      clips.map((c) => c.caption),
+    )
+    assert(
+      await captions.evaluateAll((list) => list.every((p) => p.scrollHeight <= p.clientHeight + 1)),
+      'A demo caption is cut off on ' + name,
+    )
     if (clips.length) {
       const clip = page.locator('.demo').first()
       await clip.locator('.demo-media').click()
