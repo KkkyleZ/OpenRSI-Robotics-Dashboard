@@ -961,6 +961,12 @@ nav a:is(:hover, [aria-current]):after {
     bottom: 14px;
   }
 }
+/* The picture hangs past the edge at this width. Keep its control on the page. */
+@media (min-width: 701px) and (max-width: 830px) {
+  :is(.static, .dynamic) .transport {
+    right: calc(5vw + 8.6%);
+  }
+}
 @media (max-width: 700px) {
   .transport {
     bottom: 9px;

@@ -488,6 +488,17 @@ export function Explorer({
     if (child && parent && parent.scrollWidth > parent.clientWidth)
       parent.scrollLeft += child.getBoundingClientRect().left - parent.getBoundingClientRect().left - 8
   }, [task])
+  // On a phone the tasks scroll sideways. Fade the edge while more of them wait there.
+  const [more, setMore] = useState(false)
+  function edge() {
+    const el = list.current
+    if (el) setMore(el.scrollWidth - el.clientWidth - el.scrollLeft > 4)
+  }
+  useEffect(() => {
+    edge()
+    window.addEventListener('resize', edge)
+    return () => window.removeEventListener('resize', edge)
+  }, [run])
   const n = run.tasks.reduce((a, t) => a + t.rounds.length, 0)
   return (
     <section className="section" id="explorer">
@@ -519,14 +530,14 @@ export function Explorer({
         </div>
       </div>
       <div className="workbench">
-        <div className="panel task-panel" ref={taskPanel}>
+        <div className="panel task-panel" ref={taskPanel} data-more={more}>
           <div className="task-top">
             <h3>
               Tasks <span>{run.tasks.length}</span>
             </h3>
             <small>Best score</small>
           </div>
-          <div className="task-list" ref={list}>
+          <div className="task-list" ref={list} onScroll={edge}>
             {run.tasks.map((t, i) => (
               <Fragment key={t.id}>
                 {t.response && !run.tasks[i - 1]?.response && (

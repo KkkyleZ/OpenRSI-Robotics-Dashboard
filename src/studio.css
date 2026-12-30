@@ -874,4 +874,21 @@
     flex: 0 0 156px;
     border-top: 1px solid #eceef0;
   }
+  /* More tasks wait to the right. */
+  .task-panel {
+    position: relative;
+  }
+  .task-panel:after {
+    content: '';
+    position: absolute;
+    inset: 50px 0 0 auto;
+    width: 46px;
+    background: linear-gradient(90deg, #fff0, #fff 85%);
+    opacity: 0;
+    transition: opacity 0.2s;
+    pointer-events: none;
+  }
+  .task-panel[data-more='true']:after {
+    opacity: 1;
+  }
 }
