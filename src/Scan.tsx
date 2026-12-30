@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Pause, Play, X } from 'lucide-react'
 import { Handoff, Transfer } from './Handoff'
-import { asset } from './assets'
+import type { Track } from './archive'
 import { sweep, tick } from './audio'
+import { covers, pictures, placement } from './cover'
 import { createField } from './field'
 
 const ease = (v: number) => 0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, Math.max(0, v)))
@@ -18,8 +19,13 @@ function timeline(t: number) {
 }
 const inkAt = (phase: number) => ease((phase - 4.8) / 2.2) * (1 - ease((phase - 10.5) / 0.5))
 const typeAt = (phase: number) => ease((phase - 8.1) / 2.3) * (1 - ease((phase - 12) / 2.15))
-export function Scan({ art }: { art: string }) {
+// Seconds on each side of a cycle boundary over which alternating pictures cross.
+const crossing = 0.4
+export function Scan({ track }: { track: Track }) {
+  const real = track === 'real2sim'
+  const sources = pictures(track)
   const img = useRef<HTMLImageElement>(null),
+    print = useRef<HTMLImageElement>(null),
     frame = useRef<HTMLDivElement>(null),
     canvas = useRef<HTMLCanvasElement>(null)
   const [mode, update] = useState<Mode>(() => (matchMedia(mediaQuery).matches ? 'studio' : 'auto'))
@@ -48,8 +54,21 @@ export function Scan({ art }: { art: string }) {
       lettering = 0
     let field: ReturnType<typeof createField> = null
     const pointer = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5, force: 0, on: 0 }
+    // Pictures of identical framing take turns, one per cycle. A single picture stays.
+    const album = sources.length > 1 ? sources.map(() => new Image()) : []
+    let shown = 0,
+      phase = 0
+    function alternate() {
+      const next = (shown + 1) % album.length
+      const picture = album[next]
+      // Keep the current picture until the next one has decoded.
+      if (!picture.complete || !picture.naturalWidth) return
+      shown = next
+      photo.src = print.current!.src = picture.src
+      field?.picture(picture)
+    }
     function paint() {
-      if (art === 'hero') {
+      if (real) {
         const position = part
         section.style.setProperty('--pulse', String(14 - 118 * position))
         section.style.setProperty('--drawing', String(sheet * (1 - lettering)))
@@ -107,6 +126,12 @@ export function Scan({ art }: { art: string }) {
         pointer.force += (pointer.on - pointer.force) * k
         pointer.x += (pointer.tx - pointer.x) * k
         pointer.y += (pointer.ty - pointer.y) * k
+        if (album.length) {
+          const now = t % duration
+          if (now < phase) alternate()
+          phase = now
+          container.style.setProperty('--fade', String(ease(Math.min(now, duration - now) / crossing)))
+        }
       }
       container.parentElement?.style.setProperty('--phase', String((t % duration) / duration))
       if (
@@ -128,6 +153,8 @@ export function Scan({ art }: { art: string }) {
       }
       if (action === 'auto' && current === 'studio') t = 3
       if (action === 'auto') reduced = false
+      phase = t % duration
+      if (action === 'studio') container.style.removeProperty('--fade')
       current = action
       update(action)
       last = 0
@@ -182,6 +209,9 @@ export function Scan({ art }: { art: string }) {
       field?.resize(container.getBoundingClientRect().width)
       paint()
       container.classList.add('ready')
+      album.forEach((picture, i) => {
+        picture.src = sources[i]
+      })
       resize.observe(container)
       observer.observe(container)
       kick()
@@ -240,30 +270,29 @@ export function Scan({ art }: { art: string }) {
     freeze(false)
     showFilm(true)
   }
-  const src =
-    art === 'hero'
-      ? asset('./hero-studio.webp')
-      : asset('./' + art + '.webp') + (window.openRSIAsset ? '' : '?daylight')
+  const src = sources[0]
 
   return (
     <>
       <div className={film ? 'art showing' : 'art'}>
-        <div className="plate" ref={frame} data-mode={mode}>
+        <div className="plate" ref={frame} data-mode={mode} style={placement(track)}>
           <img className="still" ref={img} src={src} alt="" fetchPriority="high" />
           <div className="survey" />
-          <img className="halftone" src={src} alt="" />
+          <img className="halftone" ref={print} src={src} alt="" />
           <canvas ref={canvas} />
           <div className="beam">
             <i />
           </div>
-          {art === 'hero' && <Transfer />}
-          <div className="target" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-            <i />
-          </div>
-          {art === 'hero' && !film && (
+          {real && <Transfer />}
+          {covers[track].target && (
+            <div className="target" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+              <i />
+            </div>
+          )}
+          {real && !film && (
             <button
               className="cube-trigger"
               aria-label="Preview the dual-arm handoff"

@@ -7,7 +7,6 @@ const protocols = dashboard + '/blob/main/PROTOCOLS.md#'
 export const tracks = {
   real2sim: {
     title: 'Real2Sim',
-    art: 'hero',
     action: 'Watch replay',
     blurb:
       'Can AI agents reconstruct the physical world in simulation from a single robot demonstration?',
@@ -15,21 +14,18 @@ export const tracks = {
   },
   static: {
     title: 'RUA Static',
-    art: 'static',
     action: 'Explore tasks',
     blurb: 'Agents solve manipulation tasks from the same starting scene, one attempt at a time.',
     source: protocols + 'rua-static',
   },
   dynamic: {
     title: 'RUA Dynamic',
-    art: 'dynamic',
     action: 'View pilot',
     blurb: 'A shot on goal tests whether an agent can act while the world keeps moving.',
     source: protocols + 'rua-dynamic',
   },
   generation: {
     title: 'Generation',
-    art: 'generation',
     action: 'Explore courses',
     blurb:
       'Agents design training environments and learn policies that must transfer to unseen terrain in a different physics engine.',

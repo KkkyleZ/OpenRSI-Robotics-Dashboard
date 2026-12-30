@@ -113,7 +113,7 @@ function Hero({ track, watch }: { track: Track; watch: () => void }) {
     real = track === 'real2sim'
   return (
     <section className={'hero ' + track}>
-      <Scan art={t.art} />
+      <Scan track={track} />
       <div className="wrap">
         <div className="intro">
           <div className="eyebrow">

@@ -19,6 +19,10 @@
 .plate .halftone {
   display: none;
 }
+/* Alternating pictures cross while the cover is all particles. */
+.plate > :is(img, canvas) {
+  opacity: var(--fade, 1);
+}
 .plate.ready .still {
   clip-path: inset(0 0 0 0);
   mask: linear-gradient(
@@ -78,30 +82,15 @@
   box-shadow: 0 0 16px 3px var(--orange);
   border-radius: 50%;
 }
+/* Overlay positions arrive as variables from the cover constants. */
 .plate .target {
-  left: 49.2%;
-  top: 61%;
-  width: 16.5%;
+  left: var(--target-x);
+  top: var(--target-y);
+  width: var(--target-width);
   height: auto;
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
   opacity: calc(0.36 * var(--amount) + 0.34 * var(--beam));
-}
-.static .target {
-  left: 55%;
-  top: 52%;
-  width: 33%;
-}
-.dynamic .target {
-  left: 27%;
-  top: 59%;
-  width: 18%;
-}
-.generation .target {
-  left: 74%;
-  top: 50%;
-  width: 0;
-  display: none;
 }
 .target i {
   position: absolute;
@@ -513,11 +502,11 @@ dialog[open] {
 }
 .relay {
   position: absolute;
-  top: 31.3%;
-  left: 49.2%;
+  top: var(--label-y);
+  left: var(--label-x);
   transform: translate(-50%, -50%);
   display: flex;
-  width: 20.8%;
+  width: var(--label-width);
   align-items: center;
   gap: 8%;
   color: var(--muted);
@@ -701,7 +690,7 @@ dialog[open] {
     stroke-width: 2;
   }
   .relay {
-    width: 23%;
+    width: calc(var(--label-width) * 1.106);
   }
   .film span {
     top: 9px;
@@ -746,7 +735,7 @@ dialog[open] {
     display: none;
   }
   .relay {
-    width: 27%;
+    width: calc(var(--label-width) * 1.298);
   }
 }
 
@@ -762,10 +751,10 @@ dialog[open] {
   display: grid;
   place-content: center;
   background: transparent;
-  inset: 61% auto auto 49.2%;
+  inset: var(--trigger-y) auto auto var(--trigger-x);
   translate: -50% -50%;
   height: auto;
-  width: 15%;
+  width: var(--trigger-width);
   aspect-ratio: 1;
 }
 .cube-trigger svg {

@@ -1,19 +1,23 @@
 import { useEffect, useRef, useState } from 'react'
 import { media, pairs } from './archive'
+import { cubeEdges, leaders, transfer } from './cover'
 
 // The leader lines describe the cover artwork. They never overlay the recordings.
+// Their positions come from the cover constants, in picture units.
 export function Transfer() {
+  const cube = cubeEdges()
   return (
     <div className="transfer" aria-hidden="true">
       <svg viewBox="0 0 1500 1000" fill="none">
-        <path className="leaders" d="M465 412V358L510 313H562M1011 448V358L966 313H914" />
+        <path className="leaders" d={leaders()} />
         <g className="pins">
-          <circle cx="465" cy="412" r="6" />
-          <circle cx="1011" cy="448" r="6" />
+          {transfer.pins.map(([x, y]) => (
+            <circle key={x} cx={x} cy={y} r="6" />
+          ))}
         </g>
         <g className="segments">
-          <path d="M636 545L680 505L840 509L801 548L636 545L634 709L797 715L801 548M840 509L837 674L797 715" />
-          <path strokeDasharray="4 7" d="M680 505L677 667L837 674M677 667L634 709" />
+          <path d={cube.visible} />
+          <path strokeDasharray="4 7" d={cube.hidden} />
         </g>
       </svg>
       <div className="relay">
@@ -25,9 +29,8 @@ export function Transfer() {
   )
 }
 
-const start = 8.2,
-  end = 17.2
-const id = pairs[0].id
+const { from: start, to: end } = transfer.film
+const id = (pairs.find((p) => p.id === transfer.film.pair) ?? pairs[0]).id
 export function Handoff({ paused }: { paused: boolean }) {
   const reel = useRef<HTMLDivElement>(null)
   const [blocked, setBlocked] = useState(false)

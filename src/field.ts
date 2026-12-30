@@ -176,6 +176,13 @@ export function createField(canvas: HTMLCanvasElement, image: HTMLImageElement) 
       gl.uniform1f(move, angle)
       gl.drawArrays(gl.POINTS, 0, size)
     },
+    // Swap the cover picture. All three passes sample this one texture.
+    picture(next: HTMLImageElement) {
+      gl.activeTexture(gl.TEXTURE0)
+      gl.bindTexture(gl.TEXTURE_2D, tex)
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, next)
+      gl.generateMipmap(gl.TEXTURE_2D)
+    },
     dispose() {
       gl.deleteTexture(tex)
       gl.deleteTexture(font)

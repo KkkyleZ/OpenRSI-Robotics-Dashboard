@@ -1,6 +1,10 @@
 /* Keep the metal wrist visible as the drawing layer passes over the wireframe. */
 .real2sim .plate canvas {
-  mask-image: linear-gradient(90deg, rgba(0, 0, 0, calc(1 - 0.87 * var(--sheet, 0))) 0% 31%, black 49%);
+  mask-image: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, calc(1 - 0.87 * var(--sheet, 0))) 0% var(--photo-end),
+    black var(--drawing-start)
+  );
 }
 .real2sim .plate {
   mask-image: linear-gradient(to right, transparent, black 9%);
