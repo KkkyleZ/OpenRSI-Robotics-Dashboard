@@ -4,12 +4,14 @@
 
 These are historical snapshots. Each track uses its own inputs, outputs and score scale. Comparing raw scores across tracks would be misleading.
 
+The dashboard tags each track with whose results it shows. Real2Sim and RUA Static report agent runs. RUA Dynamic reports a reference program. Generation reports a reference policy.
+
 ## Real2Sim
 
 An agent receives the task specification and a Work demonstration. It reconstructs a scene and submits the MuJoCo model and bindings. The judge replays ten private Dev recordings. The dashboard shows the order of agent submissions, with a one-hour budget per task. The FR3 handoff and ball maze replay pairs demonstrate reconstruction independently of the scored submissions.
 
 - **K replay** uses measured robot states. **D replay** uses recorded control inputs. Task-specific criteria determine the partial credit for interactions and evaluate negative controls when available.
-- [Ladder2 archive](src/data/dec19.json) includes five manipulation tasks and one separate motion-response diagnostic. The towel task applies a calibration gate. The table task tests robot response only.
+- [Ladder2 archive](src/data/dec19.json) includes five manipulation tasks and one separate motion-response diagnostic. The towel task applies a calibration gate. The table task tests robot response only. The dashboard lists it last, apart from the reconstruction scores.
 - [P8 archive](src/data/dec27.json) reports a physical score and a separate visual similarity measurement called Look. Missing observations are blank. Failed submissions cannot improve the best score even if a physical log survives.
 
 ## RUA Static
