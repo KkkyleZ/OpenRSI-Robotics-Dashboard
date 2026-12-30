@@ -15,6 +15,7 @@ import {
 import { bestOf, downloadCSV, fmt, media, present, runs, type Task, type Run } from './archive'
 import { useEntrance } from './entrance'
 import { tick } from './audio'
+import { Annotated, Term, glossary } from './Term'
 import { Who } from './Tracks'
 
 type Key = 'score' | 'peak' | 'look' | 'log'
@@ -138,6 +139,7 @@ function Curve({ task, frame }: { task: Task; frame: number | null }) {
               <i style={{ color: s.color }} />
               {s.name}
             </button>
+            {(s.key === 'look' || s.key === 'log') && <Term k={s.key} below />}
           </Fragment>
         ))}
       </div>
@@ -357,7 +359,7 @@ function Chart({ task, watch }: { task: Task; watch: () => void }) {
             {playing ? <Pause size={11} fill="currentColor" /> : <Play size={11} fill="currentColor" />}
             <span>{playing ? 'Pause' : frame === null ? 'Play curve' : 'Resume'}</span>
           </button>
-          <button className="mini" onClick={watch} aria-label="Work video">
+          <button className="mini" onClick={watch} aria-label="Work video" title={glossary.work}>
             <Film size={14} />
             <span>Work video</span>
           </button>
@@ -392,7 +394,9 @@ function Chart({ task, watch }: { task: Task; watch: () => void }) {
       <Curve task={task} frame={frame} />
       <p className="note">
         <Info size={15} />
-        {task.note}
+        <span>
+          <Annotated text={task.note} />
+        </span>
       </p>
     </article>
   )
@@ -452,6 +456,7 @@ function RunMenu({ current, select }: { current: Run; select: (run: Run) => void
                 <small>
                   {r.date} · {r.tasks.length} tasks
                 </small>
+                <small className="about">{r.about}</small>
               </span>
               {current === r && <Check size={17} />}
             </button>
@@ -492,7 +497,12 @@ export function Explorer({
           Run explorer
         </h2>
         <Who track="real2sim" model={run.model} />
-        <span className="archive">Archive · {run.short}</span>
+        <span className="archive">
+          Archive ·{' '}
+          <Term text={run.about} below>
+            {run.short}
+          </Term>
+        </span>
         <div className="controls">
           <RunMenu current={run} select={select} />
           <button
@@ -553,7 +563,7 @@ export function Explorer({
       </div>
       <div className="under">
         <span>
-          {run.short} · {run.model}
+          <Term text={run.about}>{run.short}</Term> · {run.model}
         </span>
         <span>{n} submissions</span>
         <span>1 hour per task</span>
@@ -575,6 +585,11 @@ export function Explorer({
               Source <ArrowUpRight size={14} />
             </a>
           </div>
+          {run.look && (
+            <p className="fine terms">
+              {glossary.log} {glossary.look}
+            </p>
+          )}
           <div className="scroll">
             <table>
               <thead>

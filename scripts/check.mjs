@@ -108,6 +108,19 @@ try {
       ),
     'The response-only task is not set apart',
   )
+  // A term explains itself where it is used, and its hint stays on the page.
+  for (const [where, starts] of [
+    ['#explorer .note .term >> nth=0', 'K replay plays back'],
+    ['#explorer .note .term >> nth=1', 'Negative controls are'],
+    ['#explorer .heading .archive .term', 'Manipulation tasks scored by physical replay'],
+  ]) {
+    const term = page.locator(where)
+    await term.focus()
+    const hint = await term.locator('.hint').boundingBox()
+    assert((await term.locator('.hint').textContent()).startsWith(starts), 'Unexpected hint ' + where)
+    assert(hint && hint.x >= 0 && hint.x + hint.width <= 1440, 'A hint leaves the page ' + where)
+  }
+  await page.locator('h1').click()
   await button('Interface sounds').click()
   await button('Watch replay').click()
   await page.waitForFunction(() =>
@@ -171,6 +184,8 @@ try {
     if (batch) {
       await archive('P8')
       await page.locator('.task').last().filter({ hasText: 'N005' }).waitFor()
+      // Look and the physical log explain themselves next to the legend and the table.
+      assert.equal(await page.locator('#explorer .legend .term').count(), 1)
     }
     const [dl] = await Promise.all([
       page.waitForEvent('download'),
@@ -194,6 +209,7 @@ try {
     }
   }
   await button('Submission log').click()
+  assert.match(await text('.log .terms'), /^A physical log is .* Look is /)
   assert.equal(await page.locator('tbody tr').count(), 62)
   assert.equal(await page.locator('.history-gap').count(), 2)
   assert.deepEqual(

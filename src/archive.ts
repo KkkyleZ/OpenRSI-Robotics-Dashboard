@@ -121,7 +121,8 @@ const archives: Run[] = [
     id: 'dec19',
     label: 'Ladder2',
     short: 'Ladder2',
-    about: 'Scores come from physical replay alone. One task measures robot response only.',
+    about:
+      'Manipulation tasks scored by physical replay, plus a separate measurement of robot response.',
     date: 'Dec 19, 2026',
     recorded: legacy.date,
     model: 'GPT-6.3 Astra · High',
