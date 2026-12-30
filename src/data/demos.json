@@ -1,6 +1,95 @@
 [
   {
     "track": "real2sim",
+    "id": "R04062",
+    "title": "Towel fold",
+    "label": "Reference reconstruction",
+    "caption": "The reference reconstruction replays a recorded towel fold through the same camera, frame for frame. The first fold matches; at the last release the simulated towel stays on the gripper.",
+    "poster": "media/R04062-pair-real.jpg",
+    "duration": 25.2,
+    "note": "Not an agent result, and no score is linked. This is another take than the gallery clip, and both views show the same window of the camera frame.",
+    "pair": {
+      "real": "media/R04062-pair-real.mp4",
+      "sim": "media/R04062-pair-sim.mp4",
+      "simPoster": "media/R04062-pair-sim.jpg",
+      "width": 896,
+      "height": 504,
+      "frames": 378,
+      "fps": 15,
+      "start": 166,
+      "view": "wipe",
+      "divider": 50,
+      "timeline": "media/R04062-pair-timeline.jpg",
+      "cues": [
+        [124, "Grasp"],
+        [146, "Lift"],
+        [166, "Fold"],
+        [195, "Release"],
+        [330, "Second fold"]
+      ]
+    }
+  },
+  {
+    "track": "real2sim",
+    "id": "R38025",
+    "title": "Bottle cap",
+    "label": "Reference reconstruction",
+    "caption": "The reference reconstruction replays a recorded cap twist. Grasp and twist match; in this replay the cap stays on and the bottle tips over from about 15 s.",
+    "poster": "media/R38025-pair-real.jpg",
+    "duration": 25.467,
+    "note": "Not an agent result, and no score is linked. Both views show the same window of the camera frame, and the bottle's start position was measured from the two camera views.",
+    "pair": {
+      "real": "media/R38025-pair-real.mp4",
+      "sim": "media/R38025-pair-sim.mp4",
+      "simPoster": "media/R38025-pair-sim.jpg",
+      "width": 960,
+      "height": 540,
+      "frames": 382,
+      "fps": 15,
+      "start": 100,
+      "view": "wipe",
+      "divider": 48,
+      "timeline": "media/R38025-pair-timeline.jpg",
+      "cues": [
+        [40, "Approach"],
+        [66, "Grasp"],
+        [100, "Twist"],
+        [240, "Pull away"],
+        [346, "Release"]
+      ]
+    }
+  },
+  {
+    "track": "real2sim",
+    "id": "panda-02",
+    "title": "Dishwasher key",
+    "label": "Reference reconstruction",
+    "caption": "The reference reconstruction replays a recorded key press. Only the arm and the panel are modelled; the key travels 2.1 mm.",
+    "poster": "media/panda-02-pair-real.jpg",
+    "duration": 14.0,
+    "note": "Not an agent result, and no score is linked.",
+    "pair": {
+      "real": "media/panda-02-pair-real.mp4",
+      "sim": "media/panda-02-pair-sim.mp4",
+      "simPoster": "media/panda-02-pair-sim.jpg",
+      "width": 1280,
+      "height": 720,
+      "frames": 210,
+      "fps": 15,
+      "start": 151,
+      "view": "wipe",
+      "divider": 60,
+      "timeline": "media/panda-02-pair-timeline.jpg",
+      "cues": [
+        [40, "Reach"],
+        [113, "Touch"],
+        [151, "Press"],
+        [185, "Retreat"]
+      ]
+    }
+  },
+  {
+    "track": "real2sim",
     "id": "fr3-duo-01",
     "title": "Dual-arm handoff",
     "caption": "Two arms pass a cube between grippers. Watch the change of grasp around 10 seconds.",
@@ -40,34 +129,6 @@
         [180, "Slide"],
         [420, "Approach"],
         [750, "Tilt"]
-      ]
-    }
-  },
-  {
-    "track": "real2sim",
-    "id": "R04062",
-    "title": "Towel fold",
-    "label": "Reference reconstruction",
-    "caption": "The reference reconstruction replays a recorded towel fold through the same camera, frame for frame. The first fold matches; at the last release the simulated towel stays on the gripper.",
-    "poster": "media/R04062-pair-real.jpg",
-    "duration": 25.2,
-    "note": "Not an agent result, and no score is linked. This is another take than the gallery clip, and both views show the same window of the camera frame.",
-    "pair": {
-      "real": "media/R04062-pair-real.mp4",
-      "sim": "media/R04062-pair-sim.mp4",
-      "simPoster": "media/R04062-pair-sim.jpg",
-      "width": 896,
-      "height": 504,
-      "frames": 378,
-      "fps": 15,
-      "start": 166,
-      "timeline": "media/R04062-pair-timeline.jpg",
-      "cues": [
-        [124, "Grasp"],
-        [146, "Lift"],
-        [166, "Fold"],
-        [195, "Release"],
-        [330, "Second fold"]
       ]
     }
   },
