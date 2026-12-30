@@ -133,7 +133,7 @@ function Trials() {
             digits={2}
             levels={[
               { value: depth.reference, name: 'Reference', color: '#6b7682' },
-              { value: depth.pass, name: 'Pass line', color: '#008477', below: true },
+              { value: depth.pass, name: 'Pass line', color: '#008477', below: true, end: true },
             ]}
           />
           <p className="note">

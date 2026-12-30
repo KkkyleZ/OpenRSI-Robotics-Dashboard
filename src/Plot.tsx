@@ -26,6 +26,8 @@ export interface Level {
   color: string
   // Put the label under the line.
   below?: boolean
+  // Put the label at the right end, where it is clear of the curves.
+  end?: boolean
 }
 const percent = (v: number) => v * 100 + '%'
 
@@ -163,7 +165,7 @@ export function Plot({
           {levels.map((l) => (
             <div
               key={l.name}
-              className={'level' + (l.below ? ' below' : '')}
+              className={'level' + (l.below ? ' below' : '') + (l.end ? ' end' : '')}
               style={{ top: percent(1 - l.value), color: l.color }}
             >
               <span>

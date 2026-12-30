@@ -977,3 +977,7 @@
   top: 3px;
   bottom: auto;
 }
+.plot .level.end span {
+  left: auto;
+  right: 4px;
+}
