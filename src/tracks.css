@@ -170,3 +170,16 @@
     order: 4;
   }
 }
+/* Between phone and laptop the heading keeps one line: the tag moves under it. */
+@media (min-width: 701px) and (max-width: 900px) {
+  #explorer .heading {
+    flex-wrap: wrap;
+    row-gap: 10px;
+  }
+  #explorer .heading :is(h2, .subtle) {
+    white-space: nowrap;
+  }
+  #explorer .heading .who {
+    order: 4;
+  }
+}
