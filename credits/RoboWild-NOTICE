@@ -1,0 +1,7 @@
+RUA Static demo clips: media/static-21-07, static-24-01, static-08-02, static-03-06, static-11-03 and static-10-07 (MP4 and poster).
+
+Rendered by the original RoboWild evaluator during the run of 21 December 2026. Task source: xlang-ai/RoboWild 0d70286798533088d8ca13cd9e802e8a396c1ce3. Asset snapshot: xlangai/RoboWild on Hugging Face, 08624522da28a063eb13335112a7d7ec2e1cf993.
+
+Apache-2.0 for the upstream repository and dataset, as stated on both pages on 29 December 2026 (licence text in LICENSE.fr3). Scene objects, robots and materials keep their own upstream licences; see the upstream NOTICE.
+
+Changes: head camera, all or part of the first solved round, played at 3x the recorded speed (10 fps source shown at 30 fps), encoded as H.264 at the source size of 640x400, without audio.
