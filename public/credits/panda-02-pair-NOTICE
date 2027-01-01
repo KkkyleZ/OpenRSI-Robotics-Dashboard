@@ -3,7 +3,9 @@ Dishwasher key replay pair: media/panda-02-pair-real and panda-02-pair-sim (MP4 
 Real video: DROID raw release 1.0.1, one episode recorded on 17 January 2024, left image of the first exterior camera, 1280x720, the full frame. The same episode is episode 50758 of the success split of the Cosmos3-DROID mirror at 5c11a20accb11497270a5247a7f1e66ad04c956c (OpenMDW-1.1, see OpenMDW-1.1.txt). The DROID paper (DROID: A Large-Scale In-The-Wild Robot Manipulation Dataset, arXiv 2403.12945) states that the full dataset is released under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Licence of the raw release to be confirmed by the maintainers before publishing.
 Changes to the real video: one frame per control step at 15 fps, encoded as H.264, without audio.
 
-Simulation: the benchmark's reference reconstruction of the task at revision 6410c484, unchanged, replaying this recording. It is not an agent result. The panel is fixed and the task has no loose object, so no start position was needed. Renderer: MuJoCo 3.6.0 (Apache-2.0).
+Simulation: the benchmark's reference reconstruction of the task at revision 6410c484, unchanged, replaying this recording. It is not an agent result. The panel is fixed and the task has no loose object, so no start position was needed. Physics: MuJoCo 3.6.0 (Apache-2.0). Picture: path traced with Blender Cycles (bpy 5.3.1, GPL-3.0; the licence of the program does not extend to the pictures it renders).
+
+Surroundings: the counter, sink, cabinets, dishwasher body, floor and small items are plain stand-in shapes made for this clip and placed with the two calibrated views of the recording. They are display only and take no part in the replay. No photograph or video frame is used as a texture or backdrop.
 
 Robot drawing: MuJoCo Menagerie c78175e250ba36b0c131b8886bdce64eb77bb22a, franka_emika_panda/panda_nohand.xml (Apache-2.0, see LICENSE.fr3 for the licence text) and robotiq_2f85/2f85.xml (BSD-2-Clause, below). Display only: the manufacturer meshes at the replayed joint values. Contacts were simulated with the reference's own shapes.
 

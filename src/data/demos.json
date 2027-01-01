@@ -61,7 +61,7 @@
     "id": "panda-02",
     "title": "Dishwasher key",
     "label": "Reference reconstruction",
-    "caption": "The reference reconstruction replays a recorded key press. Only the arm and the panel are modelled; the key travels 2.1 mm.",
+    "caption": "The reference reconstruction replays a recorded key press; the key travels 2.1 mm. The kitchen around the panel is drawn as plain stand-in shapes and takes no part in the physics.",
     "poster": "media/panda-02-pair-real.jpg",
     "duration": 14.0,
     "note": "Not an agent result, and no score is linked.",
