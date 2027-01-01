@@ -58,7 +58,7 @@ export function makePillar(
     const height = lengthOf(rings.length)
     if (dirty) art.size(height, stage.clientWidth)
     if (sail) elapsed += dt
-    // Every twelve seconds the ten reels meet on the same meridian.
+    // Every twelve seconds the reels meet on the same meridian.
     const next = aligned + dt / 12
     const travel = (x: number) => x - (0.58 * Math.sin(x * Math.PI * 2)) / (Math.PI * 2)
     const delta = travel(next) - travel(aligned)

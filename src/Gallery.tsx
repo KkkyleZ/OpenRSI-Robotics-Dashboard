@@ -19,7 +19,8 @@ import {
   X,
 } from 'lucide-react'
 import { media, type Task } from './archive'
-import { gallery, facets, position, cue, stamp, type Entry } from './catalog'
+import { gallery, facets, position, cue, side, stamp, type Entry } from './catalog'
+import { file } from './clips'
 import { tick, sweep } from './audio'
 import { useEntrance } from './entrance'
 
@@ -43,7 +44,9 @@ function Preview({ row, index }: { row: Entry; index: number }) {
     const v = ref.current!
     // A single muted decoder is mounted only on a deliberate hover or keyboard focus.
     const timeout = setTimeout(() => {
-      v.src = media(row.id, 'mp4')
+      v.src = row.pair
+        ? file(side(row, index) === 'sim' ? row.pair.pair.sim : row.pair.pair.real)
+        : media(row.id, 'mp4')
       v.currentTime = cue(row, index)
       void v.play().catch(() => {})
     }, 180)
@@ -68,19 +71,31 @@ function Preview({ row, index }: { row: Entry; index: number }) {
 // One silent preview on wide layouts. Its playback clock is independent of the turntable.
 function FocusFilm({ row, visible, play }: { row: Entry; visible: boolean; play: (s: number) => void }) {
   const mediaRef = useRef<HTMLVideoElement>(null)
+  const twinRef = useRef<HTMLVideoElement>(null)
   const host = useRef<HTMLButtonElement>(null)
+  const twin = row.pair
   useEffect(() => {
     const clip = mediaRef.current!
+    // The simulation of a paired row follows the recording's clock.
+    const echo = twinRef.current
     const full = matchMedia('(min-width:761px)')
     let seen = false
     function update() {
       if (!full.matches || !seen || !visible) {
         clip.pause()
+        echo?.pause()
         return
       }
-      if (!clip.hasAttribute('src')) clip.src = media(row.id, 'mp4')
+      if (!clip.hasAttribute('src')) clip.src = twin ? file(twin.pair.real) : media(row.id, 'mp4')
+      if (echo && twin && !echo.hasAttribute('src')) echo.src = file(twin.pair.sim)
       void clip.play().catch(() => {})
+      void echo?.play().catch(() => {})
     }
+    const follow = () => {
+      if (echo && !echo.seeking && Math.abs(echo.currentTime - clip.currentTime) > 0.12)
+        echo.currentTime = clip.currentTime
+    }
+    clip.addEventListener('timeupdate', follow)
     const observer = new IntersectionObserver(([entry]) => {
       seen = entry.isIntersecting
       update()
@@ -90,14 +105,16 @@ function FocusFilm({ row, visible, play }: { row: Entry; visible: boolean; play:
     return () => {
       observer.disconnect()
       full.removeEventListener('change', update)
+      clip.removeEventListener('timeupdate', follow)
       clip.pause()
+      echo?.pause()
     }
   }, [visible, row])
   return (
     <button
       ref={host}
-      className="focus-film"
-      aria-label={'Open ' + row.name + ' recording'}
+      className={'focus-film' + (twin ? ' twin' : '')}
+      aria-label={'Open ' + row.name + (twin ? ' recording and simulation' : ' recording')}
       onClick={() => {
         tick(true)
         play(mediaRef.current!.currentTime)
@@ -108,7 +125,7 @@ function FocusFilm({ row, visible, play }: { row: Entry; visible: boolean; play:
         muted
         playsInline
         loop
-        poster={media(row.id)}
+        poster={twin?.poster ? file(twin.poster) : media(row.id)}
         preload="none"
         onTimeUpdate={(e) =>
           host.current?.style.setProperty(
@@ -117,6 +134,22 @@ function FocusFilm({ row, visible, play }: { row: Entry; visible: boolean; play:
           )
         }
       />
+      {twin && (
+        <video
+          ref={twinRef}
+          muted
+          playsInline
+          loop
+          poster={twin.pair.simPoster && file(twin.pair.simPoster)}
+          preload="none"
+        />
+      )}
+      {twin && (
+        <>
+          <em>Real</em>
+          <em>Sim</em>
+        </>
+      )}
       <span>
         <Play size={11} fill="currentColor" /> {stamp(row.duration)}
       </span>
@@ -397,6 +430,7 @@ function Wheel({
             >
               <span>{pad(i + 1)}</span>
               <b>{row.name}</b>
+              {row.pair && row !== current && <em className="index-pair">Real + Sim</em>}
               {row !== current && (
                 <i className="index-duration" aria-hidden="true">
                   {stamp(row.duration)}
@@ -409,7 +443,10 @@ function Wheel({
                   {row.id}
                   <i /> {row.robot}
                 </p>
-                <div className="orbit-tags">{row.tags.join(' · ')}</div>
+                <div className="orbit-tags">
+                  {row.tags.join(' · ')}
+                  {row.pair && ' · Real + Sim'}
+                </div>
                 <FocusFilm row={row} visible={inView && spin && !focus} play={play} />
               </div>
             )}
@@ -450,6 +487,8 @@ function Wheel({
                       const center = selected && i === front
                       const near = position(i - (fronts[row.id] ?? 4) + 2) <= 4
                       const time = stamp(cue(row, i))
+                      const shown = side(row, i)
+                      const what = shown ? (shown === 'sim' ? ' simulation' : ' recording') : ''
                       return (
                         <button
                           type="button"
@@ -459,7 +498,8 @@ function Wheel({
                           data-slot={i}
                           aria-current={center}
                           data-seconds={cue(row, i)}
-                          aria-label={(center ? 'Play ' : 'Select ') + row.name + ' at ' + time}
+                          data-side={shown}
+                          aria-label={(center ? 'Play ' : 'Select ') + row.name + what + ' at ' + time}
                           aria-hidden={!near}
                           tabIndex={center ? 0 : -1}
                           style={vars({ '--a': i * 36 + 'deg' })}
@@ -494,6 +534,9 @@ function Wheel({
                             />
                           ))}
                           {selected && preview === i && inView && <Preview row={row} index={i} />}
+                          {shown && selected && near && (
+                            <em className="orbit-side">{shown === 'sim' ? 'Sim' : 'Real'}</em>
+                          )}
                           {center && (
                             <span className="orbit-badge">
                               <b>
@@ -549,6 +592,7 @@ function Wheel({
           </label>
           <small>
             {current.id} · {current.tags.join(' · ')}
+            {current.pair && ' · Real + Sim'}
           </small>
         </div>
         <span className="slot-count">

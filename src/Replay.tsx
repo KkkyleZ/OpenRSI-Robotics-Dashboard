@@ -14,7 +14,7 @@ import {
 } from 'lucide-react'
 import { media, type Task } from './archive'
 import { Demos } from './Demos'
-import { file, pairs, shape, type Pair } from './clips'
+import { file, pairOf, pairs, shape, type Pair } from './clips'
 import { useEntrance } from './entrance'
 import { sweep, tick } from './audio'
 import { coverPair } from './Handoff'
@@ -613,7 +613,9 @@ export function Modal({
   close: () => void
 }) {
   const ref = useRef<HTMLDialogElement>(null)
-  const paired = !task || (seconds !== undefined && task.id === coverPair.id)
+  // The cover opens its own pair. A gallery moment of a task with a pair opens that pair.
+  const twin = !task ? coverPair : seconds !== undefined ? pairOf(task.id) : undefined
+  const paired = !!twin?.pair.frames
   useLayoutEffect(() => {
     const el = ref.current!
     const trigger = document.activeElement
@@ -637,23 +639,24 @@ export function Modal({
     >
       <div className="dialog-body">
         <div className="heading">
-          <h3>{paired ? coverPair.title : task.name + ' · Work video'}</h3>
+          <h3>{paired ? twin.title : task!.name + ' · Work video'}</h3>
           <button className="icon" onClick={close} aria-label="Close">
             <X size={21} />
           </button>
         </div>
         <Player
           id={task?.id ?? coverPair.id}
-          pair={paired ? coverPair : undefined}
+          pair={paired ? twin : undefined}
           auto
           start={seconds ?? (task ? 0 : handoffStart)}
         />
         <p className="fine">
           {!paired
-            ? task.id === 'AGI-TABLE'
+            ? task!.id === 'AGI-TABLE'
               ? 'The first 30 seconds of the Work recording.'
               : 'Work demonstration from the task archive. It is separate from the submitted reconstructions.'
-            : 'Visual comparison of Work and Warp footage. No linked score.'}
+            : (twin.label ? twin.label + '. ' : '') +
+              'The recording and its simulation share one clock. No linked score.'}
         </p>
       </div>
     </dialog>

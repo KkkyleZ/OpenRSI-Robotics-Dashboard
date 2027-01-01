@@ -989,3 +989,61 @@
   left: auto;
   right: 4px;
 }
+
+/* A task with a replay pair: the recording and its simulation side by side. */
+.index-pair,
+.orbit-side,
+.focus-film em {
+  font: 600 9px / 1 var(--mono);
+  font-style: normal;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.index-pair {
+  color: var(--rust);
+  border: 1px solid color-mix(in srgb, var(--orange) 45%, transparent);
+  border-radius: 3px;
+  padding: 3px 5px;
+  margin-left: -8px;
+  flex-shrink: 0;
+}
+.orbit-side,
+.focus-film em {
+  position: absolute;
+  z-index: 2;
+  color: white;
+  background: #101216c7;
+  border-radius: 3px;
+  padding: 3px 5px;
+  pointer-events: none;
+}
+.orbit-side {
+  left: 1.1cqw;
+  top: 1.5cqw;
+  font-size: clamp(7px, 1.45cqw, 10px);
+  transform: translateZ(0.2cqw);
+  backface-visibility: hidden;
+  animation: appear 0.4s both;
+}
+.orbit-card[data-side='sim'] .orbit-side,
+.focus-film em + em {
+  background: var(--orange);
+}
+.focus-film.twin {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  width: 100%;
+  aspect-ratio: 3.56;
+}
+.focus-film.twin video {
+  min-width: 0;
+}
+.focus-film em {
+  top: 8px;
+  left: 8px;
+}
+.focus-film em + em {
+  left: calc(50% + 9px);
+}

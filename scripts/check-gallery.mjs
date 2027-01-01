@@ -23,8 +23,15 @@ try {
       () => Math.abs(document.getElementById('gallery').getBoundingClientRect().top) < 12,
     )
     const ids = await $('.orbit-layer').evaluateAll((list) => list.map((el) => el.dataset.id))
-    assert.equal(new Set(ids).size, 10)
-    assert.equal(await $('.orbit-card').count(), 100)
+    assert.equal(new Set(ids).size, 11)
+    assert.equal(await $('.orbit-card').count(), 110)
+    // The three tasks with a replay pair alternate recording and simulation around their ring.
+    const sides = await $('.orbit-card[data-side]').evaluateAll((cards) =>
+      cards.map((c) => c.dataset.id + ':' + c.dataset.slot + ':' + c.dataset.side),
+    )
+    assert.equal(sides.length, 30)
+    assert(sides.every((s) => s.endsWith(Number(s.split(':')[1]) % 2 ? 'sim' : 'real')))
+    assert.deepEqual([...new Set(sides.map((s) => s.split(':')[0]))], ['fr3-duo-01', 'R04062', 'panda-02'])
     // Decode the resolved CSS URLs too. A working MP4 does not imply its poster loaded.
     const decoded = await p
       .locator('.orbit-row .orbit-card:first-child i:first-child')
@@ -45,11 +52,11 @@ try {
     assert.equal(await p.locator('#facets').isVisible(), false)
     await button('Filters').click()
     for (const [tag, n] of [
-      ['Single arm', 2],
+      ['Single arm', 3],
       ['Dual arm', 8],
-      ['Gripper', 7],
+      ['Gripper', 8],
       ['Dexterous hand', 3],
-      ['Rigid', 9],
+      ['Rigid', 10],
       ['Deformable', 1],
     ]) {
       await button(tag).click()
@@ -102,6 +109,7 @@ try {
         )
         assert.equal(await $('.orbit-open').getAttribute('data-id'), id)
         const start = Number(await $('.orbit-open').getAttribute('data-seconds'))
+        const twin = await $('.orbit-open').getAttribute('data-side')
         await $('.orbit-open').click()
         await p.waitForFunction(
           () =>
@@ -109,7 +117,8 @@ try {
             document.querySelector('dialog video')?.readyState >= 2,
         )
         const times = await $('dialog video').evaluateAll((vs) => vs.map((v) => v.currentTime))
-        assert.equal(times.length, id === 'fr3-duo-01' ? 2 : 1)
+        // A paired task opens the recording and its simulation on one clock.
+        assert.equal(times.length, twin ? 2 : 1)
         assert(
           times.every((t) => Math.abs(t - start) < 0.8),
           id + ' expected ' + start + ' got ' + times,
@@ -144,7 +153,7 @@ try {
     assert.deepEqual(errors, [])
     console.log(
       'Gallery OK',
-      mobile ? 'touch drag, tap and selector' : 'all ten video cues, keyboard and chart selection',
+      mobile ? 'touch drag, tap and selector' : 'all eleven video cues, keyboard and chart selection',
       'and all filters',
     )
     await p.close()
