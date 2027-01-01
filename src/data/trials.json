@@ -72,5 +72,30 @@
         }
       ]
     }
+  },
+  "dynamic": {
+    "model": "Claude Opus 5.5",
+    "date": "2026-12-27",
+    "id": "football/save",
+    "task": "Save a shot on goal",
+    "minutes": 60,
+    "starts": 16,
+    "all": 1000,
+    "weak": [
+      "one run on one task",
+      "a separate runner, not the benchmark harness",
+      "one fixed pose solves the task without looking at the ball, and the last program is such a pose",
+      "during the run the judge returned 0.13, 0.69 and 1.00 on the 15, 13 and 8 episodes whose clock was valid",
+      "the counts shown re-judge each program on all 16 private starts",
+      "all 1,000 starts were replayed outside the streaming clock",
+      "16 private starts do not show the 70 starts the last program misses"
+    ],
+    "programs": [
+      { "name": "Stand still", "minute": null, "private": 0, "all": 0 },
+      { "name": "Reference", "minute": null, "private": 1, "all": 175 },
+      { "name": "Submission 1", "minute": 6.1, "private": 2, "all": 189 },
+      { "name": "Submission 2", "minute": 12.5, "private": 12, "all": 680 },
+      { "name": "Submission 3", "minute": 27.2, "private": 16, "all": 930 }
+    ]
   }
 }

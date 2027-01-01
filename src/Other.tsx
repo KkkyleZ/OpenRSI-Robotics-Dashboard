@@ -161,6 +161,127 @@ function Trials() {
     </div>
   )
 }
+// An agent trial on a Dynamic pilot: every program it submitted, judged like the reference program.
+// It is one trial, not a benchmark run: the weak points recorded with it are printed in full.
+function Saves() {
+  const { model, id, task, minutes, starts, all, weak, programs } = recorded.dynamic
+  // The program in force at the end of each minute of the run, as a share of the starts it saves.
+  const share = (count: (p: (typeof programs)[number]) => number, of: number) =>
+    Array.from({ length: minutes }, (_, i) => {
+      const sent = programs.filter((p) => p.minute !== null && p.minute <= i + 1)
+      return sent.length ? count(sent[sent.length - 1]) / of : null
+    })
+  const reference = programs.find((p) => p.name === 'Reference')!
+  return (
+    <div className="trials">
+      <div className="trials-top">
+        <h3>Agent trial</h3>
+        <span
+          className="who agent"
+          title="These counts come from one trial run of an AI agent, outside the benchmark harness."
+        >
+          <i aria-hidden="true" />
+          Agent trial
+          <b>{model}</b>
+        </span>
+      </div>
+      <div className="trials-grid">
+        <div>
+          <div className="panel scroll versus">
+            <div className="versus-top">
+              <b>{task}</b>
+              <small>
+                {id} · {minutes} minutes
+              </small>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Program</th>
+                  <th className="rail-ends" aria-hidden="true">
+                    <span>0</span>
+                    <span>{all.toLocaleString('en-US')}</span>
+                  </th>
+                  <th>Private starts</th>
+                  <th>All starts</th>
+                </tr>
+              </thead>
+              <tbody>
+                {programs.map((p) => (
+                  <tr key={p.name}>
+                    <td>
+                      {p.name}
+                      {p.minute !== null && <small> · minute {Math.floor(p.minute)}</small>}
+                    </td>
+                    <td className="lead">
+                      <span className="rail" aria-hidden="true">
+                        <i
+                          className={p.minute === null ? 'reference' : 'agent'}
+                          style={{ left: (p.all / all) * 100 + '%' }}
+                        />
+                      </span>
+                    </td>
+                    <td data-label="Private starts" className={p.minute === null ? '' : 'accent'}>
+                      {p.private} / {starts}
+                    </td>
+                    <td data-label="All starts">{p.all}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="fine weak">Weak points: {weak.join(' · ')}.</p>
+        </div>
+        <article className="chart panel">
+          <div className="chart-heading">
+            <div>
+              <h3>Saves by minute</h3>
+              <p>
+                {id} <span>/</span> {programs.filter((p) => p.minute !== null).length} submissions
+              </p>
+            </div>
+          </div>
+          <Plot
+            series={[
+              {
+                key: 'private',
+                name: starts + ' private starts',
+                points: share((p) => p.private, starts),
+                color: '#e64a08',
+                ink: 'var(--rust)',
+                step: true,
+              },
+              {
+                key: 'all',
+                name: 'All ' + all.toLocaleString('en-US') + ' starts',
+                points: share((p) => p.all, all),
+                color: '#5b6b7e',
+              },
+            ]}
+            unit="Minute"
+            label="Inspect saves by minute"
+            digits={2}
+            levels={[
+              {
+                value: reference.private / starts,
+                name: 'Reference',
+                color: '#6b7682',
+                end: true,
+              },
+            ]}
+          />
+          <p className="note">
+            <Info size={15} />
+            <span>
+              Share of starts saved by the program in force at each minute of the run. The agent
+              submitted three programs in the first half hour and kept the third.
+            </span>
+          </p>
+        </article>
+      </div>
+    </div>
+  )
+}
 export function Other({ track }: { track: Exclude<Track, 'real2sim'> }) {
   const [q, setQ] = useState('')
   const details = config[track]
@@ -179,6 +300,7 @@ export function Other({ track }: { track: Exclude<Track, 'real2sim'> }) {
       <p>{details.desc}</p>
       <Demos track={track} />
       {track === 'generation' && <Trials />}
+      {track === 'dynamic' && <Saves />}
       <div className="other-stats">
         {details.summary.map((item) => (
           <span key={item}>{item}</span>

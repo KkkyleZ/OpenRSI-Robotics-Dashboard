@@ -72,6 +72,7 @@ const read = (name) =>
 const [dec19, dec20, dec27] = ['dec19', 'dec20', 'dec27'].map(read)
 const other = read('other')
 const trials = read('trials').generation
+const saves = read('trials').dynamic
 const records = (archive) => archive.tasks.reduce((n, t) => n + (t.scores ?? t.rounds).length, 0)
 const allRecords = records(dec19) + records(dec20) + records(dec27)
 const allTasks = new Set([dec19, dec20, dec27].flatMap((a) => a.tasks.map((t) => t.id))).size
@@ -651,7 +652,37 @@ try {
       assert.equal(await rows.count(), 1)
     }
     // Agent trials sit above the reference table, tagged with the model as recorded.
-    assert.equal(await page.locator('.trials').count(), id === 'generation' ? 1 : 0)
+    assert.equal(await page.locator('.trials').count(), id === 'static' ? 0 : 1)
+    if (id === 'dynamic') {
+      // One agent trial on a pilot: every program it submitted, counted like the reference.
+      assert.equal(await text('.trials .who'), 'Agent trial' + saves.model)
+      assert.deepEqual(
+        await page.locator('.trials td[data-label="Private starts"]').allTextContents(),
+        saves.programs.map((p) => p.private + ' / ' + saves.starts),
+      )
+      assert.deepEqual(
+        await page.locator('.trials td[data-label="All starts"]').allTextContents(),
+        saves.programs.map((p) => String(p.all)),
+      )
+      const weak = await text('.trials .weak')
+      assert(
+        saves.weak.every((point) => weak.includes(point)),
+        'A recorded weak point is missing',
+      )
+      assert.equal(await page.locator('.trials .plot .trace').count(), 2)
+      const reference = saves.programs.find((p) => p.name === 'Reference')
+      assert.deepEqual(await page.locator('.trials .level').allTextContents(), [
+        'Reference ' + (reference.private / saves.starts).toFixed(2),
+      ])
+      const minutes = page.getByLabel('Inspect saves by minute')
+      await minutes.focus()
+      await minutes.press('End')
+      assert.equal(await text('.trials .tip strong'), 'Minute ' + saves.minutes)
+      const last = saves.programs.at(-1)
+      assert((await text('.trials .tip')).includes((last.private / saves.starts).toFixed(2)))
+      assert((await text('.trials .tip')).includes((last.all / saves.all).toFixed(2)))
+      await minutes.press('Escape')
+    }
     if (id === 'generation') {
       assert.equal(await text('.trials .who'), 'Agent trial' + trials.model)
       assert.deepEqual(

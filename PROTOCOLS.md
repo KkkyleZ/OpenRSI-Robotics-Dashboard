@@ -25,9 +25,9 @@ Six demo clips above the table show the first solved round of six tasks from the
 
 ## RUA Dynamic
 
-TIDE football tasks evaluate a program under two clocks. Under the streaming clock the simulated world advances during computation. This is the reward. Under the stepped clock the world waits for the program. Each result in the dashboard reports the number of successful starts out of 16 private starts, for the fixed-pose reference program and for a baseline that holds the start pose. Both tasks can be solved without looking at the ball, so they check the integration and do not measure what streaming costs. The clearance episode is cut to 8 s of world time. The numbers were measured on one development machine, and streaming timing depends on its load. Results for a separate coding agent pilot are excluded.
+TIDE football tasks evaluate a program under two clocks. Under the streaming clock the simulated world advances during computation. This is the reward. Under the stepped clock the world waits for the program. Each result in the dashboard reports the number of successful starts out of 16 private starts, for the fixed-pose reference program and for a baseline that holds the start pose. Both tasks can be solved without looking at the ball, so they check the integration and do not measure what streaming costs. The clearance episode is cut to 8 s of world time. The numbers were measured on one development machine, and streaming timing depends on its load. One coding agent trial on football/save is shown apart from these rows, as a trial and not a benchmark result: a one-hour run of 27 December 2026 outside the benchmark harness, in which the agent submitted three programs. Each program was judged again on all 16 private starts, and replayed on all 1,000 starts of the task outside the streaming clock. Its weak points are printed with it.
 
-[Reference and baseline results](src/data/other.json)
+[Reference and baseline results](src/data/other.json) · [Agent trial](src/data/trials.json)
 
 ## Generation
 
