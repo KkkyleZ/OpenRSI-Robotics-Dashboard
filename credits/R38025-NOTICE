@@ -1,0 +1,4 @@
+Bottle cap Work clip in Run explorer: media/R38025 (MP4 and thumbnail).
+
+Real video: DROID raw release 1.0.1, one episode recorded on 9 August 2023, left image of the first exterior camera, 1280x720. Shown: a 960x540 window of that frame (left 200, top 150, in source pixels), the same on both sides, cropped and not scaled. The same episode is episode 37934 of the success split of the Cosmos3-DROID mirror at 5c11a20accb11497270a5247a7f1e66ad04c956c (OpenMDW-1.1, see OpenMDW-1.1.txt). The DROID paper (DROID: A Large-Scale In-The-Wild Robot Manipulation Dataset, arXiv 2403.12945) states that the full dataset is released under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Licence of the raw release to be confirmed by the maintainers before publishing.
+Changes to the real video: one frame per control step at 15 fps, encoded as H.264, without audio.
