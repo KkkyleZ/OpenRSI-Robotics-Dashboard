@@ -34,8 +34,11 @@ export type Entry = (typeof gallery)[number]
 // Tasks with a Work clip and poster under public/media: the gallery's clips and the
 // recordings of the replay pairs. Any other task shows without a thumbnail or Work video.
 const stem = (id: string) => 'media/' + id
+// G004 and R38025 keep their Work clip for Run explorer without a ring or a pair.
+const clipOnly = ['G004', 'R38025']
 export const filmed = (id: string) =>
   id in lengths ||
+  clipOnly.includes(id) ||
   pairs.some((p) => p.id === id && p.pair.real === stem(id) + '.mp4' && p.poster === stem(id) + '.jpg')
 export const position = (n: number) => ((n % 10) + 10) % 10
 export const stamp = (s: number) =>

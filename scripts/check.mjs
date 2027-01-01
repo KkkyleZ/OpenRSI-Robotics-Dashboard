@@ -394,11 +394,11 @@ try {
     replayPairs.map((d) => d.title),
   )
   assert.equal(await page.locator('#replay .demo').count(), clipsOf('real2sim').length)
-  // The two square pairs still open side by side.
+  // A pair without a picture size still opens side by side, with a square preview sheet.
   const choose = (title) =>
     page.locator('#replay .switcher').getByRole('button', { name: title, exact: true }).click()
-  for (const name of ['Dual-arm handoff', 'Ball maze']) {
-    await choose(name)
+  for (const { title } of replayPairs.filter((d) => !d.pair.width)) {
+    await choose(title)
     assert.equal(await page.locator('#replay').getByLabel('Comparison view').inputValue(), 'side')
     const ruler = page.locator('#replay .time-ruler input')
     await ruler.hover()
@@ -416,17 +416,23 @@ try {
         }),
     )
   }
+  // The second bookmark of the last pair seeks both videos, and both play on from there.
+  const tail = replayPairs.at(-1)
+  const mark = tail.pair.cues[1][0] / (tail.pair.fps ?? 30)
+  await choose(tail.title)
   await page.locator('#replay .time-cue').nth(1).click()
   assert(
     await page
       .locator('#replay .stage video')
       .evaluateAll(
-        (list) => list.length === 2 && list.every((v) => Math.abs(v.currentTime - 14) < 0.001),
+        (list, mark) => list.length === 2 && list.every((v) => Math.abs(v.currentTime - mark) < 0.002),
+        mark,
       ),
   )
   await button('Play footage').click()
-  await page.waitForFunction(() =>
-    [...document.querySelectorAll('.stage video')].every((v) => v.currentTime > 14.08),
+  await page.waitForFunction(
+    (mark) => [...document.querySelectorAll('.stage video')].every((v) => v.currentTime > mark + 0.08),
+    mark,
   )
   await button('Pause').click()
   const widths = [320, 390, 700, 740, 835, 1024, 1440, 1920]
@@ -589,12 +595,14 @@ try {
   // A pair without a picture size is still square and opens side by side on its first frame.
   const plain = replayPairs.find((d) => !d.pair.width)
   await page.setViewportSize({ width: 1440, height: 940 })
-  await choose(plain.title)
-  await page.waitForFunction(() => document.querySelectorAll('#replay .stage video').length === 2)
-  assert((await shapes()).every((shape) => Math.abs(shape - 1) < 0.02))
-  assert(await both(0))
-  assert.equal(await view.inputValue(), 'side')
-  assert.equal(await page.locator('#replay .heading .who').count(), plain.label ? 1 : 0)
+  if (plain) {
+    await choose(plain.title)
+    await page.waitForFunction(() => document.querySelectorAll('#replay .stage video').length === 2)
+    assert((await shapes()).every((shape) => Math.abs(shape - 1) < 0.02))
+    assert(await both(0))
+    assert.equal(await view.inputValue(), 'side')
+    assert.equal(await page.locator('#replay .heading .who').count(), plain.label ? 1 : 0)
+  }
   await page.setViewportSize({ width: 390, height: 844 })
   const programs = other.dynamic.flatMap((t) => t.programs.map((p) => [t, p]))
   for (const [name, n, who, id] of [

@@ -28,35 +28,6 @@
   },
   {
     "track": "real2sim",
-    "id": "R38025",
-    "title": "Bottle cap",
-    "label": "Reference reconstruction",
-    "caption": "The reference reconstruction replays a recorded cap twist. Grasp and twist match; in this replay the cap stays on and the bottle tips over from about 15 s.",
-    "poster": "media/R38025-pair-real.jpg",
-    "duration": 25.467,
-    "note": "Not an agent result, and no score is linked. Both views show the same window of the camera frame, and the bottle's start position was measured from the two camera views.",
-    "pair": {
-      "real": "media/R38025-pair-real.mp4",
-      "sim": "media/R38025-pair-sim.mp4",
-      "simPoster": "media/R38025-pair-sim.jpg",
-      "width": 960,
-      "height": 540,
-      "frames": 382,
-      "fps": 15,
-      "start": 100,
-      "divider": 48,
-      "timeline": "media/R38025-pair-timeline.jpg",
-      "cues": [
-        [40, "Approach"],
-        [66, "Grasp"],
-        [100, "Twist"],
-        [240, "Pull away"],
-        [346, "Release"]
-      ]
-    }
-  },
-  {
-    "track": "real2sim",
     "id": "panda-02",
     "title": "Dishwasher key",
     "label": "Reference reconstruction",
@@ -103,28 +74,6 @@
         [246, "Lift"],
         [315, "Handoff"],
         [480, "Place"]
-      ]
-    }
-  },
-  {
-    "track": "real2sim",
-    "id": "G004",
-    "title": "Ball maze",
-    "caption": "Two arms tilt a shared board to steer a ball. Compare where the ball moves as the board changes angle.",
-    "poster": "media/G004.jpg",
-    "duration": 33.067,
-    "note": "The Work recording and Warp reconstruction share a playback clock. The bookmarks highlight visible movements. No score is linked to this replay.",
-    "pair": {
-      "real": "media/G004.mp4",
-      "sim": "media/G004-sim.mp4",
-      "simPoster": "media/G004-sim.jpg",
-      "frames": 992,
-      "fps": 30,
-      "timeline": "media/G004-timeline.jpg",
-      "cues": [
-        [180, "Slide"],
-        [420, "Approach"],
-        [750, "Tilt"]
       ]
     }
   },
