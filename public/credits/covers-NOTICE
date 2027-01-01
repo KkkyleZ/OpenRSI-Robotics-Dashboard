@@ -1,11 +1,11 @@
-Cover pictures rendered from robot models: hero-studio.webp, hero-studio-fr3.webp and hero-studio-piper.webp (Real2Sim), static.webp (RUA Static) and dynamic.webp (RUA Dynamic). Every pose is set by hand, and no recorded robot data is used. The orange cube, ball and football, the light, the ground glow, the drawing of the right-hand arm and the face plate in the head of the humanoid are original. Lettering and emblems in the model meshes are left out or painted over.
+Cover pictures rendered from robot models: hero-studio.webp, hero-studio-fr3.webp and hero-studio-piper.webp (Real2Sim), static.webp (RUA Static) and dynamic.webp (RUA Dynamic). Every pose is set by hand, and no recorded robot data is used. The orange cube, ball and football, the pedestal under the ball, the light, the ground glow, the drawing of the right-hand arm and the face plate in the head of the humanoid are original. Lettering and emblems in the model meshes are left out or painted over.
 
 Real2Sim: MuJoCo Menagerie c78175e250ba36b0c131b8886bdce64eb77bb22a.
 hero-studio.webp: franka_emika_panda/panda_nohand.xml (Apache-2.0, see LICENSE.fr3 for the licence text) with robotiq_2f85/2f85.xml (BSD-2-Clause, see R04062-pair-NOTICE for the licence text).
 hero-studio-fr3.webp: franka_fr3/fr3.xml with the hand of franka_emika_panda/hand.xml (Apache-2.0, see LICENSE.fr3 for the licence text).
 hero-studio-piper.webp: agilex_piper/piper.xml (MIT, below).
 
-RUA Static: Dexmate URDF collection (dexmate-urdf) 0.8.3, robots/humanoid/vega_1/vega_1_gripper.urdf with the meshes of its arms and two-finger grippers. Apache-2.0 (see LICENSE.fr3 for the licence text). Copyright 2025 Dexmate Inc.
+RUA Static: Dexmate URDF collection (dexmate-urdf) 0.8.3, robots/humanoid/vega_1/vega_1_gripper.urdf with the meshes of its base, torso, head, arms and two-finger grippers. Apache-2.0 (see LICENSE.fr3 for the licence text). Copyright 2025 Dexmate Inc.
 
 RUA Dynamic: MuJoCo Menagerie c78175e250ba36b0c131b8886bdce64eb77bb22a, unitree_g1/g1_with_hands.xml (BSD-3-Clause, below).
 
