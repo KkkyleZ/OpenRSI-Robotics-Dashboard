@@ -4,9 +4,9 @@
     "id": "R04062",
     "title": "Towel fold",
     "label": "Reference reconstruction",
-    "caption": "The reference reconstruction replays a recorded towel fold through the same camera, frame for frame. The first fold matches; at the last release the simulated towel stays on the gripper.",
+    "caption": "The reference reconstruction replays the first fold of a recorded towel fold. Grasp, lift and fold follow the recording; after the release the simulated towel lies more bunched than the real one. The room is drawn as plain stand-in shapes and takes no part in the physics.",
     "poster": "media/R04062-pair-real.jpg",
-    "duration": 25.2,
+    "duration": 14.733,
     "note": "Not an agent result, and no score is linked. This is another take than the gallery clip, and both views show the same window of the camera frame.",
     "pair": {
       "real": "media/R04062-pair-real.mp4",
@@ -14,7 +14,7 @@
       "simPoster": "media/R04062-pair-sim.jpg",
       "width": 896,
       "height": 504,
-      "frames": 378,
+      "frames": 221,
       "fps": 15,
       "start": 166,
       "timeline": "media/R04062-pair-timeline.jpg",
@@ -22,8 +22,7 @@
         [124, "Grasp"],
         [146, "Lift"],
         [166, "Fold"],
-        [195, "Release"],
-        [330, "Second fold"]
+        [195, "Release"]
       ]
     }
   },
