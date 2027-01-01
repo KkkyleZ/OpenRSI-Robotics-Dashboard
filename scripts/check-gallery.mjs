@@ -31,7 +31,7 @@ try {
     )
     assert.equal(sides.length, 30)
     assert(sides.every((s) => s.endsWith(Number(s.split(':')[1]) % 2 ? 'sim' : 'real')))
-    assert.deepEqual([...new Set(sides.map((s) => s.split(':')[0]))], ['fr3-duo-01', 'R04062', 'panda-02'])
+    assert.deepEqual([...new Set(sides.map((s) => s.split(':')[0]))], ['fr3-duo-01', 'panda-02', 'R04062'])
     // Decode the resolved CSS URLs too. A working MP4 does not imply its poster loaded.
     const decoded = await p
       .locator('.orbit-row .orbit-card:first-child i:first-child')

@@ -285,16 +285,23 @@ try {
     return Math.abs(a.currentTime - b.currentTime)
   })
   assert(drift < 0.12)
+  // The cover's replay opens on the first bookmark of the pair that cover.ts names.
+  const [, coverId] = source('../src/cover.ts').match(/film: \{ pair: '([^']+)'/)
+  const coverPair = replayPairs.find((d) => d.id === coverId)
+  const lift = coverPair.pair.cues[0][0] / (coverPair.pair.fps ?? 30)
   assert(
     await page
       .locator('dialog video')
       .first()
-      .evaluate((v) => v.currentTime >= 8.19),
+      .evaluate((v, t) => v.currentTime >= t - 0.01, lift),
   )
   const dlg = page.locator('dialog')
   await button('Pause', dlg).click()
   await dlg.locator('.time-cue').first().click()
-  assert.match(await dlg.getByLabel('Seek video').getAttribute('aria-valuetext'), /^0:08\.20 /)
+  const hundredths = Math.round(lift * 100)
+  const two = (n) => String(n).padStart(2, '0')
+  const shown = '0:' + two(Math.floor(hundredths / 100)) + '.' + two(hundredths % 100) + ' '
+  assert((await dlg.getByLabel('Seek video').getAttribute('aria-valuetext')).startsWith(shown))
   await dlg.getByLabel('Comparison view').selectOption('wipe')
   await dlg.getByLabel('Drag comparison divider').fill('31')
   await dlg.getByLabel('Seek video').fill('10.5')
@@ -314,7 +321,8 @@ try {
     await dlg
       .locator('video')
       .evaluateAll(
-        (list) => list.length === 2 && list.every((v) => Math.abs(v.currentTime - 10.5) < 0.001),
+        (list, t) => list.length === 2 && list.every((v) => Math.abs(v.currentTime - t) < 0.001),
+        coverPair.pair.cues[1][0] / (coverPair.pair.fps ?? 30),
       ),
   )
   await page.keyboard.press('Escape')
@@ -471,7 +479,8 @@ try {
     await page.setViewportSize({ width: 1440, height: 940 })
     await choose(d.title)
     await settled()
-    if (d.label) assert.equal(await text('#replay .heading .who'), d.label)
+    if (d.agent) assert.equal(await text('#replay .heading .who'), 'Agent reconstruction' + d.agent)
+    else if (d.label) assert.equal(await text('#replay .heading .who'), d.label)
     // It opens in the view the data file names, with the divider where the file puts it.
     assert.equal(await view.inputValue(), d.pair.view ?? 'side')
     if (d.pair.view === 'wipe')

@@ -606,7 +606,8 @@ dialog[open] {
 .film > div {
   flex: 1;
   min-width: 0;
-  aspect-ratio: 1;
+  /* Width over height of the pair's picture. A pair without a picture size is square. */
+  aspect-ratio: var(--shape, 1);
   position: relative;
   overflow: hidden;
   border-radius: 12px;

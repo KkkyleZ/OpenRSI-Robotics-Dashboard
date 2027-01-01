@@ -61,7 +61,7 @@ export const transfer = {
   // The photographed arm ends at the first x. The drawing layer is opaque from the second.
   photo: [465, 735],
   // Replay pair behind the cube, and the seconds of it that loop on the cover.
-  film: { pair: 'fr3-duo-01', from: 8.2, to: 17.2 },
+  film: { pair: 'fr3-duo-01', from: 7, to: 17 },
 }
 
 const across = (x: number) => +(x / 15).toFixed(3) + '%'

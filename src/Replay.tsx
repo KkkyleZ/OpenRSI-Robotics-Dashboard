@@ -559,11 +559,19 @@ export function Replay({ show }: { show?: { id: string } | null }) {
           <SectionMark kind="replay" />
           Replay studio
         </h2>
-        {pair.label && (
-          <span className="who reference">
+        {pair.agent ? (
+          <span className="who agent" title="This simulation is a model that an AI agent built.">
             <i aria-hidden="true" />
-            {pair.label}
+            Agent reconstruction
+            <b>{pair.agent}</b>
           </span>
+        ) : (
+          pair.label && (
+            <span className="who reference">
+              <i aria-hidden="true" />
+              {pair.label}
+            </span>
+          )
         )}
         <div className={'switcher' + (pairs.length > 3 ? ' many' : '')}>
           {pairs.map((p) => (
@@ -655,8 +663,11 @@ export function Modal({
             ? task!.id === 'AGI-TABLE'
               ? 'The first 30 seconds of the Work recording.'
               : 'Work demonstration from the task archive. It is separate from the submitted reconstructions.'
-            : (twin.label ? twin.label + '. ' : '') +
-              'The recording and its simulation share one clock. No linked score.'}
+            : (twin.agent
+                ? 'Agent reconstruction by ' + twin.agent + '. '
+                : twin.label
+                  ? twin.label + '. '
+                  : '') + 'The recording and its simulation share one clock. No linked score.'}
         </p>
       </div>
     </dialog>

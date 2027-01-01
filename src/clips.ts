@@ -12,6 +12,8 @@ export interface Demo {
   result?: string
   // Whose reconstruction a replay pair shows when it is not an agent's, shown as written.
   label?: string
+  // The model of the agent whose reconstruction a replay pair shows.
+  agent?: string
   video?: string
   poster?: string
   // Seconds.

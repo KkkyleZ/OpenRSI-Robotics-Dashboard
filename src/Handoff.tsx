@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { cubeEdges, leaders, transfer } from './cover'
-import { file, pairs } from './clips'
+import { file, pairs, shape } from './clips'
 
 // The leader lines describe the cover artwork. They never overlay the recordings.
 // Their positions come from the cover constants, in picture units.
@@ -30,6 +30,8 @@ export function Transfer() {
 }
 
 const { from: start, to: end } = transfer.film
+const counted = (t: number) =>
+  String(Math.floor(t)).padStart(2, '0') + '.' + String(Math.floor(t * 100) % 100).padStart(2, '0') + ' s'
 // The footage behind the cube is one of the Replay studio pairs.
 export const coverPair = pairs.find((p) => p.id === transfer.film.pair) ?? pairs[0]
 export function Handoff({ paused }: { paused: boolean }) {
@@ -54,11 +56,7 @@ export function Handoff({ paused }: { paused: boolean }) {
         t = start
       }
       if (!a.seeking && !b.seeking && Math.abs(t - b.currentTime) > 0.034) b.currentTime = t
-      counter.textContent =
-        String(Math.floor(t)).padStart(2, '0') +
-        '.' +
-        String(Math.floor(t * 100) % 100).padStart(2, '0') +
-        ' s'
+      counter.textContent = counted(t)
       el.style.setProperty('--elapsed', String(Math.max(0, Math.min(1, (t - start) / (end - start)))))
       raf = requestAnimationFrame(paint)
     }
@@ -108,7 +106,7 @@ export function Handoff({ paused }: { paused: boolean }) {
   }, [paused])
   return (
     <div ref={reel} className="reel">
-      <div className="film">
+      <div className="film" style={{ '--shape': shape(coverPair) } as CSSProperties}>
         {[false, true].map((sim) => {
           const poster = sim ? coverPair.pair.simPoster : coverPair.poster
           return (
@@ -130,7 +128,7 @@ export function Handoff({ paused }: { paused: boolean }) {
       <div className="film-strip">
         <span>{blocked ? 'Open Watch replay to view footage' : coverPair.title}</span>
         <b />
-        <time aria-hidden="true">08.20 s</time>
+        <time aria-hidden="true">{counted(start)}</time>
       </div>
     </div>
   )
