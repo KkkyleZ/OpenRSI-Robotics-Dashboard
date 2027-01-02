@@ -14,6 +14,7 @@ const hardware: Record<string, Hardware> = {
   'fr3-duo-01': ['Dual arm', 'Gripper', 'Rigid', 'Franka FR3 Duo'],
   'panda-02': ['Single arm', 'Gripper', 'Rigid', 'Franka Panda · Robotiq 2F-85'],
   R04062: ['Single arm', 'Gripper', 'Deformable', 'Franka Panda · Robotiq 2F-85'],
+  N005: ['Dual arm', 'Gripper', 'Rigid', 'AgiBot G2A'],
   G518: ['Dual arm', 'Gripper', 'Rigid', 'AgileX'],
   D050: ['Dual arm', 'Dexterous hand', 'Rigid', 'Dexmate Vega-1 · Sharpa Wave'],
   'AGI-BED': ['Dual arm', 'Gripper', 'Rigid', 'AgiBot G2A'],
@@ -21,7 +22,6 @@ const hardware: Record<string, Hardware> = {
   D001: ['Dual arm', 'Dexterous hand', 'Rigid', 'SharpaDex · Sharpa Wave'],
   D029: ['Dual arm', 'Dexterous hand', 'Rigid', 'SharpaDex · Sharpa Wave'],
   G006: ['Single arm', 'Gripper', 'Rigid', 'Franka Panda'],
-  N005: ['Dual arm', 'Gripper', 'Rigid', 'AgiBot G2A'],
 }
 const clipLengths: Record<string, number> = lengths
 export const gallery = Object.keys(hardware).map((id) => {

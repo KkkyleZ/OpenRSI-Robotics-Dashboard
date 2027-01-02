@@ -25,13 +25,13 @@ try {
     const ids = await $('.orbit-layer').evaluateAll((list) => list.map((el) => el.dataset.id))
     assert.equal(new Set(ids).size, 11)
     assert.equal(await $('.orbit-card').count(), 110)
-    // The three tasks with a replay pair alternate recording and simulation around their ring.
+    // The tasks with a replay pair alternate recording and simulation around their ring.
     const sides = await $('.orbit-card[data-side]').evaluateAll((cards) =>
       cards.map((c) => c.dataset.id + ':' + c.dataset.slot + ':' + c.dataset.side),
     )
-    assert.equal(sides.length, 30)
+    assert.equal(sides.length, 40)
     assert(sides.every((s) => s.endsWith(Number(s.split(':')[1]) % 2 ? 'sim' : 'real')))
-    assert.deepEqual([...new Set(sides.map((s) => s.split(':')[0]))], ['fr3-duo-01', 'panda-02', 'R04062'])
+    assert.deepEqual([...new Set(sides.map((s) => s.split(':')[0]))], ['fr3-duo-01', 'panda-02', 'R04062', 'N005'])
     // Decode the resolved CSS URLs too. A working MP4 does not imply its poster loaded.
     const decoded = await p
       .locator('.orbit-row .orbit-card:first-child i:first-child')

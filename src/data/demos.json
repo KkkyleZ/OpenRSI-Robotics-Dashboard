@@ -82,6 +82,33 @@
     }
   },
   {
+    "track": "real2sim",
+    "id": "N005",
+    "title": "Toiletry restock",
+    "label": "Fitted reconstruction",
+    "caption": "A reconstruction fitted to this recording replays it. The gripper takes a soap packet from the cart, the robot drives to the counter and lays the packet in the tray. The bathroom is drawn as plain stand-in shapes and takes no part in the physics.",
+    "poster": "media/N005-pair-real.jpg",
+    "duration": 30.0,
+    "note": "Built for this page from the recording shown, with the manufacturer's public robot model. Not a benchmark run, and no score is linked. Two friction values were chosen on this clip, and the packet ends 29 mm from the real one. Both views show the same window of the camera frame.",
+    "pair": {
+      "real": "media/N005-pair-real.mp4",
+      "sim": "media/N005-pair-sim.mp4",
+      "simPoster": "media/N005-pair-sim.jpg",
+      "width": 1024,
+      "height": 608,
+      "frames": 450,
+      "fps": 15,
+      "start": 190,
+      "timeline": "media/N005-pair-timeline.jpg",
+      "cues": [
+        [190, "Grasp"],
+        [240, "Drive"],
+        [380, "Arrive"],
+        [417, "Place"]
+      ]
+    }
+  },
+  {
     "track": "static",
     "id": "21-07",
     "title": "Take apart the toy track",
