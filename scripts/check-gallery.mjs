@@ -23,15 +23,15 @@ try {
       () => Math.abs(document.getElementById('gallery').getBoundingClientRect().top) < 12,
     )
     const ids = await $('.orbit-layer').evaluateAll((list) => list.map((el) => el.dataset.id))
-    assert.equal(new Set(ids).size, 11)
-    assert.equal(await $('.orbit-card').count(), 110)
+    assert.equal(new Set(ids).size, 12)
+    assert.equal(await $('.orbit-card').count(), 120)
     // The tasks with a replay pair alternate recording and simulation around their ring.
     const sides = await $('.orbit-card[data-side]').evaluateAll((cards) =>
       cards.map((c) => c.dataset.id + ':' + c.dataset.slot + ':' + c.dataset.side),
     )
-    assert.equal(sides.length, 40)
+    assert.equal(sides.length, 50)
     assert(sides.every((s) => s.endsWith(Number(s.split(':')[1]) % 2 ? 'sim' : 'real')))
-    assert.deepEqual([...new Set(sides.map((s) => s.split(':')[0]))], ['fr3-duo-01', 'panda-02', 'R04062', 'N005'])
+    assert.deepEqual([...new Set(sides.map((s) => s.split(':')[0]))], ['fr3-duo-01', 'panda-02', 'R04062', 'N005', 'vega-02'])
     // Decode the resolved CSS URLs too. A working MP4 does not imply its poster loaded.
     const decoded = await p
       .locator('.orbit-row .orbit-card:first-child i:first-child')
@@ -53,10 +53,10 @@ try {
     await button('Filters').click()
     for (const [tag, n] of [
       ['Single arm', 3],
-      ['Dual arm', 8],
+      ['Dual arm', 9],
       ['Gripper', 8],
-      ['Dexterous hand', 3],
-      ['Rigid', 10],
+      ['Dexterous hand', 4],
+      ['Rigid', 11],
       ['Deformable', 1],
     ]) {
       await button(tag).click()
@@ -153,7 +153,7 @@ try {
     assert.deepEqual(errors, [])
     console.log(
       'Gallery OK',
-      mobile ? 'touch drag, tap and selector' : 'all eleven video cues, keyboard and chart selection',
+      mobile ? 'touch drag, tap and selector' : 'all twelve video cues, keyboard and chart selection',
       'and all filters',
     )
     await p.close()

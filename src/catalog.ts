@@ -15,6 +15,7 @@ const hardware: Record<string, Hardware> = {
   'panda-02': ['Single arm', 'Gripper', 'Rigid', 'Franka Panda · Robotiq 2F-85'],
   R04062: ['Single arm', 'Gripper', 'Deformable', 'Franka Panda · Robotiq 2F-85'],
   N005: ['Dual arm', 'Gripper', 'Rigid', 'AgiBot G2A'],
+  'vega-02': ['Dual arm', 'Dexterous hand', 'Rigid', 'Dexmate Vega-1 · Sharpa Wave'],
   G518: ['Dual arm', 'Gripper', 'Rigid', 'AgileX'],
   D050: ['Dual arm', 'Dexterous hand', 'Rigid', 'Dexmate Vega-1 · Sharpa Wave'],
   'AGI-BED': ['Dual arm', 'Gripper', 'Rigid', 'AgiBot G2A'],

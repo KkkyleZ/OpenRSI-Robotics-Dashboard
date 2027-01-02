@@ -109,6 +109,33 @@
     }
   },
   {
+    "track": "real2sim",
+    "id": "vega-02",
+    "title": "Coin into a slot",
+    "label": "Fitted reconstruction",
+    "caption": "A reconstruction fitted to this recording replays it. The left hand pinches a coin off its stand, carries it to the box and lowers it into the slot. The wrist hides the release in this view. The room is drawn as plain stand-in shapes and takes no part in the physics.",
+    "poster": "media/vega-02-pair-real.jpg",
+    "duration": 26.1,
+    "note": "Built for this page from the recording shown, with the manufacturers' public robot models. Not a benchmark run, and no score is linked. The coin's start was set inside its ±4 mm reading error so that it enters the slot, and only 2 of 25 nearby starts repeat every event. The coin leaves the fingers 0.37 s early. Both views show the same window of the camera frame.",
+    "pair": {
+      "real": "media/vega-02-pair-real.mp4",
+      "sim": "media/vega-02-pair-sim.mp4",
+      "simPoster": "media/vega-02-pair-sim.jpg",
+      "width": 960,
+      "height": 540,
+      "frames": 392,
+      "fps": 15,
+      "start": 146,
+      "timeline": "media/vega-02-pair-timeline.jpg",
+      "cues": [
+        [146, "Grasp"],
+        [162, "Lift"],
+        [247, "Arrive"],
+        [312, "Release"]
+      ]
+    }
+  },
+  {
     "track": "static",
     "id": "21-07",
     "title": "Take apart the toy track",
