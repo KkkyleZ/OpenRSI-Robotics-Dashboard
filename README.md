@@ -1,6 +1,6 @@
 # OpenRSI Robotics dashboard: preview build
 
-Unofficial preview of the proposed branch `real-robots-demos` (commit `2976394`), built for review.
+Unofficial preview of the proposed branch `real-robots-demos` (commit `c2e031c`), built for review.
 
 The official dashboard is at https://openrsi.foundation/robotics/. This preview may be removed at any time.
 
